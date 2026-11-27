@@ -369,7 +369,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
             nbt.putInt("ignitionGracePeriod", ignitionGracePeriod);
             nbt.putBoolean("isShutdown", isShutdown);
             nbt.putInt("effectiveMaxSpeed", effectiveMaxSpeed);
-            nbt.put("tank", tank.writeToNBT(provider, new CompoundTag()));
+            nbt.put("tanks", tanksToNBT(provider));
         }
 
         @Override public void readSaveNBT(CompoundTag nbt, HolderLookup.Provider provider) {
@@ -384,7 +384,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
             ignitionGracePeriod = nbt.getInt("ignitionGracePeriod");
             isShutdown = nbt.getBoolean("isShutdown");
             effectiveMaxSpeed = nbt.getInt("effectiveMaxSpeed");
-            tank.readFromNBT(provider, nbt.getCompound("tank"));
+            tank.readFromNBT(provider, nbt.getCompound("tanks").getCompound("input"));
         }
 
         @Override public boolean isActive() { return active; }
@@ -394,6 +394,12 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         @Override public List<IEnergyStorage> getEnergies() { return List.of(energyStorageHV, energyStorageMV); }
 
         @Override public IFluidTank[] getInternalTanks() { return new IFluidTank[]{tank}; }
+
+        private CompoundTag tanksToNBT(HolderLookup.Provider provider) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("input", tank.writeToNBT(provider, new CompoundTag()));
+            return tag;
+        }
 
         @Override public void writeDisplaySyncNBT(CompoundTag nbt, HolderLookup.Provider provider) {
             nbt.putBoolean("active", active);
@@ -406,7 +412,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
             nbt.putBoolean("hasIgniter", hasIgniter);
             nbt.putBoolean("canIgnite", canIgniteClient);
             nbt.putInt("effectiveMaxSpeed", effectiveMaxSpeed);
-            nbt.put("tank", tank.writeToNBT(provider, new CompoundTag()));
+            nbt.put("tanks", tanksToNBT(provider));
         }
 
         @Override public void readDisplaySyncNBT(CompoundTag nbt, HolderLookup.Provider provider) {
@@ -421,7 +427,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
             hasIgniter = nbt.getBoolean("hasIgniter");
             canIgniteClient = nbt.getBoolean("canIgnite");
             effectiveMaxSpeed = nbt.getInt("effectiveMaxSpeed");
-            tank.readFromNBT(provider, nbt.getCompound("tank"));
+            tank.readFromNBT(provider, nbt.getCompound("tanks").getCompound("input"));
             if (active && !oldActive && speed < effectiveMaxSpeed / 4) { animation_fanFadeIn = 80; }
         }
 
