@@ -73,7 +73,7 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
         processTimeRemaining = nbt.getInteger("processTimeRemaining");
         processTimeMax = nbt.getInteger("processTimeMax");
         active = nbt.getBoolean("active");
-        tank.readFromNBT(nbt.getCompoundTag("tank"));
+        tank.readFromNBT(nbt.getCompoundTag("tank0"));
         inventory = ICUtils.readInventory(nbt.getTagList("inventory", 10), slotCount);
         isRunning = nbt.getBoolean("isRunning");
         soundGracePeriod = nbt.getInteger("soundGracePeriod");
@@ -84,7 +84,7 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
         nbt.setInteger("processTimeRemaining", processTimeRemaining);
         nbt.setInteger("processTimeMax", processTimeMax);
         nbt.setBoolean("active", active);
-        nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
+        nbt.setTag("tank0", tank.writeToNBT(new NBTTagCompound()));
         nbt.setTag("inventory", ICUtils.writeInventory(inventory));
         nbt.setBoolean("isRunning", isRunning);
         nbt.setInteger("soundGracePeriod", soundGracePeriod);
