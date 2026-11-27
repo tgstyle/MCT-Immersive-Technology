@@ -14,7 +14,6 @@ public class FluidColored extends Fluid {
 	static final ResourceLocation ICON_Flowing = new ResourceLocation(ImmersiveTechnology.MODID + ":block/fluid/fluid_flowing");
 	static final ResourceLocation ICON_GasStill = new ResourceLocation(ImmersiveTechnology.MODID + ":block/fluid/fluid_gas_still");
 	static final ResourceLocation ICON_GasFlowing = new ResourceLocation(ImmersiveTechnology.MODID + ":block/fluid/fluid_gas_flowing");
-	int color;
 
 	public FluidColored(String name, int color, int temp, int density, int viscosity) {
 		super(name, ICON_MetalStill, ICON_MetalFlowing);
