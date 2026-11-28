@@ -119,7 +119,6 @@ import java.util.ArrayList;
     /*METAL*/
     public static ICBlockBase<?> blockMetalDevice;
     public static ICBlockBase<?> blockMetalTrash;
-    public static ICBlockBase<?> blockMetalBarrel;
     public static ICBlockBase<?> blockValve;
     public static ICBlockBase<?> blockMetalDecoration;
 
@@ -192,7 +191,6 @@ import java.util.ArrayList;
 
         /*METAL*/
         blockMetalTrash = new BlockMetalTrash();
-        blockMetalBarrel = new BlockMetalBarrel();
         if (ICMods.ieContent()) { blockValve = new BlockValve(); }
         if (ITConfig.Multiblocks.enable.enable_advancedCokeOven) { blockMetalDevice = new BlockMetalDevice(); }
 
@@ -245,9 +243,6 @@ import java.util.ArrayList;
         registerTile(TileEntityTrashItem.class);
         registerTile(TileEntityTrashFluid.class);
         registerTile(TileEntityTrashEnergy.class);
-        registerTile(TileEntityBarrelCreative.class);
-        registerTile(TileEntityBarrelOpen.class);
-        registerTile(TileEntityBarrelSteel.class);
         registerTile(TileEntityCrate.class);
         if (ICMods.immersiveEngineering()) { registerTile(TileEntityTimer.class); }
         if (ICMods.ieContent()) {
@@ -418,7 +413,6 @@ import java.util.ArrayList;
     }
 
     public static void registerVariables() {
-        ICIntegration.putManualInt("barrel_creative_outputAmount", ITConfig.Blocks.barrels.barrel_creative_outputAmount);
         ICIntegration.putManualInt("cokeOvenBaseheater_consumption", ITConfig.Multiblocks.advancedCokeOvenBaseheater.advancedCokeOvenBaseheater_energy_consumption);
         ICIntegration.putManualInt("alternator_energyPerTickPerPort", (ITConfig.Multiblocks.alternator.alternator_energy_perTick / 6));
         ICIntegration.putManualInt("alternator_energyStorage", ITConfig.Multiblocks.alternator.alternator_energy_capacitorSize);

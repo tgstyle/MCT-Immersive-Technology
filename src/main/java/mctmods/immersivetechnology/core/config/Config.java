@@ -10,22 +10,10 @@ import net.minecraftforge.common.config.Config.RangeDouble;
     public static final double SMOKE_HEIGHT_DEFAULT = 0.7;
 
     @net.minecraftforge.common.config.Config(modid=ImmersiveTechnology.MODID, name="mct_immersivetechnology") public static class ITConfig {
-        public static Blocks blocks;
         public static Client client;
         public static Multiblocks multiBlocks;
         public static Settings settings;
 
-        public static class Blocks {
-            public static Barrels barrels = new Barrels();
-
-            public static class Barrels {
-                @Comment({"How much fluid the Creative Barrel offers each neighbour per tick [Default=2147483647]"}) public int barrel_creative_outputAmount = Integer.MAX_VALUE;
-                @Comment({"The capacity of the tank for the Open Barrel [Default=12000]"}) public int barrel_open_tankSize = 12000;
-                @Comment({"How fast can the Open Barrel push fluids out, in mB [Default=1000]"}) public int barrel_open_transferSpeed = 1000;
-                @Comment({"The capacity of the tank for the Steel Barrel [Default=24000]"}) public int barrel_steel_tankSize = 24000;
-                @Comment({"How fast can the Steel Barrel push fluids out, in mB [Default=1000]"}) public int barrel_steel_transferSpeed = 1000;
-            }
-        }
         public static class Multiblocks {
             public static Alternator alternator = new Alternator();
             public static AdvancedCokeOven advancedCokeOven = new AdvancedCokeOven();

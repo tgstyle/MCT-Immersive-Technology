@@ -3,11 +3,9 @@ package mctmods.immersivetechnology.core.proxy;
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.client.gui.*;
 import mctmods.immersivetechnology.client.integration.jei.ITMultiblockIngredients;
-import mctmods.immersivetechnology.client.models.ModelConfigurableSides;
 import mctmods.immersivetechnology.client.renderer.RadiatorHorizontalRenderer;
 import mctmods.immersivetechnology.client.renderer.animation.TileRenderAdvancedCokeOvenBaseheater;
 import mctmods.immersivetechnology.client.renderer.animation.TileRenderSolarReflector;
-import mctmods.immersivetechnology.client.renderer.fluid.TileRenderBarrelOpen;
 import mctmods.immersivetechnology.client.renderer.fluid.TileRenderSteelSheetmetalTank;
 import mctmods.immersivetechnology.client.renderer.multiblock.TileRenderSolarMelter;
 import mctmods.immersivetechnology.client.renderer.multiblock.withanimation.TileRenderGasTurbine;
@@ -21,12 +19,10 @@ import mctmods.immersivetechnology.common.blocks.BlockValve.BlockType_Valve;
 import mctmods.immersivetechnology.common.blocks.connectors.tileentities.TileEntityTimer;
 import mctmods.immersivetechnology.common.blocks.connectors.types.BlockType_Connectors;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityAdvancedCokeOvenBaseheater;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityBarrelOpen;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityFluidValve;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityLoadController;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityStackLimiter;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashItem;
-import mctmods.immersivetechnology.common.blocks.metal.types.BlockType_MetalBarrel;
 import mctmods.immersivetechnology.common.blocks.metal.types.BlockType_MetalDevice;
 import mctmods.immersivetechnology.common.blocks.wooden.tileentities.TileEntityCrate;
 import mctmods.immersivetechnology.common.gui.ITGUI;
@@ -103,7 +99,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
-import net.minecraftforge.client.model.ModelLoaderRegistry;
 import net.minecraftforge.client.model.obj.OBJLoader;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.model.TRSRTransformation;
@@ -123,7 +118,6 @@ import net.minecraftforge.fml.relauncher.Side;
     public static final String CAT_PROCESSING = "it_processing";
 
     @Override public void preInit() {
-        ICIntegration.addRenderCacheClearer(ModelConfigurableSides.modelCache::clear);
         ICClientUtils.mc().getFramebuffer().enableStencil();
         ParticleSettings.particleCollide = () -> ITConfig.Client.particles.collide;
         ICModels.registerOBJLoader();
@@ -131,7 +125,6 @@ import net.minecraftforge.fml.relauncher.Side;
         ICModels.addOBJDomain(ImmersiveTechnology.MODID);
         MultiblockTextureHandler.register(ImmersiveTechnology.MODID);
         MinecraftForge.EVENT_BUS.register(this);
-        ModelLoaderRegistry.registerLoader(new ModelConfigurableSides.Loader());
         SplitModelHandler.register(ImmersiveTechnology.MODID, "metal_multiblock_alternator", () -> TileEntityITMultiblockPartAlternator.instance);
         SplitModelHandler.register(ImmersiveTechnology.MODID, "metal_multiblock_boiler_tank", true, () -> TileEntityITMultiblockPartBoilerTank.instance);
         SplitModelHandler.register(ImmersiveTechnology.MODID, "metal_multiblock1_boiler_liquid", true, () -> TileEntityITMultiblockPartBoilerLiquid.instance);
@@ -216,7 +209,6 @@ import net.minecraftforge.fml.relauncher.Side;
 
     @Override public void init() {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityAdvancedCokeOvenBaseheater.class, new TileRenderAdvancedCokeOvenBaseheater());
-        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBarrelOpen.class, new TileRenderBarrelOpen());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityGasTurbineMaster.class, new TileRenderGasTurbine());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityHighPressureSteamTurbineMaster.class, new TileRenderHighPressureSteamTurbine());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntitySolarMelterMaster.class, new TileRenderSolarMelter());
@@ -230,9 +222,6 @@ import net.minecraftforge.fml.relauncher.Side;
         ITMultiblockIngredients.init();
         ICManual.addEntry("intro", CAT_IT,
                 ICManual.text("intro0"));
-        ICManual.addEntry("barrelCreative", CAT_IT,
-                ICManual.text("barrelCreative0"),
-                ICManual.text("barrelCreative1"));
         ICManual.addEntry("fluidPipes", CAT_IT,
                 ICManual.text("fluidPipes3"),
                 ICManual.text("fluidPipes4"));
@@ -270,11 +259,6 @@ import net.minecraftforge.fml.relauncher.Side;
         if (Multiblocks.enable.enable_radiator) { ICManual.addEntry("radiator", CAT_POWER, ICManual.multiblock("radiator0", TileEntityITMultiblockPartRadiator.instance), ICManual.text("radiator1"), ICManual.text("radiator2"), ICManual.multiblock("radiator3", TileEntityITMultiblockPartRadiatorHorizontal.instance)); }
         if (ICMods.ieContent()) { ICManual.addEntry("controlBlocks", CAT_IT, ICManual.crafting("controlBlocks0", new ItemStack(ITContent.blockValve, 1, BlockType_Valve.STACK_LIMITER.getMeta())), ICManual.text("controlBlocks0a"), ICManual.crafting("controlBlocks1", new ItemStack(ITContent.blockValve, 1, BlockType_Valve.LOAD_CONTROLLER.getMeta())), ICManual.text("controlBlocks1a"), ICManual.crafting("controlBlocks2", new ItemStack(ITContent.blockValve, 1, BlockType_Valve.FLUID_VALVE.getMeta())), ICManual.text("controlBlocks2a")); }
         if (ICMods.immersiveEngineering()) { ICManual.addEntry("redstone", CAT_IT, ICManual.crafting("redstone0", new ItemStack(ITContent.blockConnectors, 1, BlockType_Connectors.CONNECTORS_TIMER.getMeta())), ICManual.text("redstone1")); }
-        ICManual.addEntry("openBarrel", CAT_IT,
-                ICManual.crafting("openBarrel0", new ItemStack(ITContent.blockMetalBarrel, 1, BlockType_MetalBarrel.BARREL_OPEN.getMeta())),
-                ICManual.text("openBarrel1"));
-        ICManual.addEntry("steelBarrel", CAT_IT,
-                ICManual.crafting("steelBarrel0", new ItemStack(ITContent.blockMetalBarrel, 2, BlockType_MetalBarrel.BARREL_STEEL.getMeta())));
         ICManual.addEntry("steelTank", CAT_PROCESSING,
                 ICManual.multiblock("steelTank0", TileEntityITMultiblockPartSteelSheetmetalTank.instance),
                 ICManual.text("steelTank1"),
