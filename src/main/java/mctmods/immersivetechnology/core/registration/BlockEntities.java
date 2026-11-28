@@ -23,21 +23,6 @@ import net.minecraftforge.registries.RegistryObject;
             () -> BlockEntityType.Builder.of(AdvancedCokeOvenBaseHeaterBlockEntity::new, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get()).build(null)
     );
 
-    public static final RegistryObject<BlockEntityType<BarrelCreativeBlockEntity>> BARREL_CREATIVE = REGISTER.register(
-            "barrel_creative",
-            () -> BlockEntityType.Builder.of(BarrelCreativeBlockEntity::new, ModBlocks.Metal.BARREL_CREATIVE.get()).build(null)
-    );
-
-    public static final RegistryObject<BlockEntityType<BarrelSteelBlockEntity>> BARREL_STEEL = REGISTER.register(
-            "barrel_steel",
-            () -> BlockEntityType.Builder.of(BarrelSteelBlockEntity::new, ModBlocks.Metal.BARREL_STEEL.get()).build(null)
-    );
-
-    public static final RegistryObject<BlockEntityType<BarrelOpenBlockEntity>> BARREL_OPEN = REGISTER.register(
-            "barrel_open",
-            () -> BlockEntityType.Builder.of(BarrelOpenBlockEntity::new, ModBlocks.Metal.BARREL_OPEN.get()).build(null)
-    );
-
     public static final RegistryObject<BlockEntityType<CrateCreativeBlockEntity>> CRATE_CREATIVE = REGISTER.register(
             "crate_creative",
             () -> BlockEntityType.Builder.of(CrateCreativeBlockEntity::new, ModBlocks.Wooden.CRATE_CREATIVE.get()).build(null)

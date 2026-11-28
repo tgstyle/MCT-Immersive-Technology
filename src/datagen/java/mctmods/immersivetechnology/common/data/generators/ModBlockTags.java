@@ -56,9 +56,6 @@ public class ModBlockTags extends BlockTagsProvider {
         }
         registerMineable(tagPickAxe,
                 ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER,
-                ModBlocks.Metal.BARREL_CREATIVE,
-                ModBlocks.Metal.BARREL_OPEN,
-                ModBlocks.Metal.BARREL_STEEL,
                 ModBlocks.Connector.CONNECTOR_TIMER,
                 ModBlocks.Metal.TRASH_ENERGY,
                 ModBlocks.Metal.TRASH_FLUID,
@@ -68,9 +65,6 @@ public class ModBlockTags extends BlockTagsProvider {
         );
         registerMineable(tagIronTool,
                 ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER,
-                ModBlocks.Metal.BARREL_CREATIVE,
-                ModBlocks.Metal.BARREL_OPEN,
-                ModBlocks.Metal.BARREL_STEEL,
                 ModBlocks.Wooden.CRATE_CREATIVE,
                 ModBlocks.Connector.CONNECTOR_TIMER,
                 ModBlocks.Metal.TRASH_ENERGY,

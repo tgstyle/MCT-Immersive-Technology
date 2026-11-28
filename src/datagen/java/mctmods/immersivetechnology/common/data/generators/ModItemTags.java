@@ -27,10 +27,6 @@ public class ModItemTags extends ItemTagsProvider {
         tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", "dusts/salt"))).add(ModItems.SALT.get());
         tag(ModTags.igniters).add(Items.TORCH, Items.FLINT_AND_STEEL);
         tag(ModTags.igniters_consume).add(Items.TORCH);
-        ingredientTag("sheetmetal/iron", "sheetmetal_iron", "iron_cladding");
-        ingredientTag("slab/sheetmetal_iron", "slab_sheetmetal_iron", "iron_cladding_slab");
-        ingredientTag("sheetmetal/steel", "sheetmetal_steel", "steel_cladding");
-        ingredientTag("slab/sheetmetal_steel", "slab_sheetmetal_steel", "steel_cladding_slab");
         ingredientTag("cokebrick", "cokebrick", "coke_brick");
         ingredientTag("fluid_pump", "fluid_pump", "fluid_pump");
         ingredientTag("coil_hv", "coil_hv", "coil_acsr");

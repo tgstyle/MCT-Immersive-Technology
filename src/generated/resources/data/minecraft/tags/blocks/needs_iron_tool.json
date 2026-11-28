@@ -18,9 +18,6 @@
     "immersivetechnology:valve_limiter",
     "immersivetechnology:valve_load",
     "immersivetechnology:advanced_coke_oven_baseheater",
-    "immersivetechnology:barrel_creative",
-    "immersivetechnology:barrel_open",
-    "immersivetechnology:barrel_steel",
     {
       "id": "immersivetechnology:connector_timer",
       "required": false
