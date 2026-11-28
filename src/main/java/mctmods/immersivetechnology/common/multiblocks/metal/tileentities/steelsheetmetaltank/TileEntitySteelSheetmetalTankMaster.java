@@ -35,12 +35,12 @@ public class TileEntitySteelSheetmetalTankMaster extends TileEntitySteelSheetmet
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
-        tank.readFromNBT(nbt.getCompoundTag("tank"));
+        tank.readFromNBT(nbt.getCompoundTag("tank0"));
     }
 
     @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.writeCustomNBT(nbt, descPacket);
-        nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
+        nbt.setTag("tank0", tank.writeToNBT(new NBTTagCompound()));
     }
 
     public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
