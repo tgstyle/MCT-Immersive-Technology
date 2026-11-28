@@ -34,10 +34,6 @@ public class ModTags {
     public static final TagKey<Item> saltForge = ItemTags.create(cLoc("dusts/salt"));
     public static final TagKey<Item> igniters = ItemTags.create(modLoc("igniters"));
     public static final TagKey<Item> igniters_consume = ItemTags.create(modLoc("igniters_consume"));
-    public static final TagKey<Item> sheetmetalIron = ItemTags.create(modLoc("sheetmetal_iron"));
-    public static final TagKey<Item> slabSheetmetalIron = ItemTags.create(modLoc("slab_sheetmetal_iron"));
-    public static final TagKey<Item> sheetmetalSteel = ItemTags.create(modLoc("sheetmetal_steel"));
-    public static final TagKey<Item> slabSheetmetalSteel = ItemTags.create(modLoc("slab_sheetmetal_steel"));
     public static final TagKey<Item> coilHv = ItemTags.create(modLoc("coil_hv"));
     public static final TagKey<Item> componentSteel = ItemTags.create(modLoc("component_steel"));
     public static final TagKey<Item> cokeBrick = ItemTags.create(modLoc("coke_brick"));

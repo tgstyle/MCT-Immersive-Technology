@@ -42,8 +42,6 @@ public enum TranslationKey {
     GUI_VALVE_LOAD_LIMIT_DESTINATION("gui." + Reference.MODID + ".valve_load.limit_destination"),
     GUI_VALVE_LOAD_LIMIT_PACKET("gui." + Reference.MODID + ".valve_load.limit_packet"),
     GUI_VALVE_LOAD_LIMIT_TIME("gui." + Reference.MODID + ".valve_load.limit_time"),
-    NO_GAS_ALLOWED("gui." + Reference.MODID + ".no_gas_allowed"),
-    OVERLAY_OSD_BARREL_NORMAL_FIRST_LINE("overlay." + Reference.MODID + ".osd.barrel.normal.firstline"),
     OVERLAY_OSD_CREATIVE_CRATE_NORMAL_FIRST_LINE("overlay." + Reference.MODID + ".osd.creative_crate.normal.firstline"),
     OVERLAY_OSD_TRASH_ENERGY_NORMAL_ALTERNATIVE("overlay." + Reference.MODID + ".osd.trash_energy.normal.alternative"),
     OVERLAY_OSD_TRASH_ENERGY_NORMAL_FIRST_LINE("overlay." + Reference.MODID + ".osd.trash_energy.normal.firstline"),
@@ -72,10 +70,6 @@ public enum TranslationKey {
     public String text(boolean addSpaceBefore, boolean addSpaceAfter) { return (addSpaceBefore ? " " : "") + Component.translatable(location).getString() + (addSpaceAfter ? " " : ""); }
 
     public String text() { return text(false, false); }
-
-    public String format(boolean addSpaceBefore, boolean addSpaceAfter, Object... parameters) { return (addSpaceBefore ? " " : "") + String.format(Component.translatable(location).getString(), parameters) + (addSpaceAfter ? " " : ""); }
-
-    public String format(Object... parameters) { return format(false, false, parameters); }
 
     public String getLocation() { return location; }
 }

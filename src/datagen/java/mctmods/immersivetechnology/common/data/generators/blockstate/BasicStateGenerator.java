@@ -1,22 +1,17 @@
 package mctmods.immersivetechnology.common.data.generators.blockstate;
 
-import mctmods.immersivetechnology.common.blocks.metal.BarrelOpenBlock;
 import mctmods.immersivetechnology.common.blocks.metal.ValveFluidBlock;
 import mctmods.immersivetechnology.common.blocks.metal.ValveLimiterBlock;
 import mctmods.immersivetechnology.common.blocks.metal.ValveLoadBlock;
 import mctmods.immersivetechnology.common.blocks.metal.logic.ValveCommonBlockEntity;
 import mctmods.immersivetechnology.common.data.util.GeneratorUtils;
 import mctmods.immersivetechnology.common.data.models.ModelProviderUtils;
-import mctmods.immersivetechnology.common.data.builders.SideConfigBuilder;
 import mctmods.immersivetechnology.core.registration.ModBlocks;
 import mctmods.immersivetechnology.core.registration.ModFluids;
 import mctmods.immersivetechnology.common.data.generators.ModBlockState;
 
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.registration.BlockEntry;
-import com.google.common.collect.ImmutableMap;
-import com.immersiveconvergence.api.client.ConfigurableSidesModel;
-import com.immersiveconvergence.api.block.Enums.IOSideConfig;
 import com.immersiveconvergence.api.block.ModProperties;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
@@ -96,69 +91,6 @@ public class BasicStateGenerator {
         createSimpleBlock(ModBlocks.getBlock.apply("crate_creative"), main.models().cubeAll("block/wooden/crate_creative", main.modLoc("block/wooden/crate_creative")));
         ResourceLocation reinforcedTexture = main.modLoc("block/stone/reinforced_coke_brick");
         createSlabModels(ModBlocks.Stone.SLAB_REINFORCED_COKE_BRICK.get(), reinforcedTexture, reinforcedTexture, reinforcedTexture);
-        createSimpleBlock(ModBlocks.getBlock.apply("barrel_creative"), main.models().cubeAll("block/metal/barrel_creative", main.modLoc("block/metal/barrel_creative")));
-
-        VariantBlockStateBuilder steelBuilder = main.getVariantBuilder(ModBlocks.getBlock.apply("barrel_steel"));
-        BlockModelBuilder steelModel = main.models().getBuilder("block/metal/barrel_steel")
-                .customLoader(SideConfigBuilder::begin)
-                .type(ConfigurableSidesModel.Type.VERTICAL)
-                .baseName(main.modLoc("block/metal/barrel_steel"))
-                .end();
-        setRenderType(RenderType.cutout(), steelModel);
-        steelBuilder.partialState().setModels(new ConfiguredModel(steelModel));
-
-        VariantBlockStateBuilder openBuilder = main.getVariantBuilder(ModBlocks.getBlock.apply("barrel_open"));
-        Map<IOSideConfig, String> suffixes = ImmutableMap.of(
-                IOSideConfig.NONE, "",
-                IOSideConfig.INPUT, "_in",
-                IOSideConfig.OUTPUT, "_out"
-        );
-        for (IOSideConfig config : IOSideConfig.VALUES) {
-            String suffix = suffixes.get(config);
-            String upTex = "block/metal/barrel_open_none";
-            String downTex = "block/metal/barrel_open_none";
-            if (config == IOSideConfig.INPUT) { downTex = "block/metal/barrel_open_in"; }
-            else if (config == IOSideConfig.OUTPUT) { downTex = "block/metal/barrel_open_out"; }
-            BlockModelBuilder openModel = main.models().getBuilder("block/metal/barrel_open" + suffix)
-                    .texture("up", main.modLoc(upTex))
-                    .texture("down", main.modLoc(downTex))
-                    .texture("side", main.modLoc("block/metal/barrel_open_side"))
-                    .texture("particle", main.modLoc("block/metal/barrel_open_side"));
-            openModel.element().from(0, 0, 0).to(16, 1, 16)
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 16, 16).end()
-                    .face(Direction.DOWN).texture("#down").uvs(0, 0, 16, 16).end();
-            openModel.element().from(0, 0, 0).to(16, 16, 0)
-                    .face(Direction.NORTH).texture("#side").uvs(0, 0, 16, 16).end();
-            openModel.element().from(0, 0, 16).to(16, 16, 16)
-                    .face(Direction.SOUTH).texture("#side").uvs(0, 0, 16, 16).end();
-            openModel.element().from(16, 0, 0).to(16, 16, 16)
-                    .face(Direction.EAST).texture("#side").uvs(0, 0, 16, 16).end();
-            openModel.element().from(0, 0, 0).to(0, 16, 16)
-                    .face(Direction.WEST).texture("#side").uvs(0, 0, 16, 16).end();
-            openModel.element().from(0, 16, 0).to(1, 16, 1)
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 1, 1).end();
-            openModel.element().from(15, 16, 0).to(16, 16, 1)
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 1, 1).end();
-            openModel.element().from(0, 16, 15).to(16, 16, 15)
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 1, 1).end();
-            openModel.element().from(15, 16, 15).to(16, 16, 16)
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 1, 1).end();
-            openModel.element().from(1, 1, 0).to(15, 16, 1)
-                    .face(Direction.SOUTH).texture("#side").uvs(0, 0, 14, 15).end()
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 14, 1).end();
-            openModel.element().from(1, 1, 15).to(15, 16, 16)
-                    .face(Direction.NORTH).texture("#side").uvs(0, 0, 14, 15).end()
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 14, 1).end();
-            openModel.element().from(15, 1, 1).to(16, 16, 15)
-                    .face(Direction.WEST).texture("#side").uvs(0, 0, 14, 15).end()
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 1, 14).end();
-            openModel.element().from(0, 1, 1).to(1, 16, 15)
-                    .face(Direction.EAST).texture("#side").uvs(0, 0, 14, 15).end()
-                    .face(Direction.UP).texture("#up").uvs(0, 0, 1, 14).end();
-            setRenderType(RenderType.cutout(), openModel);
-            openBuilder.partialState().with(BarrelOpenBlock.BOTTOM_CONFIG, config).setModels(new ConfiguredModel(openModel));
-        }
-
         BlockModelBuilder trashItemModel = createTrashModel("item");
         createRotatedBlock(ModBlocks.Metal.TRASH_ITEM, state -> trashItemModel, List.of());
         BlockModelBuilder trashFluidModel = createTrashModel("fluid");

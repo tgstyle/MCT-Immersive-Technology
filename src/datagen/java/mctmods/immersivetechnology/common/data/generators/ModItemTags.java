@@ -29,10 +29,6 @@ public class ModItemTags extends ItemTagsProvider {
         tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "dusts/salt"))).add(ModItems.SALT.get());
         tag(ModTags.igniters).add(Items.TORCH, Items.FLINT_AND_STEEL);
         tag(ModTags.igniters_consume).add(Items.TORCH);
-        tag(ModTags.sheetmetalIron).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "sheetmetal_iron")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "iron_cladding"));
-        tag(ModTags.slabSheetmetalIron).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "slab_sheetmetal_iron")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "iron_cladding_slab"));
-        tag(ModTags.sheetmetalSteel).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "sheetmetal_steel")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "steel_cladding"));
-        tag(ModTags.slabSheetmetalSteel).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "slab_sheetmetal_steel")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "steel_cladding_slab"));
         tag(ModTags.coilHv).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "coil_hv")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "coil_acsr"));
         tag(ModTags.componentSteel).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "component_steel")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "assembly_steel"));
         tag(ModTags.cokeBrick).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "cokebrick")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "coke_brick"));

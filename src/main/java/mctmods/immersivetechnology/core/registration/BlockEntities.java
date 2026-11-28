@@ -24,21 +24,6 @@ import java.util.function.Supplier;
             () -> BlockEntityType.Builder.of(AdvancedCokeOvenBaseHeaterBlockEntity::new, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get()).build(null)
     );
 
-    public static final Supplier<BlockEntityType<BarrelCreativeBlockEntity>> BARREL_CREATIVE = REGISTER.register(
-            "barrel_creative",
-            () -> BlockEntityType.Builder.of(BarrelCreativeBlockEntity::new, ModBlocks.Metal.BARREL_CREATIVE.get()).build(null)
-    );
-
-    public static final Supplier<BlockEntityType<BarrelSteelBlockEntity>> BARREL_STEEL = REGISTER.register(
-            "barrel_steel",
-            () -> BlockEntityType.Builder.of(BarrelSteelBlockEntity::new, ModBlocks.Metal.BARREL_STEEL.get()).build(null)
-    );
-
-    public static final Supplier<BlockEntityType<BarrelOpenBlockEntity>> BARREL_OPEN = REGISTER.register(
-            "barrel_open",
-            () -> BlockEntityType.Builder.of(BarrelOpenBlockEntity::new, ModBlocks.Metal.BARREL_OPEN.get()).build(null)
-    );
-
     public static final Supplier<BlockEntityType<CrateCreativeBlockEntity>> CRATE_CREATIVE = REGISTER.register(
             "crate_creative",
             () -> BlockEntityType.Builder.of(CrateCreativeBlockEntity::new, ModBlocks.Wooden.CRATE_CREATIVE.get()).build(null)
@@ -77,9 +62,6 @@ import java.util.function.Supplier;
     );
 
     public static final List<Supplier<?>> FLUID_BES = new ArrayList<>(List.of(
-            BARREL_STEEL,
-            BARREL_CREATIVE,
-            BARREL_OPEN,
             TRASH_FLUID
     ));
 
@@ -106,8 +88,6 @@ import java.util.function.Supplier;
         for (Supplier<?> sup : FLUID_BES) {
             BlockEntityType<?> type = (BlockEntityType<?>) sup.get();
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (be, side) -> {
-                if (be instanceof BarrelCommonBlockEntity b) { return b.getFluidHandler(side); }
-                if (be instanceof BarrelCreativeBlockEntity b) { return b.getFluidHandler(side); }
                 if (be instanceof TrashFluidBlockEntity b) { return b.getFluidHandler(side); }
                 if (be instanceof ValveFluidBlockEntity b) { return b.getFluidHandler(side); }
                 return null;

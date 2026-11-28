@@ -11,11 +11,9 @@ import mctmods.immersivetechnology.client.models.multiblock.SolarReflectorModels
 import mctmods.immersivetechnology.client.models.multiblock.StyleNOXModels;
 import mctmods.immersivetechnology.client.renderer.*;
 import mctmods.immersivetechnology.client.renderer.AdvancedCokeOvenBaseheaterRenderer;
-import mctmods.immersivetechnology.client.renderer.BarrelOpenRenderer;
 import mctmods.immersivetechnology.client.util.ClientUtils;
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.SolarCollectorLogic;
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.SteelSheetmetalTankLogic;
-import mctmods.immersivetechnology.core.config.CommonConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.BlockEntities;
@@ -30,7 +28,6 @@ import mctmods.immersivetechnology.core.config.ClientConfig;
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.block.IFlagItem;
 import com.immersiveconvergence.api.client.BaseBlockEntityRenderer;
-import com.immersiveconvergence.api.client.ConfigurableSidesModel;
 import com.immersiveconvergence.api.client.StandaloneModel;
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
 import com.immersiveconvergence.api.client.mirror.MirrorModelLoader;
@@ -101,7 +98,6 @@ import java.util.function.Supplier;
                 case "steel_sheetmetal_tank.comparator_height" -> SteelSheetmetalTankLogic.COMPARATOR_HEIGHT;
                 case "stylenox.energy_capacity" -> ServerConfig.stylenoxEnergyCapacity;
                 case "stylenox.startup_time" -> ServerConfig.stylenoxStartupTime;
-                case "barrel_creative.output_amount" -> CommonConfig.creativeBarrelOutputAmount;
                 case "fluid_pipe.pressurized" -> ICPipes.getTransferableAmount(true);
                 case "fluid_pipe.unpressurized" -> ICPipes.getTransferableAmount(false);
                 default -> null;
@@ -112,7 +108,7 @@ import java.util.function.Supplier;
             ICManualCategory processing = main.sub(Reference.rl("it_processing"), 1);
             addManualEntries(power, "alternator", "boiler_liquid", "boiler_solid", "boiler_tank", "co2_collector", "cooling_tower", "gas_turbine", "heat_exchanger", "radiator", "solar_collector", "solar_reflector", "solar_tower", "steam_turbine", "stylenox");
             addManualEntries(processing, "advanced_coke_oven", "distiller", "electrolytic_crucible_battery", "melting_crucible", "solar_melter", "steel_sheetmetal_tank");
-            addManualEntries(main, "open_barrel", "steel_barrel", "barrel_creative", "valves", "technologists_wrench", "fluid_pipes");
+            addManualEntries(main, "valves", "technologists_wrench", "fluid_pipes");
         });
     }
 
@@ -186,7 +182,6 @@ import java.util.function.Supplier;
     @Override public void boilerExhaust(Level level, BlockPos exhaust, boolean smoking) { ClientUtils.boilerExhaust(level, exhaust, smoking); }
 
     @SubscribeEvent public static void registerModelLoaders(ModelEvent.RegisterGeometryLoaders ev) {
-        ev.register(Reference.rl("conf_sides"), ConfigurableSidesModel.Loader.INSTANCE);
         ev.register(Reference.rl("mirror"), MirrorModelLoader.INSTANCE);
         RotorModels.ROTOR = new StandaloneModel(Reference.rl("dynamic/rotor"));
         RotorModels.ROTOR_EAST_WEST = new StandaloneModel(Reference.rl("dynamic/rotor_east_west"));
@@ -213,7 +208,6 @@ import java.util.function.Supplier;
 
     public static void registerBERenders(EntityRenderersEvent.RegisterRenderers event) {
         registerBERender(event, BlockEntities.ADVANCED_COKE_OVEN_BASEHEATER::get, ctx -> new AdvancedCokeOvenBaseheaterRenderer());
-        registerBERender(event, BlockEntities.BARREL_OPEN::get, ctx3 -> new BarrelOpenRenderer());
         registerBERender(event, MultiblockRegistry.STEAM_TURBINE.masterBE(), ctx2 -> new SteamTurbineRenderer());
         registerBERender(event, MultiblockRegistry.GAS_TURBINE.masterBE(), ctx -> new GasTurbineRenderer());
         registerBERender(event, MultiblockRegistry.SOLAR_COLLECTOR.masterBE(), ctx -> new SolarCollectorRenderer());

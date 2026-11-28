@@ -56,9 +56,6 @@ public class ModBlocks {
         public static BlockEntry<Block> DEEPSLATE_ORE_CHROMIUM;
         public static BlockEntry<Block> ORE_MAGNESIUM;
         public static BlockEntry<Block> DEEPSLATE_ORE_MAGNESIUM;
-        public static BlockEntry<BarrelCreativeBlock> BARREL_CREATIVE;
-        public static BlockEntry<BarrelSteelBlock> BARREL_STEEL;
-        public static BlockEntry<BarrelOpenBlock> BARREL_OPEN;
         public static BlockEntry<TechnologyEngineeringBlock> TECHNOLOGY_ENGINEERING;
         public static BlockEntry<TrashEnergyBlock> TRASH_ENERGY;
         public static BlockEntry<TrashFluidBlock> TRASH_FLUID;
@@ -73,26 +70,6 @@ public class ModBlocks {
                     METAL_PROPERTIES_NO_OCCLUSION,
                     p -> new AdvancedCokeOvenBaseHeaterBlock(AdvancedCokeOvenBaseHeaterBlockEntity::new, p)
             );
-
-            BARREL_CREATIVE = new BlockEntry<>(
-                    "barrel_creative",
-                    METAL_PROPERTIES_NO_OCCLUSION,
-                    p -> new BarrelCreativeBlock(BarrelCreativeBlockEntity::new, p)
-            );
-
-            BARREL_STEEL = new BlockEntry<>(
-                    "barrel_steel",
-                    () -> METAL_PROPERTIES_NO_OCCLUSION.get().strength(3.0F, 20.0F),
-                    p -> new BarrelSteelBlock(BarrelSteelBlockEntity::new, p)
-            );
-
-            BARREL_OPEN = new BlockEntry<>(
-                    "barrel_open",
-                    METAL_PROPERTIES_NO_OCCLUSION,
-                    p -> new BarrelOpenBlock(BarrelOpenBlockEntity::new, p)
-            );
-
-
 
             TECHNOLOGY_ENGINEERING = new BlockEntry<>(
                     "technology_engineering",

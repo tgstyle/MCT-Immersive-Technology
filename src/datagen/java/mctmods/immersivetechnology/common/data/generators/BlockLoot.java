@@ -23,10 +23,7 @@ public class BlockLoot extends BlockLootSubProvider {
     public BlockLoot(HolderLookup.Provider registries) { super(Set.of(), FeatureFlags.DEFAULT_FLAGS, registries); }
 
     @Override protected void generate() {
-        registerEntity(ModBlocks.Metal.BARREL_CREATIVE.getRegObject());
         registerEntity(ModBlocks.Wooden.CRATE_CREATIVE.getRegObject());
-        registerEntity(ModBlocks.Metal.BARREL_OPEN.getRegObject());
-        registerEntity(ModBlocks.Metal.BARREL_STEEL.getRegObject());
         dropSelf(ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get());
         dropSelf(ModBlocks.Metal.TRASH_ENERGY.get());
         dropSelf(ModBlocks.Metal.TRASH_FLUID.get());

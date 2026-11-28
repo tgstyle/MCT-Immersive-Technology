@@ -63,9 +63,6 @@ public class ModBlockTags extends BlockTagsProvider {
             registerMineable(tagIronTool, ModBlocks.Metal.VALVE_FLUID, ModBlocks.Metal.VALVE_LIMITER, ModBlocks.Metal.VALVE_LOAD);
         }
         registerMineable(tagPickAxe,
-                ModBlocks.Metal.BARREL_CREATIVE,
-                ModBlocks.Metal.BARREL_OPEN,
-                ModBlocks.Metal.BARREL_STEEL,
                 ModBlocks.Metal.GRAPHITE_MODERATOR,
                 ModBlocks.Metal.NUCLEAR_ENGINEERING,
                 ModBlocks.Metal.REACTOR_CLADDING,
@@ -85,9 +82,6 @@ public class ModBlockTags extends BlockTagsProvider {
                 ModBlocks.Stone.REINFORCED_COKE_BRICK
         );
         registerMineable(tagIronTool,
-                ModBlocks.Metal.BARREL_CREATIVE,
-                ModBlocks.Metal.BARREL_OPEN,
-                ModBlocks.Metal.BARREL_STEEL,
                 ModBlocks.Wooden.CRATE_CREATIVE,
                 ModBlocks.Metal.GRAPHITE_MODERATOR,
                 ModBlocks.Metal.NUCLEAR_ENGINEERING,
