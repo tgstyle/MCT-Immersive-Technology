@@ -129,18 +129,18 @@ public class SteelSheetmetalTankLogic implements IMultiblockLogic<SteelSheetmeta
 
         @Override public IFluidTank[] getInternalTanks() { return new IFluidTank[]{tank}; }
 
-        @Override public void writeSaveNBT(CompoundTag nbt) { nbt.put("tank", tank.writeToNBT(new CompoundTag())); }
+        @Override public void writeSaveNBT(CompoundTag nbt) { nbt.put("tank0", tank.writeToNBT(new CompoundTag())); }
 
-        @Override public void readSaveNBT(CompoundTag nbt) { tank.readFromNBT(nbt.getCompound("tank")); }
+        @Override public void readSaveNBT(CompoundTag nbt) { tank.readFromNBT(nbt.getCompound("tank0")); }
 
         @Override public void writeDisplaySyncNBT(CompoundTag nbt) {
             nbt.putBoolean("active", active);
-            nbt.put("tank", tank.writeToNBT(new CompoundTag()));
+            nbt.put("tank0", tank.writeToNBT(new CompoundTag()));
         }
 
         @Override public void readDisplaySyncNBT(CompoundTag nbt) {
             active = nbt.getBoolean("active");
-            tank.readFromNBT(nbt.getCompound("tank"));
+            tank.readFromNBT(nbt.getCompound("tank0"));
         }
     }
 
