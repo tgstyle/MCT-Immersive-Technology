@@ -1,7 +1,0 @@
-Turbine à vapeur
-Tourne tourne !
-<&multiblock>La Turbine à vapeur utilise la pression de la vapeur pour faire tourner les pales et générer de l'énergie rotative.
-
-
-
-La §lVapeur§r est introduite par tuyau. La §lVapeur d'échappement§r sort sous le rotor. Un multibloc utilisant l'énergie mécanique doit être connecté au rotor pour que la turbine fonctionne. Un comparateur contre le panneau de contrôle émet un signal proportionnel à la vitesse actuelle du rotor.

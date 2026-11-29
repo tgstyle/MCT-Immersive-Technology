@@ -1,9 +1,0 @@
-Caldeira a Combustível Sólido
-Está ficando bem vaporoso aqui!
-<&multiblock>A Caldeira a Combustível Sólido queima combustível sólido (carvão, coque etc.) para fornecer calor a um §lTanque de Caldeira§r conectado — ela não contém água nem produz vapor sozinha.
-
-
-
-
-
-O §lCombustível sólido§r é inserido abaixo da câmara de combustão. Acenda com uma tocha ou pederneira e aço na saída gradeada superior. Opera em modo piloto quando inativa, consumindo um fio pequeno de combustível para não apagar. Um comparador contra qualquer bloco externo emite um sinal proporcional ao nível de calor atual.

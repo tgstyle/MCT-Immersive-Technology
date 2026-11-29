@@ -1,7 +1,0 @@
-Turbina de vapor
-¡Gira gira!
-<&multiblock>La Turbina de vapor usa la presión del vapor para girar las palas y generar energía rotacional.
-
-
-
-El §lVapor§r se introduce por tubería. El §lVapor de escape§r sale por debajo del rotor. Debe conectarse un multibloque que use energía mecánica al rotor para que funcione. Un comparador contra el panel de control emite una señal proporcional a la velocidad actual del rotor.

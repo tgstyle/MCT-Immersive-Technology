@@ -1,8 +1,0 @@
-Destilador
-Evaporação!
-<&multiblock>O Destilador evapora água em §lágua destilada§r com sal como subproduto.
-
-
-
-
-A §lÁgua§r é inserida à direita. A §lÁgua destilada§r sai à esquerda. O sal sai pela parte de trás. Um balde de Água produz 500 mB de Água Destilada. A saída de itens é uma probabilidade, não uma garantia, a par da saída de fluido. Um comparador contra o painel de controlo emite um sinal proporcional a quão cheio está o seu buffer interno de Flux (<config;i;distiller.energy_capacity> Flux).

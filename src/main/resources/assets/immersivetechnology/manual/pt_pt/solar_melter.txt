@@ -1,7 +1,0 @@
-Torre Solar de Fusão
-Derretendo!
-<&multiblock>A Torre solar de fusão derrete sólidos na sua forma líquida para processamento posterior.
-
-
-
-Requer <link;solar_reflector;§n§oRefletor§r> apontados para o fundidor. Os §lFluidos aquecidos§r são inseridos à frente. Os §lFluidos derretidos§r saem atrás. Mantenha os coletores a mais de 44 blocos de distância entre si para que os seus refletores não se sobreponham. Um comparador contra o painel de controlo emite um sinal proporcional ao nível de calor atual.

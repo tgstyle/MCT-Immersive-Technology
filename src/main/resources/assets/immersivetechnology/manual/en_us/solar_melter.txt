@@ -1,7 +1,0 @@
-Solar Melter
-Melting!
-<&multiblock>The Solar Melter melts solids into their molten form for processing.
-
-
-
-Requires <link;solar_reflector;§n§oReflectors§r> aimed at the melter. §lHeated Fluids§r are input in the front. §lMolten Fluids§r are output in the back. Keep collectors more than 44 blocks apart so their reflectors do not overlap. A comparator against the front control panel outputs a signal proportional to current heat level.
