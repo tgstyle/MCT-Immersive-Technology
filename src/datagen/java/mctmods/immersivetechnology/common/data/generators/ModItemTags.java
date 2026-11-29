@@ -28,7 +28,7 @@ public class ModItemTags extends ItemTagsProvider {
         tag(ModTags.igniters).add(Items.TORCH, Items.FLINT_AND_STEEL);
         tag(ModTags.igniters_consume).add(Items.TORCH);
         ingredientTag("cokebrick", "cokebrick", "coke_brick");
-        ingredientTag("fluid_pump", "fluid_pump", "fluid_pump");
+        ingredientTag("fluid_pump", "fluid_pump", "industrial_pump");
         ingredientTag("coil_hv", "coil_hv", "coil_acsr");
         ingredientTag("furnace_heater", "furnace_heater", "heating_element");
         ingredientTag("component_steel", "component_steel", "assembly_steel");
