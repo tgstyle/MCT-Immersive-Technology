@@ -72,6 +72,7 @@ import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.client.split.MultiblockTextureHandler;
 import com.immersiveconvergence.api.client.split.SplitModelHandler;
 import com.immersiveconvergence.api.manual.ICManual;
+import com.immersiveconvergence.api.manual.ICManualTokens;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IGuiTile;
 import com.immersiveconvergence.api.multiblock.ICTickingRegistry;
@@ -220,6 +221,7 @@ import net.minecraftforge.fml.relauncher.Side;
 
     @Override public void postInit() {
         ITMultiblockIngredients.init();
+        ICManualTokens.registerConfigGetter(ImmersiveTechnology.MODID, ITContent::manualConfig);
         ICManual.addEntry("intro", CAT_IT,
                 ICManual.text("intro0"));
         ICManual.addEntry("fluidPipes", CAT_IT,

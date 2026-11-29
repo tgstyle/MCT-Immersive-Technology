@@ -78,7 +78,6 @@ import mctmods.immersivetechnology.common.tileentities.TileEntityITSlab;
 import mctmods.immersivetechnology.common.util.ITRecipeLoader;
 import mctmods.immersivetechnology.core.config.Config.ITConfig;
 
-import com.immersiveconvergence.api.ICIntegration;
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.block.ICBlockBase;
 import com.immersiveconvergence.api.multiblock.BlockMatcher;
@@ -230,9 +229,6 @@ import java.util.ArrayList;
         /*ITEMS*/
         itemMaterial = new ItemITBase("material", 64, "salt");
         itemFormationTool = new ItemFormationTool();
-
-        /*MANUAL*/
-        registerVariables();
     }
 
     public static void init() {
@@ -412,17 +408,20 @@ import java.util.ArrayList;
         OreDictionary.registerOre("blockFurnace", new ItemStack(Blocks.FURNACE, 1, OreDictionary.WILDCARD_VALUE));
     }
 
-    public static void registerVariables() {
-        ICIntegration.putManualInt("cokeOvenBaseheater_consumption", ITConfig.Multiblocks.advancedCokeOvenBaseheater.advancedCokeOvenBaseheater_energy_consumption);
-        ICIntegration.putManualInt("alternator_energyPerTickPerPort", (ITConfig.Multiblocks.alternator.alternator_energy_perTick / 6));
-        ICIntegration.putManualInt("alternator_energyStorage", ITConfig.Multiblocks.alternator.alternator_energy_capacitorSize);
-        ICIntegration.putManualInt("alternator_energyPerTick", ITConfig.Multiblocks.alternator.alternator_energy_perTick);
-        ICIntegration.putManualInt("boilerTank_tankSize", ITConfig.Multiblocks.boilerTank.boilerTank_tankSize);
-        ICIntegration.putManualInt("solarTower_minRange", ITConfig.Multiblocks.solarReflector.solarReflector_minRange);
-        ICIntegration.putManualInt("solarTower_maxRange", ITConfig.Multiblocks.solarReflector.solarReflector_maxRange);
-        ICIntegration.putManualInt("steamTurbine_timeToMax", secondsToFullSpeed(ITConfig.Multiblocks.steamTurbine.steamTurbine_baseMass, ITConfig.Multiblocks.steamTurbine.steamTurbine_driveTorque, ITConfig.Multiblocks.steamTurbine.steamTurbine_friction, TileEntitySteamTurbineMaster.maxSpeed()));
-        ICIntegration.putManualInt("highPressureSteamTurbine_timeToMax", secondsToFullSpeed(ITConfig.Multiblocks.highPressureSteamTurbine.highPressureSteamTurbine_baseMass, ITConfig.Multiblocks.highPressureSteamTurbine.highPressureSteamTurbine_driveTorque, ITConfig.Multiblocks.highPressureSteamTurbine.highPressureSteamTurbine_friction, TileEntityHighPressureSteamTurbineMaster.maxSpeed()));
-        ICIntegration.putManualInt("steelTank_tankSize", ITConfig.Multiblocks.steelTank.steelTank_tankSize);
+    public static Object manualConfig(String key) {
+        switch (key) {
+            case "cokeOvenBaseheater_consumption": return ITConfig.Multiblocks.advancedCokeOvenBaseheater.advancedCokeOvenBaseheater_energy_consumption;
+            case "alternator_energyPerTickPerPort": return ITConfig.Multiblocks.alternator.alternator_energy_perTick / 6;
+            case "alternator_energyStorage": return ITConfig.Multiblocks.alternator.alternator_energy_capacitorSize;
+            case "alternator_energyPerTick": return ITConfig.Multiblocks.alternator.alternator_energy_perTick;
+            case "boilerTank_tankSize": return ITConfig.Multiblocks.boilerTank.boilerTank_tankSize;
+            case "solarTower_minRange": return ITConfig.Multiblocks.solarReflector.solarReflector_minRange;
+            case "solarTower_maxRange": return ITConfig.Multiblocks.solarReflector.solarReflector_maxRange;
+            case "steamTurbine_timeToMax": return secondsToFullSpeed(ITConfig.Multiblocks.steamTurbine.steamTurbine_baseMass, ITConfig.Multiblocks.steamTurbine.steamTurbine_driveTorque, ITConfig.Multiblocks.steamTurbine.steamTurbine_friction, TileEntitySteamTurbineMaster.maxSpeed());
+            case "highPressureSteamTurbine_timeToMax": return secondsToFullSpeed(ITConfig.Multiblocks.highPressureSteamTurbine.highPressureSteamTurbine_baseMass, ITConfig.Multiblocks.highPressureSteamTurbine.highPressureSteamTurbine_driveTorque, ITConfig.Multiblocks.highPressureSteamTurbine.highPressureSteamTurbine_friction, TileEntityHighPressureSteamTurbineMaster.maxSpeed());
+            case "steelTank_tankSize": return ITConfig.Multiblocks.steelTank.steelTank_tankSize;
+            default: return null;
+        }
     }
 
     private static int secondsToFullSpeed(double mass, double torque, double friction, int maxSpeed) {
