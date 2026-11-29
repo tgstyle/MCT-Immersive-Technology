@@ -33,7 +33,7 @@ public class ModItemTags extends ItemTagsProvider {
         tag(ModTags.componentSteel).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "component_steel")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "assembly_steel"));
         tag(ModTags.cokeBrick).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "cokebrick")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "coke_brick"));
         tag(ModTags.furnaceHeater).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "furnace_heater")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "heating_element"));
-        tag(ModTags.fluidPump).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "fluid_pump")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "fluid_pump"));
+        tag(ModTags.fluidPump).addOptional(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "fluid_pump")).addOptional(ResourceLocation.fromNamespaceAndPath("immersivefabrication", "industrial_pump"));
         tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "tools/hammers"))).add(ModItems.FORMATION_TOOL.get());
 
         registerMaterial("ingots", "chromium", ModItems.INGOT_CHROMIUM);

@@ -5,7 +5,7 @@
       "required": false
     },
     {
-      "id": "immersivefabrication:fluid_pump",
+      "id": "immersivefabrication:industrial_pump",
       "required": false
     }
   ]
