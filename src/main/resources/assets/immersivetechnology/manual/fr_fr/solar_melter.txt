@@ -1,7 +1,0 @@
-Tour solaire de fusion
-Fusion !
-<&multiblock>La Tour solaire de fusion fait fondre les solides en forme liquide pour un traitement ultérieur.
-
-
-
-Nécessite des <link;solar_reflector;§n§oRéflecteur§r> orientés vers le fondoir. Les §lFluides chauds§r sont introduits par l'avant. Les §lFluides fondus§r sortent par l'arrière. Espacez les collecteurs de plus de 44 blocs pour que leurs réflecteurs ne se chevauchent pas. Un comparateur contre le panneau de contrôle émet un signal proportionnel au niveau de chaleur actuel.

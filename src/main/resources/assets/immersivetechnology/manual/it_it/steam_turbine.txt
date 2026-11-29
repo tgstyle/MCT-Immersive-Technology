@@ -1,7 +1,0 @@
-Turbina a vapore
-Gira gira!
-<&multiblock>La Turbina a vapore utilizza la pressione del vapore per far girare le pale e generare energia rotazionale.
-
-
-
-Il §lVapore§r viene inserito tramite tubo. Il §lVapore di scarico§r esce sotto il rotore. Un multiblocco che utilizza energia meccanica deve essere collegato al rotore affinché funzioni. Un comparatore contro il pannello di controllo emette un segnale proporzionale alla velocità attuale del rotore.

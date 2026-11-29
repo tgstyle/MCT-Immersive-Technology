@@ -1,7 +1,0 @@
-Torre Solar de Fundição
-Derretendo!
-<&multiblock>A Torre solar de fundição derrete sólidos em sua forma líquida para processamento posterior.
-
-
-
-Requer <link;solar_reflector;§n§oRefletor§r> apontados para o fundidor. Os §lFluidos aquecidos§r são inseridos na frente. Os §lFluidos derretidos§r saem atrás. Mantenha os coletores a mais de 44 blocos de distância entre si para que seus refletores não se sobreponham. Um comparador contra o painel de controle emite um sinal proporcional ao nível de calor atual.

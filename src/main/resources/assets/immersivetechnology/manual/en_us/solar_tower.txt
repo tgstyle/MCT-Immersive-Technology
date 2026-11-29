@@ -1,7 +1,0 @@
-Solar Tower
-Sunny Boiler!
-<&multiblock>The Solar Tower is a multiblock machine that turns water into steam during the daytime.
-
-
-
-Requires <link;solar_reflector;§n§oReflectors§r> aimed at the tower. §lFluids§r to be heated are input in the front. §lHeated Fluids§r are output in the back. Keep collectors more than 44 blocks apart so their reflectors do not overlap. A comparator against the front control panel outputs a signal proportional to current heat level.

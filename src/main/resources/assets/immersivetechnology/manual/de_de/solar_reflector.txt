@@ -1,8 +1,0 @@
-Solarreflektor
-Glänzen!
-<&multiblock>Der Solarreflektor reflektiert Sonnenlicht zu einem Solarturm oder Solarschmelzturm.
-
-
-
-
-Direkt über dem Betonfundament des Turms platzieren, nicht höher oder niedriger. Auf 24 Reflektoren pro Turm begrenzt. Innerhalb eines Radius von mindestens 12 bis maximal 22 Blöcken um einen Solarturm oder -schmelzturm platzieren.

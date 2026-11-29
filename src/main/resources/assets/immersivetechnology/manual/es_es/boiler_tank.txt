@@ -1,8 +1,0 @@
-Tanque de caldera
-¡Aquí dentro se pone muy vaporoso!
-<&multiblock>El Tanque de caldera es el núcleo del sistema de caldera — contiene agua y la convierte en vapor, pero no puede producir calor por sí solo. Conecta una §lCaldera (combustible líquido)§r o §lCaldera (combustible sólido)§r para alimentarlo.
-
-
-
-
-El §lAgua§r o el §lAgua destilada§r se introduce cerca del tanque en el §llado izquierdo§r; el §lVapor§r sale por arriba. Contiene hasta <config;i;boiler_tank.tank_capacity> mB de agua. Inicia un lote cuando el calor del quemador conectado alcanza la temperatura de trabajo. Si el calor baja a mitad de lote, el progreso retrocede gradualmente en vez de reiniciarse por completo — una interrupción breve cuesta algo de progreso, no todo. Un comparador contra cualquier bloque exterior emite una señal proporcional al nivel de calor actual.

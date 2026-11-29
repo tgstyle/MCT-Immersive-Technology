@@ -1,7 +1,0 @@
-Torre solare
-Caldaia solare!
-<&multiblock>La Torre solare è una macchina multiblocco che trasforma l'acqua in vapore durante il giorno.
-
-
-
-Richiede <link;solar_reflector;§n§oRiflettore§r> puntati verso la torre. I §lFluidi§r da riscaldare vengono inseriti davanti. I §lFluidi riscaldati§r escono dietro. Tieni i collettori a più di 44 blocchi di distanza tra loro, così i loro riflettori non si sovrappongono. Un comparatore contro il pannello di controllo emette un segnale proporzionale al livello di calore attuale.

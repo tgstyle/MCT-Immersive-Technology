@@ -1,7 +1,0 @@
-Torre solare di fusione
-Fusione!
-<&multiblock>La Torre solare di fusione fonde i solidi nella loro forma liquida per ulteriori lavorazioni.
-
-
-
-Richiede <link;solar_reflector;§n§oRiflettore§r> puntati verso il fonditore. I §lFluidi caldi§r vengono inseriti davanti. I §lFluidi fusi§r escono dietro. Tieni i collettori a più di 44 blocchi di distanza tra loro, così i loro riflettori non si sovrappongono. Un comparatore contro il pannello di controllo emette un segnale proporzionale al livello di calore attuale.

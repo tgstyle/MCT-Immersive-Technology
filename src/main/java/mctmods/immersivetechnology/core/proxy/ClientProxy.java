@@ -14,7 +14,25 @@ import mctmods.immersivetechnology.client.util.ClientUtils;
 import mctmods.immersivetechnology.common.gui.FluidValveMenu;
 import mctmods.immersivetechnology.common.gui.LoadControllerMenu;
 import mctmods.immersivetechnology.common.gui.StackLimiterMenu;
+import mctmods.immersivetechnology.common.multiblocks.metal.Alternator;
+import mctmods.immersivetechnology.common.multiblocks.metal.BoilerLiquid;
+import mctmods.immersivetechnology.common.multiblocks.metal.BoilerSolid;
+import mctmods.immersivetechnology.common.multiblocks.metal.BoilerTank;
+import mctmods.immersivetechnology.common.multiblocks.metal.Distiller;
+import mctmods.immersivetechnology.common.multiblocks.metal.ElectrolyticCrucibleBattery;
+import mctmods.immersivetechnology.common.multiblocks.metal.GasTurbine;
+import mctmods.immersivetechnology.common.multiblocks.metal.HeatExchanger;
+import mctmods.immersivetechnology.common.multiblocks.metal.MeltingCrucible;
+import mctmods.immersivetechnology.common.multiblocks.metal.Radiator;
+import mctmods.immersivetechnology.common.multiblocks.metal.RadiatorHorizontal;
+import mctmods.immersivetechnology.common.multiblocks.metal.SolarMelter;
+import mctmods.immersivetechnology.common.multiblocks.metal.SolarReflector;
+import mctmods.immersivetechnology.common.multiblocks.metal.SolarTower;
+import mctmods.immersivetechnology.common.multiblocks.metal.SteamTurbine;
+import mctmods.immersivetechnology.common.multiblocks.metal.SteelSheetmetalTank;
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.SteelSheetmetalTankLogic;
+import mctmods.immersivetechnology.common.multiblocks.stone.AdvancedCokeOven;
+import mctmods.immersivetechnology.common.multiblocks.stone.CoolingTower;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.BlockEntities;
@@ -36,7 +54,7 @@ import com.immersiveconvergence.api.client.split.SplitModelHandler;
 import com.immersiveconvergence.api.fluid.FluidEntry;
 import com.immersiveconvergence.api.fluid.ICPipes;
 import com.immersiveconvergence.api.manual.ICManual;
-import com.immersiveconvergence.api.manual.ICManualCategory;
+import com.immersiveconvergence.api.manual.ICManualTokens;
 import com.immersiveconvergence.api.multiblock.MachineTemplateMultiblock;
 import com.immersiveconvergence.api.multiblock.TemplateMultiblock;
 import com.immersiveconvergence.api.particles.CampfireSmokeProvider;
@@ -53,6 +71,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -73,6 +92,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(value = Dist.CLIENT, modid = Reference.MODID, bus = Mod.EventBusSubscriber.Bus.MOD) public class ClientProxy extends CommonProxy {
+    private static final String CAT_IT = "it";
+    private static final String CAT_POWER = "it_power";
+    private static final String CAT_PROCESSING = "it_processing";
     private static final List<Vec3i> BASEHEATER_PARTS = List.of(new BlockPos(-1, 0, 0), BlockPos.ZERO, new BlockPos(1, 0, 0));
 
     @SubscribeEvent public static void onClientSetup(FMLClientSetupEvent event) {
@@ -101,7 +123,7 @@ import java.util.function.Supplier;
             }
             if (ICMods.immersiveEngineering()) { MenuScreens.register(MenuTypes.CONNECTOR_TIMER.getType(), TimerScreen::new); }
 
-            ICManual.addConfigGetter(key -> switch (key) {
+            ICManualTokens.registerConfigGetter(Reference.MODID, key -> switch (key) {
                 case "advanced_coke_oven.baseheater_energy_consumption" -> ServerConfig.advancedCokeOvenBaseheaterEnergyConsumption;
                 case "alternator.alternator_energy_capacity" -> ServerConfig.alternatorEnergyCapacity;
                 case "alternator.alternator_max_output" -> ServerConfig.alternatorMaxOutput;
@@ -116,18 +138,33 @@ import java.util.function.Supplier;
                 case "fluid_pipe.unpressurized" -> ICPipes.getTransferableAmount(false);
                 default -> null;
             });
-            ICManualCategory main = ICManual.category(Reference.rl("main"), 99);
-            ICManual.addEntry(main, Reference.rl("intro"));
-            ICManualCategory power = main.sub(Reference.rl("it_power"), 0);
-            ICManualCategory processing = main.sub(Reference.rl("it_processing"), 1);
-            addManualEntries(power, "alternator", "boiler_liquid", "boiler_solid", "boiler_tank", "cooling_tower", "gas_turbine", "heat_exchanger", "radiator", "solar_reflector", "solar_tower", "steam_turbine");
-            addManualEntries(processing, "advanced_coke_oven", "distiller", "electrolytic_crucible_battery", "melting_crucible", "solar_melter", "steel_sheetmetal_tank");
-            addManualEntries(main, "valves", "technologists_wrench", "fluid_pipes", "redstone_timer");
+            registerManualEntries();
         });
     }
 
-    private static void addManualEntries(ICManualCategory category, String... names) {
-        for (String name : names) { ICManual.addEntry(category, Reference.rl(name)); }
+    private static void registerManualEntries() {
+        ICManual.addEntry("intro", CAT_IT, ICManual.text("intro0"));
+        ICManual.addEntry("fluidPipes", CAT_IT, ICManual.text("fluidPipes3"), ICManual.text("fluidPipes4"));
+        ICManual.addEntry("technologistsWrench", CAT_IT, ICManual.crafting("technologistsWrench0", new ItemStack(ModItems.FORMATION_TOOL.get())));
+        ICManual.addEntry("advancedCokeOven", CAT_PROCESSING, ICManual.multiblock("advancedCokeOven0", AdvancedCokeOven.INSTANCE), ICManual.text("advancedCokeOven1"), ICManual.crafting("advancedCokeOven2", new ItemStack(ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get())), ICManual.text("advancedCokeOven3"));
+        ICManual.addEntry("boilerTank", CAT_POWER, ICManual.multiblock("boilerTank0", BoilerTank.INSTANCE), ICManual.text("boilerTank1"), ICManual.text("boilerTank2"));
+        ICManual.addEntry("boilerLiquid", CAT_POWER, ICManual.multiblock("boilerLiquid0", BoilerLiquid.INSTANCE), ICManual.text("boilerLiquid1"), ICManual.text("boilerLiquid2"));
+        ICManual.addEntry("boilerSolid", CAT_POWER, ICManual.multiblock("boilerSolid0", BoilerSolid.INSTANCE), ICManual.text("boilerSolid1"), ICManual.text("boilerSolid2"));
+        ICManual.addEntry("solarTower", CAT_POWER, ICManual.multiblock("solarTower0", SolarTower.INSTANCE), ICManual.text("solarTower1"), ICManual.text("solarTower2"));
+        ICManual.addEntry("solarReflector", CAT_POWER, ICManual.multiblock("solarReflector0", SolarReflector.INSTANCE), ICManual.text("solarReflector1"), ICManual.text("solarReflector2"), ICManual.text("solarReflector3"));
+        ICManual.addEntry("heatExchanger", CAT_POWER, ICManual.multiblock("heatExchanger0", HeatExchanger.INSTANCE), ICManual.text("heatExchanger1"), ICManual.text("heatExchanger2"));
+        ICManual.addEntry("alternator", CAT_POWER, ICManual.multiblock("alternator0", Alternator.INSTANCE), ICManual.text("alternator1"), ICManual.image("alternator2", "immersivetechnology:textures/misc/alternator.png;0;0;110;50"));
+        ICManual.addEntry("steamTurbine", CAT_POWER, ICManual.multiblock("steamTurbine0", SteamTurbine.INSTANCE), ICManual.text("steamTurbine1"), ICManual.text("steamTurbine2"), ICManual.text("steamTurbine3"));
+        ICManual.addEntry("gasTurbine", CAT_POWER, ICManual.multiblock("gasTurbine0", GasTurbine.INSTANCE), ICManual.text("gasTurbine1"), ICManual.text("gasTurbine2"), ICManual.text("gasTurbine3"), ICManual.text("gasTurbine4"));
+        ICManual.addEntry("coolingTower", CAT_POWER, ICManual.multiblock("coolingTower0", CoolingTower.INSTANCE), ICManual.text("coolingTower1"), ICManual.text("coolingTower2"));
+        ICManual.addEntry("radiator", CAT_POWER, ICManual.multiblock("radiator0", Radiator.INSTANCE), ICManual.text("radiator1"), ICManual.text("radiator2"), ICManual.multiblock("radiator3", RadiatorHorizontal.INSTANCE));
+        if (ICMods.ieContent()) { ICManual.addEntry("controlBlocks", CAT_IT, ICManual.crafting("controlBlocks0", new ItemStack(ModBlocks.Metal.VALVE_LIMITER.get())), ICManual.text("controlBlocks0a"), ICManual.crafting("controlBlocks1", new ItemStack(ModBlocks.Metal.VALVE_LOAD.get())), ICManual.text("controlBlocks1a"), ICManual.crafting("controlBlocks2", new ItemStack(ModBlocks.Metal.VALVE_FLUID.get())), ICManual.text("controlBlocks2a")); }
+        if (ICMods.immersiveEngineering()) { ICManual.addEntry("redstone", CAT_IT, ICManual.crafting("redstone0", new ItemStack(ModBlocks.Connector.CONNECTOR_TIMER.get())), ICManual.text("redstone1")); }
+        ICManual.addEntry("steelTank", CAT_PROCESSING, ICManual.multiblock("steelTank0", SteelSheetmetalTank.INSTANCE), ICManual.text("steelTank1"), ICManual.text("steelTank2"));
+        ICManual.addEntry("distiller", CAT_PROCESSING, ICManual.multiblock("distiller0", Distiller.INSTANCE), ICManual.text("distiller1"), ICManual.text("distiller2"));
+        ICManual.addEntry("meltingCrucible", CAT_PROCESSING, ICManual.multiblock("meltingCrucible0", MeltingCrucible.INSTANCE), ICManual.text("meltingCrucible1"), ICManual.text("meltingCrucible2"));
+        ICManual.addEntry("solarMelter", CAT_PROCESSING, ICManual.multiblock("solarMelter0", SolarMelter.INSTANCE), ICManual.text("solarMelter1"), ICManual.text("solarMelter2"), ICManual.text("solarMelter2a"));
+        ICManual.addEntry("electrolyticCrucibleBattery", CAT_PROCESSING, ICManual.multiblock("electrolyticCrucibleBattery0", ElectrolyticCrucibleBattery.INSTANCE), ICManual.text("electrolyticCrucibleBattery1"), ICManual.text("electrolyticCrucibleBattery2"), ICManual.text("electrolyticCrucibleBattery3"));
     }
 
     @SubscribeEvent public static void registerParticleProviders(RegisterParticleProvidersEvent event) {

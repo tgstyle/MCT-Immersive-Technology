@@ -1,7 +1,0 @@
-Tour solaire
-Chaudière solaire !
-<&multiblock>La Tour solaire est une machine multibloc qui transforme l'eau en vapeur pendant la journée.
-
-
-
-Nécessite des <link;solar_reflector;§n§oRéflecteur§r> orientés vers la tour. Les §lFluides§r à chauffer sont introduits par l'avant. Les §lFluides chauffés§r sortent par l'arrière. Espacez les collecteurs de plus de 44 blocs pour que leurs réflecteurs ne se chevauchent pas. Un comparateur contre le panneau de contrôle émet un signal proportionnel au niveau de chaleur actuel.

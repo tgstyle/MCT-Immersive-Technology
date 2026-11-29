@@ -1,8 +1,0 @@
-Réservoir de chaudière
-Ça devient très vapeur ici !
-<&multiblock>Le Réservoir de chaudière est le cœur du système de chaudière — il contient l'eau et la transforme en vapeur, mais ne peut pas produire de chaleur seul. Connectez une §lChaudière (combustible liquide)§r ou §lChaudière (combustible solide)§r pour l'alimenter.
-
-
-
-
-L'§lEau§r ou l'§lEau distillée§r est introduite près du réservoir sur le §lcôté gauche§r ; la §lVapeur§r sort par le haut. Contient jusqu'à <config;i;boiler_tank.tank_capacity> mB d'eau. Démarre un lot une fois que la chaleur du brûleur connecté atteint la température de fonctionnement. Si la chaleur baisse en cours de lot, la progression diminue progressivement plutôt que de se réinitialiser — une brève interruption coûte de la progression, pas tout. Un comparateur contre n'importe quel bloc extérieur émet un signal proportionnel au niveau de chaleur actuel.

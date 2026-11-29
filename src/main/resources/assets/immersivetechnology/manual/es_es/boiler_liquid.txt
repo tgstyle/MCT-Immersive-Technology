@@ -1,9 +1,0 @@
-Caldera de combustible líquido
-¡Aquí dentro se pone muy vaporoso!
-<&multiblock>La Caldera de combustible líquido quema combustible fluido para suministrar calor a un §lTanque de caldera§r conectado — no contiene agua ni produce vapor por sí misma.
-
-
-
-
-
-El §lCombustible líquido§r se introduce debajo de la cámara de combustión. Enciéndela con una antorcha o pedernal y acero en la rejilla superior de escape. Funciona en modo piloto cuando está inactiva, consumiendo un pequeño hilo de combustible para no apagarse. Un comparador contra cualquier bloque exterior emite una señal proporcional al nivel de calor actual.
