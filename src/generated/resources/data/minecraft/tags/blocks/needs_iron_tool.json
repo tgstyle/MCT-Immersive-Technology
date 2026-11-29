@@ -14,9 +14,18 @@
     "immersivetechnology:solar_tower",
     "immersivetechnology:steam_turbine",
     "immersivetechnology:steel_sheetmetal_tank",
-    "immersivetechnology:valve_fluid",
-    "immersivetechnology:valve_limiter",
-    "immersivetechnology:valve_load",
+    {
+      "id": "immersivetechnology:valve_fluid",
+      "required": false
+    },
+    {
+      "id": "immersivetechnology:valve_limiter",
+      "required": false
+    },
+    {
+      "id": "immersivetechnology:valve_load",
+      "required": false
+    },
     "immersivetechnology:advanced_coke_oven_baseheater",
     {
       "id": "immersivetechnology:connector_timer",
