@@ -2,11 +2,11 @@ package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.ITShapes;
-import mctmods.immersivetechnology.common.multiblocks.metal.process.HeatExchangerProcess;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.HeatExchangerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 
 import com.google.common.collect.ImmutableList;
@@ -23,13 +23,17 @@ import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableC
 import com.immersiveconvergence.api.multiblock.blocks.component.RedstoneControl;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
+import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.*;
+import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachine;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
+import com.immersiveconvergence.api.multiblock.process.ProcessContext;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
 import com.immersiveconvergence.api.util.RecipeCache;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -37,6 +41,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -283,5 +288,43 @@ public class HeatExchangerLogic implements IMultiblockLogic<HeatExchangerLogic.S
         OUTPUT_FLUID_0_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_output0");
         OUTPUT_FLUID_1_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_output1");
         ENERGY_INPUT_FACING = MultiblockPOIHelper.getFacing(pois, "energy_input0");
+    }
+
+    private static class HeatExchangerProcess extends MultiblockProcessInMachine<HeatExchangerRecipe> {
+        public HeatExchangerProcess(HeatExchangerRecipe recipe) { super(recipe); }
+
+        public HeatExchangerProcess(BiFunction<Level, ResourceLocation, HeatExchangerRecipe> getRecipe, CompoundTag data) { super(getRecipe, data); }
+
+        @Override public void doProcessTick(ProcessContext.ProcessContextInMachine<HeatExchangerRecipe> context, IMultiblockLevel level) {
+            HeatExchangerRecipe recipe = getLevelData(level.getRawLevel()).recipe();
+            if (recipe == null || (this.processTick == 0 && drainFails(context, recipe))) {
+                this.clearProcess = true;
+                return;
+            }
+            super.doProcessTick(context, level);
+        }
+
+        private static boolean drainFails(ProcessContext.ProcessContextInMachine<HeatExchangerRecipe> context, HeatExchangerRecipe recipe) {
+            IFluidTank[] tanks = context.getInternalTanks();
+            if (recipe.input1 == null || recipe.input1.getAmount() <= 0) { return ProcessUtils.drainFails(tanks[0], recipe.input0.getAmount(), recipe.input0::testIgnoringAmount); }
+            return ProcessUtils.drainFails(tanks[0], recipe.input0.getAmount(), recipe.input0::testIgnoringAmount, tanks[1], recipe.input1.getAmount(), recipe.input1::testIgnoringAmount);
+        }
+
+        @Override public boolean canProcess(ProcessContext.ProcessContextInMachine<HeatExchangerRecipe> context, Level level) {
+            LevelDependentData<HeatExchangerRecipe> levelData = getLevelData(level);
+            if (levelData.recipe() == null) { return true; }
+            return context.getEnergy().extractEnergy(levelData.energyPerTick(), true) == levelData.energyPerTick();
+        }
+
+        @Override protected void processFinish(ProcessContext.ProcessContextInMachine<HeatExchangerRecipe> context, IMultiblockLevel level) {
+            super.processFinish(context, level);
+            HeatExchangerRecipe recipe = getRecipe(level.getRawLevel());
+            if (recipe == null) { return; }
+            HeatExchangerLogic.HeatExchangerTanks tanks = ((HeatExchangerLogic.State) context).tanks;
+            ProcessUtils.fillOutput(tanks.output0(), recipe.output0);
+            ProcessUtils.fillOutput(tanks.output1(), recipe.output1);
+        }
+
+        public int getCurrentTick() { return processTick; }
     }
 }

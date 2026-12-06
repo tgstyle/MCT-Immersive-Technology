@@ -2,13 +2,13 @@ package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.ITShapes;
-import mctmods.immersivetechnology.common.multiblocks.metal.process.DistillerProcess;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.DistillerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
+import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 
 import com.google.common.collect.ImmutableList;
@@ -25,9 +25,12 @@ import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableC
 import com.immersiveconvergence.api.multiblock.blocks.component.RedstoneControl;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
+import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.*;
+import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachine;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
+import com.immersiveconvergence.api.multiblock.process.ProcessContext;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
@@ -46,6 +49,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -274,5 +278,34 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         ITEM_OUTPUT_POI = new MultiblockFace(MultiblockPOIHelper.getFacing(pois, "item_output0"), MultiblockPOIHelper.getPosList(pois, "item_output0").get(0));
         INPUT_FLUID_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_input0");
         OUTPUT_FLUID_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_output0");
+    }
+
+    private static class DistillerProcess extends MultiblockProcessInMachine<DistillerRecipe> {
+        public DistillerProcess(DistillerRecipe recipe) { super(recipe); }
+
+        public DistillerProcess(BiFunction<Level, ResourceLocation, DistillerRecipe> getRecipe, CompoundTag data) { super(getRecipe, data); }
+
+        @Override public void doProcessTick(ProcessContext.ProcessContextInMachine<DistillerRecipe> context, IMultiblockLevel level) {
+            DistillerRecipe recipe = getLevelData(level.getRawLevel()).recipe();
+            if (recipe == null || (this.processTick == 0 && ProcessUtils.drainFails(context.getInternalTanks()[0], recipe.input.getAmount(), recipe.input::testIgnoringAmount))) {
+                this.clearProcess = true;
+                return;
+            }
+            super.doProcessTick(context, level);
+        }
+
+        @Override public boolean canProcess(ProcessContext.ProcessContextInMachine<DistillerRecipe> context, Level level) {
+            LevelDependentData<DistillerRecipe> levelData = getLevelData(level);
+            if (levelData.recipe() == null) { return true; }
+            return context.getEnergy().extractEnergy(levelData.energyPerTick(), true) == levelData.energyPerTick();
+        }
+
+        @Override protected void processFinish(ProcessContext.ProcessContextInMachine<DistillerRecipe> context, IMultiblockLevel level) {
+            super.processFinish(context, level);
+            DistillerRecipe recipe = getRecipe(level.getRawLevel());
+            if (recipe == null) { return; }
+            ProcessUtils.fillOutput(((DistillerLogic.State) context).getTanks().output(), recipe.fluidOutput);
+            if (!recipe.itemOutput.isEmpty() && level.getRawLevel().random.nextFloat() < recipe.chance) { ItemOutputs.merge(context.getInventory(), DistillerLogic.OUTPUT_SLOT, recipe.itemOutput.copy()); }
+        }
     }
 }

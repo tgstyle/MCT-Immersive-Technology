@@ -9,6 +9,7 @@ import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.HeatUtils;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.Ignition;
 
 import com.immersiveconvergence.api.capability.HeatCapabilities;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
@@ -19,6 +20,7 @@ import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
+import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.RedstoneControl;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
@@ -41,8 +43,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.capabilities.Capability;
@@ -254,5 +260,18 @@ public class BoilerLiquidLogic implements IMultiblockLogic<BoilerLiquidLogic.Sta
         INPUT_FLUID_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_input0");
         HEAT_OUTPUT_FACING = MultiblockPOIHelper.getFacing(pois, "heat_output0");
         IGNITION_FACING = MultiblockPOIHelper.getFacing(pois, "ignition0");
+    }
+
+    public static class BoilerLiquidProcess implements IMultiblockComponent<BoilerLiquidLogic.State> {
+        @Override public InteractionResult click(IMultiblockContext<BoilerLiquidLogic.State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
+            if (Ignition.misses(ctx, posInMultiblock, absoluteHit, player.getItemInHand(hand), BoilerLiquidLogic.IGNITION_POIS, BoilerLiquidLogic.IGNITION_FACING)) { return InteractionResult.PASS; }
+            BoilerLiquidLogic.State state = ctx.getState();
+            if (state.pilotLit || state.tanks.input1().getFluidAmount() <= 0 || BoilerLiquidRecipe.findRecipe(ctx.getLevel().getRawLevel(), state.tanks.input1().getFluid()) == null) { return InteractionResult.PASS; }
+            if (isClient) { return InteractionResult.SUCCESS; }
+            state.pilotLit = true;
+            state.heatLevel = BoilerLiquidLogic.pilotHeat();
+            Ignition.light(ctx, BoilerLiquidLogic.IGNITION_POIS.get(0), player, hand);
+            return InteractionResult.SUCCESS;
+        }
     }
 }

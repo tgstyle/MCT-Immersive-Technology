@@ -2,8 +2,8 @@ package mctmods.immersivetechnology.core.registration;
 
 import mctmods.immersivetechnology.common.multiblocks.metal.*;
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.*;
-import mctmods.immersivetechnology.common.multiblocks.metal.process.BoilerLiquidProcess;
-import mctmods.immersivetechnology.common.multiblocks.metal.process.BoilerSolidProcess;
+import mctmods.immersivetechnology.common.multiblocks.metal.logic.BoilerLiquidLogic.BoilerLiquidProcess;
+import mctmods.immersivetechnology.common.multiblocks.metal.logic.BoilerSolidLogic.BoilerSolidProcess;
 import mctmods.immersivetechnology.common.multiblocks.stone.AdvancedCokeOven;
 import mctmods.immersivetechnology.common.multiblocks.stone.CoolingTower;
 import mctmods.immersivetechnology.common.multiblocks.stone.logic.AdvancedCokeOvenLogic;

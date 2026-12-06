@@ -2,13 +2,13 @@ package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.ITShapes;
-import mctmods.immersivetechnology.common.multiblocks.metal.process.RadiatorProcess;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.RadiatorRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.Climate;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.ProcessQueue;
+import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.RedstoneInput;
 
 import com.google.common.collect.ImmutableList;
@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -230,5 +231,65 @@ public abstract class RadiatorBaseLogic implements IMultiblockLogic<RadiatorBase
             for (int percent : processPercents) { lines.percent(percent); }
             lines.text("Reflector efficiency").percent((int) Math.round(radiationEfficiency * 100.0D));
         }
+    }
+
+    public static class RadiatorProcess {
+        private final RadiatorRecipe recipe;
+        private final FluidStack recipeInput;
+        private int ticksProcessed = 0;
+        private double progressAccumulator = 0.0D;
+        private boolean inputDrained = false;
+
+        public RadiatorProcess(RadiatorRecipe recipe, FluidStack input) {
+            this.recipe = recipe;
+            this.recipeInput = new FluidStack(input, recipe.input.getAmount());
+        }
+
+        @Nullable public static RadiatorProcess fromNBT(Level level, CompoundTag tag) {
+            FluidStack input = FluidStack.loadFluidStackFromNBT(tag.getCompound("recipe").getCompound("input"));
+            RadiatorRecipe recipe = RadiatorRecipe.findRecipe(level, input);
+            if (recipe == null) { return null; }
+            RadiatorProcess process = new RadiatorProcess(recipe, input);
+            process.ticksProcessed = tag.getInt("ticksProcessed");
+            process.progressAccumulator = tag.getDouble("progressAccumulator");
+            process.inputDrained = tag.getBoolean("inputDrained");
+            return process;
+        }
+
+        public CompoundTag toNBT() {
+            CompoundTag recipeTag = new CompoundTag();
+            recipeTag.put("input", recipeInput.writeToNBT(new CompoundTag()));
+            CompoundTag tag = new CompoundTag();
+            tag.put("recipe", recipeTag);
+            tag.putInt("ticksProcessed", ticksProcessed);
+            tag.putDouble("progressAccumulator", progressAccumulator);
+            tag.putBoolean("inputDrained", inputDrained);
+            return tag;
+        }
+
+        public void tick(MarkableFluidTank input, MarkableFluidTank output, double speedMult) {
+            int total = recipe.getTotalProcessTime();
+            if (ticksProcessed >= total) { return; }
+            if (!inputDrained) {
+                inputDrained = true;
+                if (ProcessUtils.drainFails(input, recipe.input.getAmount(), recipe.input::testIgnoringAmount)) {
+                    ticksProcessed = total;
+                    return;
+                }
+            }
+            progressAccumulator += Math.max(speedMult, 0.0D);
+            int advance = (int) progressAccumulator;
+            progressAccumulator -= advance;
+            for (int i = 0; i < advance && ticksProcessed < total; i++) {
+                ticksProcessed++;
+                ProcessUtils.fillShare(output, recipe.fluidOutput, total, ticksProcessed == total);
+            }
+        }
+
+        public boolean isComplete() { return ticksProcessed >= recipe.getTotalProcessTime(); }
+
+        public int getTicksProcessed() { return ticksProcessed; }
+
+        public RadiatorRecipe getRecipe() { return recipe; }
     }
 }

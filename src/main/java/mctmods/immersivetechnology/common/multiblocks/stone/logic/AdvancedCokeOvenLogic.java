@@ -3,7 +3,6 @@ package mctmods.immersivetechnology.common.multiblocks.stone.logic;
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseHeaterBlockEntity;
 import mctmods.immersivetechnology.common.multiblocks.ITShapes;
-import mctmods.immersivetechnology.common.multiblocks.stone.process.AdvancedCokeOvenProcess;
 import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeOvenRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Particles;
@@ -13,6 +12,7 @@ import mctmods.immersivetechnology.core.util.ItemOutputs;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.crafting.ICCokeOvenRecipe;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.BurnProcessHandler;
@@ -32,7 +32,9 @@ import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
+import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachine;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
+import com.immersiveconvergence.api.multiblock.process.ProcessContext;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
@@ -52,6 +54,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -64,7 +67,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
@@ -297,5 +302,61 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
         COMPARATOR_POSITIONS = MultiblockPOIHelper.getPosList(pois, "comparator0");
         BASEHEATER0_POI = MultiblockPOIHelper.getPosList(pois, "baseheater0").get(0);
         BASEHEATER1_POI = MultiblockPOIHelper.getPosList(pois, "baseheater1").get(0);
+    }
+
+    private static class AdvancedCokeOvenProcess extends MultiblockProcessInMachine<AdvancedCokeOvenRecipe> {
+        private float tickRemainder;
+        private final int maxProcessTime;
+
+        public AdvancedCokeOvenProcess(AdvancedCokeOvenRecipe recipe) {
+            super(recipe, 0);
+            this.maxProcessTime = recipe.getTotalProcessTime();
+        }
+
+        public AdvancedCokeOvenProcess(BiFunction<Level, ResourceLocation, AdvancedCokeOvenRecipe> getRecipe, CompoundTag data) {
+            super(getRecipe, data);
+            if (data.contains("processTick")) {
+                float saved = data.getFloat("processTick");
+                this.processTick = (int) saved;
+                this.tickRemainder = saved - this.processTick;
+            }
+            else { this.tickRemainder = data.getFloat("tickRemainder"); }
+            this.maxProcessTime = data.getInt("maxProcessTime");
+        }
+
+        @Override protected void writeExtraDataToNBT(CompoundTag nbt) {
+            super.writeExtraDataToNBT(nbt);
+            nbt.putFloat("tickRemainder", tickRemainder);
+            nbt.putInt("maxProcessTime", maxProcessTime);
+        }
+
+        @Override public void doProcessTick(ProcessContext.ProcessContextInMachine<AdvancedCokeOvenRecipe> context, IMultiblockLevel level) {
+            if (getRecipe(level.getRawLevel()) == null) {
+                this.clearProcess = true;
+                return;
+            }
+            BurnProcessHandler.IFurnaceEnvironment env = (BurnProcessHandler.IFurnaceEnvironment) context;
+            float total = this.tickRemainder + (float) env.getProcessSpeed(level);
+            int wholeTicks = (int) total;
+            this.tickRemainder = total - wholeTicks;
+            this.processTick += wholeTicks;
+            if (this.processTick >= this.maxProcessTime) {
+                processFinish(context, level);
+                this.clearProcess = true;
+            }
+        }
+
+        @Override public boolean canProcess(ProcessContext.ProcessContextInMachine<AdvancedCokeOvenRecipe> context, Level level) { return true; }
+
+        @Override protected void processFinish(ProcessContext.ProcessContextInMachine<AdvancedCokeOvenRecipe> context, IMultiblockLevel level) {
+            AdvancedCokeOvenRecipe recipe = getRecipe(level.getRawLevel());
+            if (recipe == null) { return; }
+            ItemOutputs.merge(context.getInventory(), AdvancedCokeOvenLogic.SLOT_OUTPUT, recipe.itemOutput.get().copy());
+            context.getInternalTanks()[0].fill(new FluidStack(ICCokeOvenRecipe.creosote(), recipe.creosoteOutput), FluidAction.EXECUTE);
+        }
+
+        public int getCurrentProcessTime() { return this.processTick; }
+
+        public int getMaxProcessTime() { return maxProcessTime; }
     }
 }
