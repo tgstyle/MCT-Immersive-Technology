@@ -86,7 +86,7 @@ public class TileEntityFluidValve extends TileEntityCommonValve implements IFlui
 		canAccept = timeLimit != -1 ? Math.min(Math.max(timeLimit - longToInt(acceptedAmount), 0), canAccept) : canAccept;
 		canAccept = keepSize != -1 ? Math.min(Math.max(keepSize - getTankFill(destination.getTankProperties(), resource), 0), canAccept) : canAccept;
 		canAccept = packetLimit != -1 ? Math.min(canAccept, packetLimit) : canAccept;
-		if (redstoneMode > 0) { canAccept = (int)(canAccept * ((redstoneMode == 1 ? 15 - getRSPower() : getRSPower()) / 15.0)); }
+		canAccept = scaleByRedstone(canAccept);
 		if (canAccept == 0) { return 0; }
 		FluidStack toInsert = resource.copy();
 		toInsert.amount = canAccept;

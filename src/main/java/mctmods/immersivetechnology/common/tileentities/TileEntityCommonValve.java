@@ -96,6 +96,8 @@ public abstract class TileEntityCommonValve extends ICTileEntityConnectable impl
 		return redstoneMode == 1 ? power == 0 : power > 0;
 	}
 
+	protected int scaleByRedstone(int amount) { return redstoneMode > 0 ? (int)(amount * ((redstoneMode == 1 ? 15 - getRSPower() : getRSPower()) / 15.0)) : amount; }
+
 	public void updateOpenState() {
 		boolean shouldOpen = isOpenForRedstone();
 		if (open == shouldOpen) { return; }

@@ -80,7 +80,7 @@ public class TileEntityStackLimiter extends TileEntityCommonValve implements IIt
 		canAccept = timeLimit != -1 ? Math.min(Math.max(timeLimit - longToInt(acceptedAmount), 0), canAccept) : canAccept;
 		canAccept = keepSize != -1 ? Math.min(Math.max(keepSize - getInventoryFill(destination, stack), 0), canAccept) : canAccept;
 		canAccept = packetLimit != -1 ? Math.min(canAccept, packetLimit) : canAccept;
-		if (redstoneMode > 0) { canAccept *= (int)((double)(redstoneMode == 1 ? 15 - getRSPower() : getRSPower()) / 15); }
+		canAccept = scaleByRedstone(canAccept);
 		if (canAccept == 0) { return stack; }
 		ItemStack toInsert = stack.copy();
 		toInsert.setCount(canAccept);

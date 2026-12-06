@@ -154,7 +154,7 @@ public class TileEntityLoadController extends TileEntityCommonValve implements I
 			canAccept = Math.min(canAccept, outputCable().getTransferRate());
 		}
 		if (packetLimit != -1) { canAccept = Math.min(canAccept, packetLimit); }
-		if (redstoneMode > 0) { canAccept = (int)(canAccept * ((redstoneMode == 1 ? 15 - getRSPower() : getRSPower()) / 15.0)); }
+		canAccept = scaleByRedstone(canAccept);
 		return Math.max(canAccept, 0);
 	}
 
@@ -324,7 +324,7 @@ public class TileEntityLoadController extends TileEntityCommonValve implements I
 		canAccept = timeLimit != -1 ? Math.min(Math.max(timeLimit - longToInt(acceptedAmount), 0), canAccept) : canAccept;
 		canAccept = keepSize != -1 ? Math.min(Math.max(keepSize - destination.getEnergyStored(), 0), canAccept) : canAccept;
 		canAccept = packetLimit != -1 ? Math.min(canAccept, packetLimit) : canAccept;
-		if (redstoneMode > 0) { canAccept = (int)(canAccept * ((redstoneMode == 1 ? 15 - getRSPower() : getRSPower()) / 15.0)); }
+		canAccept = scaleByRedstone(canAccept);
 		if (canAccept == 0) { return 0; }
 		busy = true;
 		int accepted = destination.receiveEnergy(canAccept, simulate);
