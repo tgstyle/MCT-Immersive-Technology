@@ -3,16 +3,17 @@ package mctmods.immersivetechnology.common.multiblocks.stone.tileentities.coolin
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.ITContent;
 import mctmods.immersivetechnology.common.multiblocks.stone.process.CoolingTowerProcess;
+import mctmods.immersivetechnology.common.multiblocks.stone.types.BlockType_StoneMultiblock;
 import mctmods.immersivetechnology.common.recipes.CoolingTowerRecipe;
 import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
-import mctmods.immersivetechnology.conversion.CoolingTowerLegacyConverter;
 import mctmods.immersivetechnology.core.config.Config.ITConfig;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRocketryHelper;
 
+import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IComparatorOverride;
 import com.immersiveconvergence.api.multiblock.PoICache;
@@ -23,12 +24,15 @@ import com.immersiveconvergence.api.util.ICFluidTank.TankListener;
 import com.immersiveconvergence.api.util.ICUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.FluidUtil;
@@ -132,7 +136,7 @@ public class TileEntityCoolingTowerMaster extends TileEntityCoolingTowerSlave im
     @Override public void update() {
         if (!formed) { return; }
         if (!world.isRemote && world.getBlockState(getPos()).getBlock() == ITContent.blockMetalMultiblock) {
-            CoolingTowerLegacyConverter.convert(this);
+            convert(this);
             return;
         }
         if (world.isRemote) {
@@ -276,4 +280,32 @@ public class TileEntityCoolingTowerMaster extends TileEntityCoolingTowerSlave im
     @Override @Nonnull public int[] getCurrentProcessesStep() { return ITUtils.EMPTY_INT_ARRAY; }
 
     @Override @Nonnull public int[] getCurrentProcessesMax() { return ITUtils.EMPTY_INT_ARRAY; }
+
+    private static void convert(TileEntityCoolingTowerMaster master) {
+        World world = master.getWorld();
+        BlockPos masterPos = master.getPos();
+        for (BlockPos offset : TileEntityITMultiblockPartCoolingTower.instance.worldOffsetsFromMaster(master.facing, master.mirrored)) {
+            if (!BlockPos.ORIGIN.equals(offset)) { convertBlock(world, masterPos.add(offset)); }
+        }
+        convertBlock(world, masterPos);
+    }
+
+    private static void convertBlock(World world, BlockPos position) {
+        if (world.getBlockState(position).getBlock() != ITContent.blockMetalMultiblock) { return; }
+        TileEntity te = world.getTileEntity(position);
+        if (!(te instanceof TileEntityCoolingTowerSlave)) { return; }
+        TileEntityCoolingTowerSlave part = (TileEntityCoolingTowerSlave)te;
+        NBTTagCompound nbt = part.writeToNBT(new NBTTagCompound());
+        boolean isMaster = part instanceof TileEntityCoolingTowerMaster;
+        part.formed = false;
+        IBlockState state = ICUtils.stateOf(ITContent.blockStoneMultiblock, isMaster ? BlockType_StoneMultiblock.COOLING_TOWER : BlockType_StoneMultiblock.COOLING_TOWER_SLAVE).withProperty(ICProperties.FACING_HORIZONTAL, part.facing).withProperty(ICProperties.MULTIBLOCKSLAVE, !isMaster);
+        world.setBlockState(position, state, 2);
+        TileEntity converted = world.getTileEntity(position);
+        if (converted != null) {
+            converted.readFromNBT(nbt);
+            converted.markDirty();
+            world.notifyBlockUpdate(position, state, state, 2);
+            world.addBlockEvent(position, state.getBlock(), 255, 0);
+        }
+    }
 }
