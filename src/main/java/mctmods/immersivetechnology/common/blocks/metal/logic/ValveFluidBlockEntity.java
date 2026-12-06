@@ -124,7 +124,7 @@ public class ValveFluidBlockEntity extends ValveCommonBlockEntity implements ISe
         canAccept = timeLimit > 0 ? Math.clamp(timeLimit - ValveCommonBlockEntity.longToInt(acceptedAmount), 0, canAccept) : canAccept;
         canAccept = keepSize > 0 ? Math.clamp(keepSize - getTankFill(destination, fluidStack), 0, canAccept) : canAccept;
         canAccept = packetLimit > 0 ? Math.min(canAccept, packetLimit) : canAccept;
-        if (redstoneMode > 0) { canAccept = (int) (canAccept * ((redstoneMode == 1 ? 15 - getRSPower() : getRSPower()) / 15.0)); }
+        canAccept = scaleByRedstone(canAccept);
         if (canAccept == 0) { return 0; }
         FluidStack fillStack = fluidStack.copy();
         fillStack.setAmount(canAccept);
