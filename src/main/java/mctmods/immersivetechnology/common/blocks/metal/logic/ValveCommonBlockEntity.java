@@ -224,6 +224,8 @@ public abstract class ValveCommonBlockEntity extends ICConnectableBlockEntity im
         return level.getBestNeighborSignal(worldPosition);
     }
 
+    protected int scaleByRedstone(int amount) { return redstoneMode > 0 ? (int) (amount * ((redstoneMode == 1 ? 15 - getRSPower() : getRSPower()) / 15.0)) : amount; }
+
     public boolean isOpenForRedstone() {
         if (redstoneMode == 0) { return true; }
         int power = getRSPower();

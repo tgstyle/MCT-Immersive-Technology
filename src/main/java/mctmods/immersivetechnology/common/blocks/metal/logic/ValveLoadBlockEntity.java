@@ -136,7 +136,7 @@ public class ValveLoadBlockEntity extends ValveCommonBlockEntity implements ISer
             else { canAccept = keepSize > 0 ? Math.min(Math.max(keepSize - outputStorage.getEnergyStored(), 0), canAccept) : canAccept; }
         }
         canAccept = packetLimit > 0 ? Math.min(canAccept, packetLimit) : canAccept;
-        if (redstoneMode > 0) { canAccept = (int) (canAccept * ((redstoneMode == 1 ? 15 - getRSPower() : getRSPower()) / 15.0)); }
+        canAccept = scaleByRedstone(canAccept);
         boolean inputWired = isSideWired(true);
         if (inputWired) { canAccept = Math.min(canAccept, getWireRate(true)); }
         return canAccept;
