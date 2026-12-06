@@ -2,12 +2,12 @@ package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.ITShapes;
-import mctmods.immersivetechnology.common.multiblocks.metal.process.MeltingCrucibleProcess;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.MeltingRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 
 import com.google.common.collect.ImmutableList;
@@ -25,10 +25,13 @@ import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableC
 import com.immersiveconvergence.api.multiblock.blocks.component.RedstoneControl;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
+import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.*;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcess;
+import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachine;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
+import com.immersiveconvergence.api.multiblock.process.ProcessContext;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
@@ -335,5 +338,31 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
         OUTPUT_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_output0");
         INPUT_FLUID_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_input0");
         OUTPUT_FLUID_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_output0");
+    }
+
+    private static class MeltingCrucibleProcess extends MultiblockProcessInMachine<MeltingRecipe> {
+        public MeltingCrucibleProcess(RecipeHolder<MeltingRecipe> recipeHolder) { super(recipeHolder, 0); }
+
+        public MeltingCrucibleProcess(BiFunction<Level, ResourceLocation, MeltingRecipe> getRecipe, CompoundTag data) { super(getRecipe, data); }
+
+        @Override public void doProcessTick(ProcessContext.ProcessContextInMachine<MeltingRecipe> context, IMultiblockLevel level) {
+            MeltingRecipe recipe = getLevelData(level.getRawLevel()).recipe();
+            if (recipe == null || (this.processTick == 0 && ProcessUtils.drainFails(context.getInternalTanks()[0], recipe.getInputAmount(), recipe::matches))) {
+                this.clearProcess = true;
+                return;
+            }
+            super.doProcessTick(context, level);
+        }
+
+        @Override public boolean canProcess(ProcessContext.ProcessContextInMachine<MeltingRecipe> context, Level level) {
+            MeltingRecipe recipe = getLevelData(level).recipe();
+            return recipe != null && ((MeltingCrucibleLogic.State) context).heatLevel >= recipe.requiredTemp;
+        }
+
+        @Override protected void processFinish(ProcessContext.ProcessContextInMachine<MeltingRecipe> context, IMultiblockLevel level) {
+            super.processFinish(context, level);
+            MeltingRecipe recipe = getRecipe(level.getRawLevel());
+            if (recipe != null) { ProcessUtils.fillOutput(((MeltingCrucibleLogic.State) context).getTanks().output(), recipe.fluidOutput); }
+        }
     }
 }

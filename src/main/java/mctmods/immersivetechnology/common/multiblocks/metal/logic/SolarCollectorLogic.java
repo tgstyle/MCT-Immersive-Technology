@@ -5,7 +5,6 @@ import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.util.EnergyPush;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.MirrorAnimation;
-import mctmods.immersivetechnology.core.util.SunExposure;
 import mctmods.immersivetechnology.core.util.SunTracking;
 
 import com.immersiveconvergence.api.energy.ICEnergyStorage;
@@ -28,7 +27,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
@@ -59,7 +60,7 @@ public class SolarCollectorLogic implements IMultiblockLogic<SolarCollectorLogic
         IMultiblockLevel mlevel = ctx.getLevel();
         Level level = mlevel.getRawLevel();
         int section = level.isRaining() ? 0 : SunTracking.incidenceSection(level);
-        if (section > 0 && mlevel.shouldTickModulo(20)) { state.shaded = SunExposure.shaded(level, mlevel.toAbsolute(PANEL_PIVOT), SunTracking.sunVector(level), BoundingBox.fromCorners(mlevel.toAbsolute(LOWER_CORNER), mlevel.toAbsolute(UPPER_CORNER))); }
+        if (section > 0 && mlevel.shouldTickModulo(20)) { state.shaded = shaded(level, mlevel.toAbsolute(PANEL_PIVOT), SunTracking.sunVector(level), BoundingBox.fromCorners(mlevel.toAbsolute(LOWER_CORNER), mlevel.toAbsolute(UPPER_CORNER))); }
         int generated = section > 0 && !state.shaded ? energyPerTick(section) : 0;
         int before = state.energy.getEnergyStored();
         if (generated > 0) { state.energy.setStoredEnergy(before + generated); }
@@ -76,6 +77,25 @@ public class SolarCollectorLogic implements IMultiblockLogic<SolarCollectorLogic
         List<IEnergyStorage> connected = new ArrayList<>();
         EnergyPush.addConnectedHandlers(connected, ctx, level, ENERGY_POIS, ENERGY_FACING);
         if (!connected.isEmpty()) { state.energy.extractEnergy(EnergyPush.distributeFluxProper(connected, available), false); }
+    }
+
+    private static int range(Level level) {
+        MinecraftServer server = level.getServer();
+        return server != null ? server.getPlayerList().getViewDistance() * 16 : 0;
+    }
+
+    private static boolean shaded(Level level, Vec3 from, Vec3 sun, BoundingBox ignored) {
+        double reach = range(level);
+        if (sun.y > 0) { reach = Math.min(reach, (level.getMaxBuildHeight() - from.y) / sun.y); }
+        if (reach <= 0) { return false; }
+        Vec3 to = from.add(sun.scale(reach));
+        return BlockGetter.traverseBlocks(from, to, level, (lvl, pos) -> blocks(lvl, pos, ignored), lvl -> Boolean.FALSE);
+    }
+
+    private static Boolean blocks(Level level, BlockPos pos, BoundingBox ignored) {
+        if (ignored.isInside(pos)) { return null; }
+        if (!level.isLoaded(pos)) { return Boolean.FALSE; }
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() ? null : Boolean.TRUE;
     }
 
     @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) { }

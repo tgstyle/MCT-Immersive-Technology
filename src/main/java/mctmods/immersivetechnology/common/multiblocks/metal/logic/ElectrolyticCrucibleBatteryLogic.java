@@ -2,12 +2,12 @@ package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.ITShapes;
-import mctmods.immersivetechnology.common.multiblocks.metal.process.ElectrolyticCrucibleBatteryProcess;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ElectrolyticCrucibleBatteryRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
+import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.RedstoneInput;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 
@@ -25,9 +25,12 @@ import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockCompo
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
+import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.*;
+import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachine;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
+import com.immersiveconvergence.api.multiblock.process.ProcessContext;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
@@ -44,6 +47,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -53,6 +57,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.IFluidTank;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import net.neoforged.neoforge.items.IItemHandler;
 
 public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<ElectrolyticCrucibleBatteryLogic.State>, IServerTickableComponent<ElectrolyticCrucibleBatteryLogic.State>, IClientTickableComponent<ElectrolyticCrucibleBatteryLogic.State>, IFluidOutputPump<ElectrolyticCrucibleBatteryLogic.State> {
@@ -311,5 +316,45 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
         OUTPUT_FACING = MultiblockPOIHelper.getFacing(pois, "fluid_output0");
         OUTPUT_FACINGS = ImmutableList.of(MultiblockPOIHelper.getFacing(pois, "fluid_output0"), MultiblockPOIHelper.getFacing(pois, "fluid_output1"), MultiblockPOIHelper.getFacing(pois, "fluid_output2"));
         FLUID_OUTPUT_POIS = ImmutableList.of(OUTPUT_FLUID_POIS_0.getFirst(), OUTPUT_FLUID_POIS_1.getFirst(), OUTPUT_FLUID_POIS_2.getFirst());
+    }
+
+    private static class ElectrolyticCrucibleBatteryProcess extends MultiblockProcessInMachine<ElectrolyticCrucibleBatteryRecipe> {
+        public ElectrolyticCrucibleBatteryProcess(RecipeHolder<ElectrolyticCrucibleBatteryRecipe> recipeHolder) {
+            super(recipeHolder, 0);
+            setInputTanks(0);
+        }
+
+        public ElectrolyticCrucibleBatteryProcess(BiFunction<Level, ResourceLocation, ElectrolyticCrucibleBatteryRecipe> getRecipe, CompoundTag data) { super(getRecipe, data); }
+
+        @Override protected List<SizedFluidIngredient> getRecipeFluidInputs(Level level) {
+            ElectrolyticCrucibleBatteryRecipe recipe = getLevelData(level).recipe();
+            return recipe == null ? List.of() : List.of(SizedFluidIngredient.of(recipe.fluidTag, recipe.getInputAmount()));
+        }
+
+        @Override public void doProcessTick(ProcessContext.ProcessContextInMachine<ElectrolyticCrucibleBatteryRecipe> context, IMultiblockLevel level) {
+            if (getLevelData(level.getRawLevel()).recipe() == null) {
+                this.clearProcess = true;
+                return;
+            }
+            super.doProcessTick(context, level);
+        }
+
+        @Override public boolean canProcess(ProcessContext.ProcessContextInMachine<ElectrolyticCrucibleBatteryRecipe> context, Level level) {
+            ElectrolyticCrucibleBatteryRecipe recipe = getLevelData(level).recipe();
+            if (recipe == null) { return true; }
+            int energyPerTick = (int) Math.floor((float) recipe.getTotalProcessEnergy() / recipe.getTotalProcessTime());
+            return context.getEnergy().extractEnergy(energyPerTick, true) == energyPerTick;
+        }
+
+        @Override protected void processFinish(ProcessContext.ProcessContextInMachine<ElectrolyticCrucibleBatteryRecipe> context, IMultiblockLevel level) {
+            super.processFinish(context, level);
+            ElectrolyticCrucibleBatteryRecipe recipe = getRecipe(level.getRawLevel());
+            if (recipe == null) { return; }
+            ElectrolyticCrucibleBatteryLogic.ElectrolyticCrucibleBatteryTanks tanks = ((ElectrolyticCrucibleBatteryLogic.State) context).getTanks();
+            ProcessUtils.fillOutput(tanks.output0(), recipe.fluidOutput0);
+            ProcessUtils.fillOutput(tanks.output1(), recipe.fluidOutput1);
+            ProcessUtils.fillOutput(tanks.output2(), recipe.fluidOutput2);
+            if (!recipe.itemOutput.isEmpty()) { ItemOutputs.merge(context.getInventory(), 0, recipe.itemOutput.copy()); }
+        }
     }
 }

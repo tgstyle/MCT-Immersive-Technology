@@ -9,6 +9,7 @@ import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.HeatUtils;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.Ignition;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.block.ModProperties;
@@ -43,11 +44,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -292,5 +297,23 @@ public class BoilerSolidLogic implements IMultiblockLogic<BoilerSolidLogic.State
         ITEM_INPUT_FACING = MultiblockPOIHelper.getFacing(pois, "item_input0");
         HEAT_OUTPUT_FACING = MultiblockPOIHelper.getFacing(pois, "heat_output0");
         IGNITION_FACING = MultiblockPOIHelper.getFacing(pois, "ignition0");
+    }
+
+    public static class BoilerSolidProcess implements IMultiblockComponent<BoilerSolidLogic.State> {
+        @Override public ItemInteractionResult click(IMultiblockContext<BoilerSolidLogic.State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
+            if (Ignition.misses(ctx, posInMultiblock, absoluteHit, player.getItemInHand(hand), BoilerSolidLogic.IGNITION_POIS, BoilerSolidLogic.IGNITION_FACING)) { return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; }
+            BoilerSolidLogic.State state = ctx.getState();
+            if (state.pilotLit) { return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; }
+            ItemStack fuelStack = state.inventory.getStackInSlot(BoilerSolidLogic.INPUT_FUEL_SLOT);
+            if (fuelStack.isEmpty()) { return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; }
+            BoilerSolidRecipe recipe = BoilerSolidRecipe.findRecipe(ctx.getLevel().getRawLevel(), fuelStack);
+            int consumeAmount = recipe != null ? recipe.input().getCount() : 1;
+            if (fuelStack.copyWithCount(1).getBurnTime(RecipeType.SMELTING) <= 0 || fuelStack.getCount() < consumeAmount) { return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; }
+            if (isClient) { return ItemInteractionResult.SUCCESS; }
+            state.pilotLit = true;
+            state.heatLevel = BoilerSolidLogic.pilotHeat();
+            Ignition.light(ctx, BoilerSolidLogic.IGNITION_POIS.getFirst(), player, hand);
+            return ItemInteractionResult.SUCCESS;
+        }
     }
 }
