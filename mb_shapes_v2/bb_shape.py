@@ -77,6 +77,8 @@ def main():
     parser.add_argument('--target-grid', type=str, default='', help='Fit the MAIN model into an explicit block grid, e.g. "5,5,11" (blank axis = auto)')
     parser.add_argument('--grid-anchor', type=str, default='min,min,min', help='Per-axis anchor for --target-grid: min, max, center')
     parser.add_argument('--clamp-slack', type=float, default=1.0, help='Units of geometry allowed to overhang past the target grid')
+    parser.add_argument('--fine', type=str, default='', help='Blocks voxelized at 1/32 instead of 1/16: "bx,by,bz bx,by,bz ..." (model cells, before the 1.12.2 z flip)')
+    parser.add_argument('--fold', action='append', default=[], help='Move a block\'s AABBs into a neighbor, offset by the block step: "from_bx,from_by,from_bz to_bx,to_by,to_bz"')
 
     args = parser.parse_args()
     debug = args.debug_log
@@ -88,6 +90,7 @@ def main():
     solid_set = parse_block_set(args.solid_blocks)
     empty_set = parse_block_set(args.empty_blocks)
     exclude_set = parse_block_set(args.exclude_global)
+    fine_set = parse_block_set(args.fine)
     squarify_set = []
     if args.squarify:
         pending_block = None
@@ -254,6 +257,13 @@ def main():
     if args.fill_combined:
         overall_dict = fill_combined_voids(overall_dict)
 
+    fine_blocks = {}
+    if fine_set:
+        if supp_list:
+            raise ValueError('--fine does not support supplementary models')
+        fine_all = parse_bbmodel(main_path, gap_thresholds=(-1, -1, -1), gap_passes=args.gap_passes, axis_order=axis_order, do_center=False, auto_center=args.auto_center, target_grid=target_grid, grid_anchor=grid_anchor, clamp_slack=args.clamp_slack, no_fill=args.no_fill, res=32, debug=debug)
+        fine_blocks = {b: a for b, a in fine_all.items() if b in fine_set}
+
     block_occupied = overall_dict
     if not args.no_postprocess:
         pp_order_list = [s.strip() for s in args.pp_order.split(',')]
@@ -268,10 +278,12 @@ def main():
     if args.mc_version == '1.12.2':
         max_bz = max(k[2] for k in block_occupied) if block_occupied else 0
         block_occupied = {(bx, by, max_bz - bz): arr for (bx, by, bz), arr in block_occupied.items()}
+        fine_blocks = {(bx, by, max_bz - bz): arr for (bx, by, bz), arr in fine_blocks.items()}
+    block_occupied = {**block_occupied, **fine_blocks}
 
     overall_aabbs = []
     for (bx, by, bz), occupied_np in sorted(block_occupied.items()):
-        if args.low_res_merge:
+        if args.low_res_merge and occupied_np.shape[0] == res:
             low_res = 8
             occupied_low = np.zeros((low_res, low_res, low_res), dtype=bool)
             for i in range(low_res):
@@ -281,7 +293,7 @@ def main():
                             occupied_low[i, j, k] = True
             block_aabbs = extract_aabbs_from_occupied(occupied_low, res=low_res, force_merge=True)
         else:
-            block_aabbs = extract_aabbs_from_occupied(occupied_np, res=res)
+            block_aabbs = extract_aabbs_from_occupied(occupied_np, res=occupied_np.shape[0])
         if block_aabbs:
             overall_aabbs.append((bx, by, bz, block_aabbs))
     if args.report_shapes:
@@ -312,6 +324,25 @@ def main():
         if not found:
             overall_aabbs.append((to_b[0], to_b[1], to_b[2], source_aabbs[:]))
 
+    for c in args.fold:
+        parts = c.split()
+        if len(parts) != 2:
+            raise ValueError(f"Invalid --fold format: {c}")
+        from_b = tuple(map(int, parts[0].split(',')))
+        to_b = tuple(map(int, parts[1].split(',')))
+        step = tuple(from_b[i] - to_b[i] for i in range(3))
+        source = [b for b in overall_aabbs if b[:3] == from_b]
+        if not source:
+            raise ValueError(f"Source block {from_b} not found")
+        moved = [(a[0] + step[0], a[1] + step[1], a[2] + step[2], a[3] + step[0], a[4] + step[1], a[5] + step[2]) for a in source[0][3]]
+        overall_aabbs = [b for b in overall_aabbs if b[:3] != from_b]
+        for i, b in enumerate(overall_aabbs):
+            if b[:3] == to_b:
+                overall_aabbs[i] = (to_b[0], to_b[1], to_b[2], b[3] + moved)
+                break
+        else:
+            overall_aabbs.append((to_b[0], to_b[1], to_b[2], moved))
+
     overall_aabbs = normalize_offsets(overall_aabbs, debug=debug)
 
     base_name = os.path.splitext(main_file)[0]
@@ -324,7 +355,7 @@ def main():
             for bx, by, bz, block_aabbs in sorted(overall_aabbs, key=lambda x: (x[0], x[1], x[2])):
                 f.write(f'if (bX == {bx} && bY == {by} && bZ == {bz}) {{\n')
                 for minx, miny, minz, maxx, maxy, maxz in sorted(block_aabbs, key=lambda x: (x[0], x[1], x[2])):
-                    f.write(f' main.add(new AABB({minx:.4f}D, {miny:.4f}D, {minz:.4f}D, {maxx:.4f}D, {maxy:.4f}D, {maxz:.4f}D));\n')
+                    f.write(f' main.add(new AABB({minx:.5f}D, {miny:.5f}D, {minz:.5f}D, {maxx:.5f}D, {maxy:.5f}D, {maxz:.5f}D));\n')
                 f.write('}\n')
         print(f"JAVA output written to {out_file}")
     if do_json:

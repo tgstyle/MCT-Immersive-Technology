@@ -99,7 +99,7 @@ def extract_aabbs_from_occupied(occupied_np, res=16, force_merge=False):
                 if occupied[i, j, k] and not visited[i, j, k]:
                     dx, dy, dz = find_max_box(occupied, visited, i, j, k, res)
                     block_aabbs.append((i / res, j / res, k / res, (i + dx) / res, (j + dy) / res, (k + dz) / res))
-    block_aabbs = [a for a in block_aabbs if (a[3] - a[0]) * (a[4] - a[1]) * (a[5] - a[2]) > 0.001]
+    block_aabbs = [a for a in block_aabbs if (a[3] - a[0]) * (a[4] - a[1]) * (a[5] - a[2]) > 0.001 * (16 / res) ** 3]
     pre_merge = list(block_aabbs)
     block_aabbs = merge_aabbs(block_aabbs)
     if not force_merge:

@@ -114,24 +114,24 @@ def fit_bounds(tris, target_grid=None, grid_anchor=('min', 'min', 'min'), clamp_
     return lo, hi
 
 
-def parse_bbmodel(file_path, gap_thresholds=(-1, -1, -1), gap_passes=3, axis_order=(0, 2, 1), do_center=False, auto_center=False, target_grid=None, grid_anchor=('min', 'min', 'min'), clamp_slack=1.0, no_fill=False, debug=False):
+def parse_bbmodel(file_path, gap_thresholds=(-1, -1, -1), gap_passes=3, axis_order=(0, 2, 1), do_center=False, auto_center=False, target_grid=None, grid_anchor=('min', 'min', 'min'), clamp_slack=1.0, no_fill=False, res=16, debug=False):
     t0 = time.time()
     tris = load_triangles(file_path, debug=debug)
     lo, hi = fit_bounds(tris, target_grid=target_grid, grid_anchor=grid_anchor, clamp_slack=clamp_slack, auto_center=auto_center)
     num_blocks = [math.ceil((hi[a] - lo[a]) / 16 - 1e-9) for a in range(3)]
-    dims = [num_blocks[a] * 16 for a in range(3)]
-    grid = rasterize_triangles(tris, lo, dims)
+    dims = [num_blocks[a] * res for a in range(3)]
+    grid = rasterize_triangles(tris * (res / 16), lo * (res / 16), dims)
     shell = int(grid.sum())
     solid = grid if no_fill else flood_fill_solid(grid)
     if debug:
         log(f"{os.path.basename(file_path)}: grid {num_blocks}, shell {shell}, filled {int(solid.sum())}, {time.time() - t0:.2f}s")
-    blocks = split_blocks(solid, num_blocks)
+    blocks = split_blocks(solid, num_blocks, res)
     if any(t >= 0 for t in gap_thresholds):
         for b in list(blocks):
             blocks[b] = fill_gaps(blocks[b], gap_passes, axis_order, gap_thresholds)
     if do_center:
         for b in list(blocks):
-            blocks[b] = center_in_block(blocks[b])
+            blocks[b] = center_in_block(blocks[b], res)
     print(f"{os.path.basename(file_path)}: {num_blocks[0]}x{num_blocks[1]}x{num_blocks[2]} blocks, {int(solid.sum())} voxels, {time.time() - t0:.2f}s")
     return blocks
 
