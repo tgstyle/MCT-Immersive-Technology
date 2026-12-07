@@ -1,8 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
 import mctmods.immersivetechnology.core.config.ClientConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
@@ -10,6 +10,7 @@ import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
 import com.immersiveconvergence.api.client.MachineSound;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blockimpl.InitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -42,7 +43,7 @@ public class SolarReflectorLogic implements IMultiblockLogic<SolarReflectorLogic
     public static BlockPos SUN_POI;
     public static BlockPos BEAM_POI;
 
-    static { ITShapes.readPois("solar_reflector", SolarReflectorLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID, "solar_reflector", SolarReflectorLogic::loadPois); }
 
     public static float getDanceDuration() { return (float) ClientConfig.solarReflectorDanceDuration; }
 
@@ -252,7 +253,7 @@ public class SolarReflectorLogic implements IMultiblockLogic<SolarReflectorLogic
 
     @Override public <T> LazyOptional<T> getCapability(IMultiblockContext<State> ctx, CapabilityPosition position, Capability<T> cap) { return LazyOptional.empty(); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("solar_reflector").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, "solar_reflector").getter; }
 
     @Override public State createInitialState(IInitialMultiblockContext<State> context) { return new State(context); }
 

@@ -1,7 +1,6 @@
 package mctmods.immersivetechnology.common.multiblocks.metal;
 
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.SolarMelterLogic;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
 import mctmods.immersivetechnology.core.network.OSDSyncBlock;
 import mctmods.immersivetechnology.core.network.PacketHandler;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
@@ -11,6 +10,7 @@ import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 
 import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.multiblock.MachineTemplateMultiblock;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockOrientation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public class SolarMelter extends MachineTemplateMultiblock {
     public static final SolarMelter INSTANCE = new SolarMelter();
 
-    public SolarMelter() { super(Reference.rl("multiblocks/solar_melter"), () -> ITShapes.get("solar_melter"), MultiblockRegistry.SOLAR_MELTER); }
+    public SolarMelter() { super(Reference.rl("multiblocks/solar_melter"), () -> ShapeData.get(Reference.class, Reference.MODID, "solar_melter"), MultiblockRegistry.SOLAR_MELTER); }
 
     @Override public boolean createStructure(Level world, BlockPos pos, Direction side, Player player) {
         if (world.isClientSide) { return false; }

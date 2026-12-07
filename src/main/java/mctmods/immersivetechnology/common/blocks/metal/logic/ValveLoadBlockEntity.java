@@ -10,6 +10,7 @@ import static mctmods.immersivetechnology.common.blocks.metal.ValveLoadBlock.ROT
 import com.immersiveconvergence.api.block.BlockInterfaces;
 import com.immersiveconvergence.api.block.IServerTickableBE;
 import com.immersiveconvergence.api.block.ModProperties;
+import com.immersiveconvergence.api.multiblock.util.CapabilityUtils;
 import com.immersiveconvergence.api.wires.ICConnectionPoint;
 import com.immersiveconvergence.api.wires.ICTargetingInfo;
 import com.immersiveconvergence.api.wires.ICWire;
@@ -28,11 +29,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
 import java.util.Collection;
 import java.util.List;
@@ -189,25 +188,13 @@ public class ValveLoadBlockEntity extends ValveCommonBlockEntity implements ISer
     public IEnergyStorage getInputEnergy() {
         if (level == null) { return null; }
         Direction inputDir = getInputDir();
-        BlockPos srcPos = worldPosition.relative(inputDir);
-        BlockEntity src = level.getBlockEntity(srcPos);
-        if (src != null) {
-            LazyOptional<IEnergyStorage> cap = src.getCapability(ENERGY, inputDir.getOpposite());
-            return cap.resolve().orElse(null);
-        }
-        return null;
+        return CapabilityUtils.neighbor(level, worldPosition, inputDir, ENERGY).resolve().orElse(null);
     }
 
     public IEnergyStorage getOutputEnergy() {
         if (level == null) { return null; }
         Direction outputDir = getOutputDir();
-        BlockPos dstPos = worldPosition.relative(outputDir);
-        BlockEntity dst = level.getBlockEntity(dstPos);
-        if (dst != null) {
-            LazyOptional<IEnergyStorage> cap = dst.getCapability(ENERGY, outputDir.getOpposite());
-            return cap.resolve().orElse(null);
-        }
-        return null;
+        return CapabilityUtils.neighbor(level, worldPosition, outputDir, ENERGY).resolve().orElse(null);
     }
 
     @Override public boolean canConnect() { return true; }

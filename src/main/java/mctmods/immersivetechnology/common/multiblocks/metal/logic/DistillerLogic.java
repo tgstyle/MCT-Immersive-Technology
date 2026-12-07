@@ -1,9 +1,9 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.DistillerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
@@ -20,6 +20,7 @@ import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.IProcessContext;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.RedstoneControl;
@@ -79,7 +80,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
     private static RelativeBlockFace INPUT_FLUID_FACING;
     private static RelativeBlockFace OUTPUT_FLUID_FACING;
 
-    static { ITShapes.readPois("distiller", DistillerLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID, "distiller", DistillerLogic::loadPois); }
 
     public static int inputTankCapacity() { return ServerConfig.distillerInputTankCapacity; }
 
@@ -165,7 +166,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("distiller").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, "distiller").getter; }
 
     public static class State implements IDisplaySyncState, IProcessContext.ProcessContextInMachine<DistillerRecipe>, IDataReloadAware {
         public final BiFunction<Level, FluidStack, DistillerRecipe> recipeGetter = RecipeCache.cached(DistillerRecipe::findRecipe);

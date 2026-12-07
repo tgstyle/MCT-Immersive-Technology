@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.RedstoneInput;
 
@@ -11,6 +11,7 @@ import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
@@ -53,7 +54,7 @@ public class SteelSheetmetalTankLogic implements IMultiblockLogic<SteelSheetmeta
     private static List<List<BlockPos>> COMPARATOR_LAYERS;
     public static int COMPARATOR_LAYER_COUNT;
 
-    static { ITShapes.readPois("steel_sheetmetal_tank", SteelSheetmetalTankLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID, "steel_sheetmetal_tank", SteelSheetmetalTankLogic::loadPois); }
 
     @Override public List<BlockPos> getOutputPositions() { return IO_POIS.stream().map(CapabilityPosition::posInMultiblock).collect(ImmutableList.toImmutableList()); }
 
@@ -171,7 +172,7 @@ public class SteelSheetmetalTankLogic implements IMultiblockLogic<SteelSheetmeta
 
     @Override @Nullable public List<Component> getOverlayText(State state, Player player, boolean hammer) { return ICFluidUtils.isFluidRelatedItemStack(player.getItemInHand(InteractionHand.MAIN_HAND)) ? List.of(ICFluidUtils.formatFluidStack(state.tank.getFluid())) : null; }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType forType) { return ITShapes.get("steel_sheetmetal_tank").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType forType) { return ShapeData.get(Reference.class, Reference.MODID, "steel_sheetmetal_tank").getter; }
 
     @Override public InteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
         if (!ICFluidUtils.interactWithFluidHandler(player, hand, ctx.getState().tank)) { return InteractionResult.PASS; }

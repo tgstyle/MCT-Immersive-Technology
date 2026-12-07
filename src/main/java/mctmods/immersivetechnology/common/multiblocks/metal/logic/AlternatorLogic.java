@@ -1,7 +1,6 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
@@ -17,6 +16,7 @@ import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
@@ -26,6 +26,7 @@ import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
+import com.immersiveconvergence.api.util.ICMth;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -57,14 +58,14 @@ public class AlternatorLogic implements IMultiblockLogic<AlternatorLogic.State>,
     private static RelativeBlockFace ENERGY_RIGHT_FACING;
     private static RelativeBlockFace MECHANICAL_INPUT_FACING;
 
-    static { ITShapes.readPois("alternator", AlternatorLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID, "alternator", AlternatorLogic::loadPois); }
 
     private static final LazyOptional<IMechanicalEnergyConsumer> MECHANICAL_CONSUMER = LazyOptional.of(MechanicalEnergyConsumer::new);
 
     @Override public void tickClient(IMultiblockContext<State> ctx) {
         State state = ctx.getState();
         Vec3 soundPos = ctx.getLevel().toAbsolute(Vec3.atCenterOf(RUNNING_SOUND_POI));
-        if (state.active && ImmersiveTechnology.proxy.attenuated(soundPos, 32, 11f) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active, ctx.isValid(), soundPos, Sounds.alternator, () -> ImmersiveTechnology.proxy.attenuated(soundPos, 32, 11f), () -> Reference.remapRange(0, state.effectiveMaxSpeed, 0.5f, 1.25f, state.speed)); }
+        if (state.active && ImmersiveTechnology.proxy.attenuated(soundPos, 32, 11f) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active, ctx.isValid(), soundPos, Sounds.alternator, () -> ImmersiveTechnology.proxy.attenuated(soundPos, 32, 11f), () -> ICMth.remapRange(0, state.effectiveMaxSpeed, 0.5f, 1.25f, state.speed)); }
     }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {
@@ -169,7 +170,7 @@ public class AlternatorLogic implements IMultiblockLogic<AlternatorLogic.State>,
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("alternator").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, "alternator").getter; }
 
     private static class MechanicalEnergyConsumer implements IMechanicalEnergyConsumer {
         @Override public double getMass() { return ServerConfig.alternatorBaseMass; }

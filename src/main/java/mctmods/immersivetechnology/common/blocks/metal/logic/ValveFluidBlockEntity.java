@@ -9,6 +9,7 @@ import static mctmods.immersivetechnology.common.blocks.metal.ValveFluidBlock.RO
 
 import com.immersiveconvergence.api.block.IServerTickableBE;
 import com.immersiveconvergence.api.fluid.IICFluidPipe;
+import com.immersiveconvergence.api.multiblock.util.CapabilityUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -173,13 +174,7 @@ public class ValveFluidBlockEntity extends ValveCommonBlockEntity implements ISe
         if (level == null) { return null; }
         BlockState state = getBlockState();
         Direction blockFacing = state.getValue(BlockStateProperties.FACING);
-        BlockPos dstPos = worldPosition.relative(blockFacing.getOpposite());
-        BlockEntity dst = level.getBlockEntity(dstPos);
-        if (dst != null) {
-            LazyOptional<IFluidHandler> cap = dst.getCapability(ForgeCapabilities.FLUID_HANDLER, blockFacing);
-            return cap.resolve().orElse(null);
-        }
-        return null;
+        return CapabilityUtils.neighbor(level, worldPosition, blockFacing.getOpposite(), ForgeCapabilities.FLUID_HANDLER).resolve().orElse(null);
     }
 
     @Override public AbstractContainerMenu createMenu(int id, @Nonnull Inventory inv, @Nonnull Player player) { return FluidValveMenu.makeServer(MenuTypes.VALVE_FLUID.getType(), id, inv, this); }

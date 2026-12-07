@@ -1,9 +1,9 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.HeatExchangerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
@@ -18,6 +18,7 @@ import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.IProcessContext;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.RedstoneControl;
@@ -72,7 +73,7 @@ public class HeatExchangerLogic implements IMultiblockLogic<HeatExchangerLogic.S
     private static RelativeBlockFace OUTPUT_FLUID_1_FACING;
     private static RelativeBlockFace ENERGY_INPUT_FACING;
 
-    static { ITShapes.readPois("heat_exchanger", HeatExchangerLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID, "heat_exchanger", HeatExchangerLogic::loadPois); }
 
     private static int inputTankCapacity() { return ServerConfig.heatExchangerInputTankCapacity; }
 
@@ -163,7 +164,7 @@ public class HeatExchangerLogic implements IMultiblockLogic<HeatExchangerLogic.S
 
     @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) {}
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("heat_exchanger").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, "heat_exchanger").getter; }
 
     public static class State implements IDisplaySyncState, IProcessContext.ProcessContextInMachine<HeatExchangerRecipe>, IDataReloadAware {
         private static final IItemHandlerModifiable EMPTY_INVENTORY = new EmptyHandler();

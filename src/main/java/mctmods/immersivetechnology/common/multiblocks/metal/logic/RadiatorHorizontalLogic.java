@@ -1,10 +1,11 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import net.minecraft.core.BlockPos;
 import java.util.List;
 
@@ -17,7 +18,7 @@ public class RadiatorHorizontalLogic extends RadiatorBaseLogic {
     private static RelativeBlockFace INPUT_FLUID_FACING;
     private static RelativeBlockFace OUTPUT_FLUID_FACING;
 
-    static { ITShapes.readPois("radiator_horizontal", RadiatorHorizontalLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID, "radiator_horizontal", RadiatorHorizontalLogic::loadPois); }
 
     @Override protected String shapeName() { return "radiator_horizontal"; }
     @Override protected List<BlockPos> inputPois() { return INPUT_FLUID_POIS; }

@@ -1,7 +1,6 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerSolidRecipe;
 import mctmods.immersivetechnology.core.config.CommonConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
@@ -62,7 +61,7 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public class BoilerSolidLogic implements IMultiblockLogic<BoilerSolidLogic.State>, IServerTickableComponent<BoilerSolidLogic.State>, IClientTickableComponent<BoilerSolidLogic.State> {
-    private static final ShapeData SHAPE = ITShapes.get("boiler_solid");
+    private static final ShapeData SHAPE = ShapeData.get(Reference.class, Reference.MODID, "boiler_solid");
     public static final int INPUT_FUEL_SLOT = 0;
     private static final int WIDTH = SHAPE.width;
     private static final int LENGTH = SHAPE.length;
@@ -78,7 +77,7 @@ public class BoilerSolidLogic implements IMultiblockLogic<BoilerSolidLogic.State
     public static RelativeBlockFace HEAT_OUTPUT_FACING;
     public static RelativeBlockFace IGNITION_FACING;
 
-    static { ITShapes.readPois("boiler_solid", BoilerSolidLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID, "boiler_solid", BoilerSolidLogic::loadPois); }
 
     private static double heatLossPerTick() { return ServerConfig.boilerSolidHeatLossPerTick; }
 
@@ -180,7 +179,7 @@ public class BoilerSolidLogic implements IMultiblockLogic<BoilerSolidLogic.State
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("boiler_solid").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, "boiler_solid").getter; }
 
     private static class FuelItemHandler extends ConstrainedItemHandler {
         private final Supplier<Level> levelSupplier;

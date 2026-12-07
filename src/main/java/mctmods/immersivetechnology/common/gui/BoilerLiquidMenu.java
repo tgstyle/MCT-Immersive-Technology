@@ -7,9 +7,12 @@ import com.immersiveconvergence.api.gui.MenuSyncData;
 import com.immersiveconvergence.api.gui.MenuSyncSerializers;
 import com.immersiveconvergence.api.gui.ModSlot;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
+import com.immersiveconvergence.api.util.ICUtils;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
+import javax.annotation.Nonnull;
 import java.util.List;
 
 public class BoilerLiquidMenu extends BaseContainerMenu {
@@ -41,7 +44,7 @@ public class BoilerLiquidMenu extends BaseContainerMenu {
     protected BoilerLiquidMenu(MenuContext ctx, Inventory inventoryPlayer, IItemHandler inv, BoilerLiquidLogic.BoilerTank tanks, BoilerLiquidLogic.State state) {
         super(ctx);
         this.tanks = tanks;
-        this.addSlot(new ModSlot.FluidContainer(inv, BoilerLiquidLogic.INPUT_FUEL_SLOT_FILLED, 26, 17, 2));
+        this.addSlot(new ModSlot.FluidContainer(inv, BoilerLiquidLogic.INPUT_FUEL_SLOT_FILLED, 26, 17, 2) { @Override public boolean mayPlace(@Nonnull ItemStack itemStack) { return super.mayPlace(itemStack) && ICUtils.acceptsMatchingFluid(itemStack, tanks.input1()); }});
         this.addSlot(new ModSlot.Output(inv, BoilerLiquidLogic.INPUT_FUEL_SLOT_EMPTY, 26, 53));
         addPlayerInventorySlots(inventoryPlayer);
         addGenericData(MenuSyncData.fluid(tanks.input1()));

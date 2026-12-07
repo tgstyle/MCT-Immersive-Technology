@@ -8,6 +8,7 @@ import static mctmods.immersivetechnology.common.blocks.metal.ValveLimiterBlock.
 import static mctmods.immersivetechnology.common.blocks.metal.ValveLimiterBlock.ROTATION;
 
 import com.immersiveconvergence.api.block.IServerTickableBE;
+import com.immersiveconvergence.api.multiblock.util.CapabilityUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +17,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.common.capabilities.Capability;
@@ -170,26 +170,14 @@ public class ValveLimiterBlockEntity extends ValveCommonBlockEntity implements I
         if (level == null) { return null; }
         BlockState state = getBlockState();
         Direction blockFacing = state.getValue(BlockStateProperties.FACING);
-        BlockPos dstPos = worldPosition.relative(blockFacing.getOpposite());
-        BlockEntity dst = level.getBlockEntity(dstPos);
-        if (dst != null) {
-            LazyOptional<IItemHandler> cap = dst.getCapability(ForgeCapabilities.ITEM_HANDLER, blockFacing);
-            return cap.resolve().orElse(null);
-        }
-        return null;
+        return CapabilityUtils.neighbor(level, worldPosition, blockFacing.getOpposite(), ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
     }
 
     public IItemHandler getSource() {
         if (level == null) { return null; }
         BlockState state = getBlockState();
         Direction blockFacing = state.getValue(BlockStateProperties.FACING);
-        BlockPos srcPos = worldPosition.relative(blockFacing);
-        BlockEntity src = level.getBlockEntity(srcPos);
-        if (src != null) {
-            LazyOptional<IItemHandler> cap = src.getCapability(ForgeCapabilities.ITEM_HANDLER, blockFacing.getOpposite());
-            return cap.resolve().orElse(null);
-        }
-        return null;
+        return CapabilityUtils.neighbor(level, worldPosition, blockFacing, ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
     }
 
     @Override public AbstractContainerMenu createMenu(int id, @Nonnull Inventory inv, @Nonnull Player player) { return StackLimiterMenu.makeServer(MenuTypes.VALVE_LIMITER.getType(), id, inv, this); }

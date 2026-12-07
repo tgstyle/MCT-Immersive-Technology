@@ -1,13 +1,14 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.SolarTowerRecipe;
 import mctmods.immersivetechnology.core.config.CommonConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.RedstoneControl;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
@@ -29,7 +30,7 @@ public class SolarTowerLogic extends SolarCollectorLogic<SolarTowerRecipe, Solar
     private static RelativeBlockFace INPUT_FLUID_FACING;
     private static RelativeBlockFace OUTPUT_FLUID_FACING;
 
-    static { ITShapes.readPois("solar_tower", SolarTowerLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID, "solar_tower", SolarTowerLogic::loadPois); }
 
     public static double workingHeatLevel() { return CommonConfig.solarTowerWorkingHeatLevel; }
 

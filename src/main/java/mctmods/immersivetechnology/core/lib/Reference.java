@@ -19,6 +19,4 @@ import org.slf4j.Logger;
     public static ResourceLocation rl(String name) { return ResourceLocation.fromNamespaceAndPath(Reference.MODID, name); }
 
     public static ResourceLocation rl(String namespace, String name) { return ResourceLocation.fromNamespaceAndPath(namespace, name); }
-
-    public static float remapRange(float inMin, float inMax, float outMin, float outMax, float value) { return outMin + ((value - inMin) / inMax) * (outMax - outMin); }
 }
