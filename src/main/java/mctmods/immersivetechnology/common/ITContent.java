@@ -1,8 +1,6 @@
 package mctmods.immersivetechnology.common;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.blocks.BlockITFluid;
-import mctmods.immersivetechnology.common.blocks.BlockITSlab;
 import mctmods.immersivetechnology.common.blocks.BlockValve;
 import mctmods.immersivetechnology.common.blocks.connectors.BlockConnectors;
 import mctmods.immersivetechnology.common.blocks.connectors.tileentities.TileEntityTimer;
@@ -80,13 +78,15 @@ import mctmods.immersivetechnology.core.config.Config.ITConfig;
 
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.block.ICBlockBase;
+import com.immersiveconvergence.api.block.ICSlabFamily;
+import com.immersiveconvergence.api.fluid.ICBlockFluid;
+import com.immersiveconvergence.api.fluid.ICFluids;
 import com.immersiveconvergence.api.multiblock.BlockMatcher;
 import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
 import com.immersiveconvergence.api.fluid.ICPipes;
 import com.immersiveconvergence.common.blocks.pipes.ICPipeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -123,22 +123,22 @@ import java.util.ArrayList;
 
     /*STONE*/
     public static ICBlockBase<?> blockStoneDecoration;
-    public static ICBlockBase<?> blockStoneDecorationSlab;
+    public static ICSlabFamily<BlockType_StoneDecoration> blockStoneDecorationSlabs;
 
     /*WOODEN*/
     public static ICBlockBase<?> blockWoodenCrate;
 
     /*FLUID BLOCKS*/
-    public static BlockITFluid blockFluidDistWater;
-    public static BlockITFluid blockFluidSteam;
-    public static BlockITFluid blockFluidExhaustSteam;
-    public static BlockITFluid blockFlueGas;
-    public static BlockITFluid blockFluidHighPressureSteam;
-    public static BlockITFluid blockFluidHotWater;
-    public static BlockITFluid blockFluidMoltenSalt;
-    public static BlockITFluid blockFluidMoltenSodium;
-    public static BlockITFluid blockFluidSuperheatedMoltenSodium;
-    public static BlockITFluid blockFluidChlorine;
+    public static ICBlockFluid blockFluidDistWater;
+    public static ICBlockFluid blockFluidSteam;
+    public static ICBlockFluid blockFluidExhaustSteam;
+    public static ICBlockFluid blockFlueGas;
+    public static ICBlockFluid blockFluidHighPressureSteam;
+    public static ICBlockFluid blockFluidHotWater;
+    public static ICBlockFluid blockFluidMoltenSalt;
+    public static ICBlockFluid blockFluidMoltenSodium;
+    public static ICBlockFluid blockFluidSuperheatedMoltenSodium;
+    public static ICBlockFluid blockFluidChlorine;
 
     /*ITEMS*/
     public static ArrayList<Item> registeredITItems = new ArrayList<>();
@@ -197,34 +197,35 @@ import java.util.ArrayList;
 
         /*STONE*/
         blockStoneDecoration = new BlockStoneDecoration();
-        blockStoneDecorationSlab = (ICBlockBase<?>) new BlockITSlab<>("stone_decoration_slab", Material.ROCK, PropertyEnum.create("type", BlockType_StoneDecoration.class)).setMetaExplosionResistance(BlockType_StoneDecoration.COKEBRICK_REINFORCED.getMeta(), 180).setHardness(2.0F).setResistance(10.0F);
+        blockStoneDecorationSlabs = new ICSlabFamily<>(blockStoneDecoration, BlockType_StoneDecoration.class, "stone_decoration_slab");
+        for (ICBlockBase<?> slab : new ICBlockBase<?>[] {blockStoneDecorationSlabs.bottom, blockStoneDecorationSlabs.top, blockStoneDecorationSlabs.doubleSlab}) { slab.setMetaExplosionResistance(BlockType_StoneDecoration.COKEBRICK_REINFORCED.getMeta(), 180).setHardness(2.0F).setResistance(10.0F); }
 
         /*WOODEN*/
         blockWoodenCrate = new BlockWoodenCrate();
 
         /*FLUIDS*/
-        fluidSteam = FluidColored.register(new FluidColored("steam", 0x3E444F, 1000, -100, 500, true));
-        fluidExhaustSteam = FluidColored.register(new FluidColored("exhauststeam", 0xC1C1C5, 500, -100, 500, true));
-        fluidDistWater = FluidColored.register(new FluidColored("distwater", 0x7079E0, 1000, 1000, false));
-        fluidFlueGas = FluidColored.register(new FluidColored("fluegas", 0xFFFFFF, -100, 500, true));
-        fluidHighPressureSteam = FluidColored.register(new FluidColored("highpressuresteam", 0x606978, 1500, -300, 500, true));
-        fluidHotWater = FluidColored.register(new FluidColored("hotwater", 0x0dffff, 350, 1000, 1000, false));
-        fluidMoltenSalt = FluidColored.register(new FluidColored("moltensalt", 0xc4c6c7, 1100, 2170, 10000));
-        fluidMoltenSodium = FluidColored.register(new FluidColored("moltensodium", 0xc2c2c2, 400, 927, 10000));
-        fluidSuperheatedMoltenSodium = FluidColored.register(new FluidColored("superheatedmoltensodium", 0xaea0a2, 927, 1000, 10000));
-        fluidChlorine = FluidColored.register(new FluidColored("chlorine", 0xc0e67b, 300, -100, 1000, true));
+        fluidSteam = ICFluids.register(new FluidColored("steam", 0x3E444F, 1000, -100, 500, true));
+        fluidExhaustSteam = ICFluids.register(new FluidColored("exhauststeam", 0xC1C1C5, 500, -100, 500, true));
+        fluidDistWater = ICFluids.register(new FluidColored("distwater", 0x7079E0, 1000, 1000, false));
+        fluidFlueGas = ICFluids.register(new FluidColored("fluegas", 0xFFFFFF, -100, 500, true));
+        fluidHighPressureSteam = ICFluids.register(new FluidColored("highpressuresteam", 0x606978, 1500, -300, 500, true));
+        fluidHotWater = ICFluids.register(new FluidColored("hotwater", 0x0dffff, 350, 1000, 1000, false));
+        fluidMoltenSalt = ICFluids.register(new FluidColored("moltensalt", 0xc4c6c7, 1100, 2170, 10000));
+        fluidMoltenSodium = ICFluids.register(new FluidColored("moltensodium", 0xc2c2c2, 400, 927, 10000));
+        fluidSuperheatedMoltenSodium = ICFluids.register(new FluidColored("superheatedmoltensodium", 0xaea0a2, 927, 1000, 10000));
+        fluidChlorine = ICFluids.register(new FluidColored("chlorine", 0xc0e67b, 300, -100, 1000, true));
 
         /*FLUID BLOCKS*/
-        blockFluidSteam = new BlockITFluid("fluidSteam", fluidSteam, Material.WATER);
-        blockFluidExhaustSteam = new BlockITFluid("exhaustSteam", fluidExhaustSteam, Material.WATER);
-        blockFluidDistWater = new BlockITFluid("fluidDistWater", fluidDistWater, Material.WATER);
-        blockFlueGas = new BlockITFluid("fluidFlueGas", fluidFlueGas, Material.WATER);
-        blockFluidHighPressureSteam = new BlockITFluid("fluidHighPressureSteam", fluidHighPressureSteam, Material.WATER);
-        blockFluidHotWater = new BlockITFluid("fluidHotWater", fluidHotWater, Material.WATER);
-        blockFluidMoltenSalt = new BlockITFluid("fluidMoltenSalt", fluidMoltenSalt, Material.LAVA);
-        blockFluidMoltenSodium = new BlockITFluid("fluidMoltenSodium", fluidMoltenSodium, Material.LAVA);
-        blockFluidSuperheatedMoltenSodium = new BlockITFluid("fluidSuperheatedMoltenSodium", fluidSuperheatedMoltenSodium, Material.LAVA);
-        blockFluidChlorine = new BlockITFluid("fluidChlorine", fluidChlorine, Material.WATER);
+        blockFluidSteam = fluidBlock("fluidSteam", fluidSteam, Material.WATER);
+        blockFluidExhaustSteam = fluidBlock("exhaustSteam", fluidExhaustSteam, Material.WATER);
+        blockFluidDistWater = fluidBlock("fluidDistWater", fluidDistWater, Material.WATER);
+        blockFlueGas = fluidBlock("fluidFlueGas", fluidFlueGas, Material.WATER);
+        blockFluidHighPressureSteam = fluidBlock("fluidHighPressureSteam", fluidHighPressureSteam, Material.WATER);
+        blockFluidHotWater = fluidBlock("fluidHotWater", fluidHotWater, Material.WATER);
+        blockFluidMoltenSalt = fluidBlock("fluidMoltenSalt", fluidMoltenSalt, Material.LAVA);
+        blockFluidMoltenSodium = fluidBlock("fluidMoltenSodium", fluidMoltenSodium, Material.LAVA);
+        blockFluidSuperheatedMoltenSodium = fluidBlock("fluidSuperheatedMoltenSodium", fluidSuperheatedMoltenSodium, Material.LAVA);
+        blockFluidChlorine = fluidBlock("fluidChlorine", fluidChlorine, Material.WATER);
 
         /*ITEMS*/
         itemMaterial = new ItemITBase("material", 64, "salt");
@@ -393,6 +394,12 @@ import java.util.ArrayList;
     @SubscribeEvent public static void registerItems(RegistryEvent.Register<Item> event) {
         for (Item item : registeredITItems) { event.getRegistry().register(item.setRegistryName(createRegistryName(item.getTranslationKey()))); }
         registerOres();
+    }
+
+    private static ICBlockFluid fluidBlock(String name, Fluid fluid, Material material) {
+        ICBlockFluid block = new ICBlockFluid(fluid, material, ImmersiveTechnology.MODID, name);
+        registeredITBlocks.add(block);
+        return block;
     }
 
     private static ResourceLocation createRegistryName(String unlocalized) {

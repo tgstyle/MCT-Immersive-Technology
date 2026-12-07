@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.common.util;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
+import com.immersiveconvergence.ImmersiveConvergence;
 
 public enum TranslationKey {
     OVERLAY_OSD_TRASH_ITEM_NORMAL_FIRST_LINE("overlay.immersivetech.osd.trash_item.normal.firstline"),
@@ -54,13 +54,13 @@ public enum TranslationKey {
     public final String location;
     TranslationKey(String location) { this.location = location; }
 
-    public String text(boolean addSpaceBefore, boolean addSpaceAfter) { return (addSpaceBefore? " ":"") + ImmersiveTechnology.proxy.format(location) + (addSpaceAfter? " ":""); }
+    public String text(boolean addSpaceBefore, boolean addSpaceAfter) { return (addSpaceBefore? " ":"") + ImmersiveConvergence.proxy.format(location) + (addSpaceAfter? " ":""); }
 
     public String text(boolean addSpaceBefore) { return text(addSpaceBefore, false); }
 
     public String text() { return text(false, false); }
 
-    public String format(boolean addSpaceBefore, boolean addSpaceAfter, Object... parameters) { return (addSpaceBefore? " ":"") + ImmersiveTechnology.proxy.format(location, parameters) + (addSpaceAfter? " ":""); }
+    public String format(boolean addSpaceBefore, boolean addSpaceAfter, Object... parameters) { return (addSpaceBefore? " ":"") + ImmersiveConvergence.proxy.format(location, parameters) + (addSpaceAfter? " ":""); }
 
     public String format(boolean addSpaceBefore, Object... parameters) { return format(addSpaceBefore, false, parameters); }
 

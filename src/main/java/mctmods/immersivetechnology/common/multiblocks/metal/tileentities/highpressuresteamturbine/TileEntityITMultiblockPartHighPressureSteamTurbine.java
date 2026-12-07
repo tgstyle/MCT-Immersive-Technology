@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.highpressuresteamturbine;
 
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.types.BlockType_MetalMultiblock1;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
@@ -22,7 +23,7 @@ public class TileEntityITMultiblockPartHighPressureSteamTurbine extends MachineT
     private Map<IBlockState, IBlockState> turbineMaterial;
     private boolean turbineMaterialResolved;
 
-    public TileEntityITMultiblockPartHighPressureSteamTurbine() { super("IT:HighPressureSteamTurbine", ITShapes.get("high_pressure_steam_turbine"), ICUtils.stateOf(ITContent.blockMetalMultiblock1, BlockType_MetalMultiblock1.HIGH_PRESSURE_STEAM_TURBINE), ICUtils.stateOf(ITContent.blockMetalMultiblock1, BlockType_MetalMultiblock1.HIGH_PRESSURE_STEAM_TURBINE_SLAVE), 2.7, 2.1, 3.2, 8.7); }
+    public TileEntityITMultiblockPartHighPressureSteamTurbine() { super("IT:HighPressureSteamTurbine", ShapeData.get(ImmersiveTechnology.MODID,"high_pressure_steam_turbine"), ICUtils.stateOf(ITContent.blockMetalMultiblock1, BlockType_MetalMultiblock1.HIGH_PRESSURE_STEAM_TURBINE), ICUtils.stateOf(ITContent.blockMetalMultiblock1, BlockType_MetalMultiblock1.HIGH_PRESSURE_STEAM_TURBINE_SLAVE), 2.7, 2.1, 3.2, 8.7); }
 
     @Override protected IBlockState modifyTemplateState(IBlockState state) {
         if (!turbineMaterialResolved) { resolveTurbineMaterial(); }

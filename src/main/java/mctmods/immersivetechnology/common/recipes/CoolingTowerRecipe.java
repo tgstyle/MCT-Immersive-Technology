@@ -18,7 +18,6 @@ public class CoolingTowerRecipe extends ICRecipeBase {
     public final FluidStack fluidOutput2;
     public final FluidStack fluidInput0;
     public final FluidStack fluidInput1;
-    int totalProcessTime;
 
     public CoolingTowerRecipe(FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidOutput2, FluidStack fluidInput0, FluidStack fluidInput1, int time) {
         this.fluidOutput0 = fluidOutput0;
@@ -81,8 +80,6 @@ public class CoolingTowerRecipe extends ICRecipeBase {
         FluidStack fluidInput1 = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("input1"));
         return findRecipe(fluidInput0, fluidInput1);
     }
-
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
 
     static class FluidPair {
         private final Fluid fluid0;

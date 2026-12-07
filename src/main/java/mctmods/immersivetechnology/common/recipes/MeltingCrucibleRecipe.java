@@ -15,7 +15,6 @@ public class MeltingCrucibleRecipe extends ICRecipeBase {
     public final FluidStack fluidOutput;
     public final ICIngredientStack itemInput;
     public final double requiredTemp;
-    int totalProcessTime;
 
     public MeltingCrucibleRecipe(FluidStack fluidOutput, Object itemInput, int time) { this(fluidOutput, itemInput, time, defaultTemperature()); }
 
@@ -62,7 +61,6 @@ public class MeltingCrucibleRecipe extends ICRecipeBase {
 
     @Override public int getMultipleProcessTicks() { return 0; }
 
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
 
     @Override public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         nbt.setTag("input", itemInput.writeToNBT(new NBTTagCompound()));

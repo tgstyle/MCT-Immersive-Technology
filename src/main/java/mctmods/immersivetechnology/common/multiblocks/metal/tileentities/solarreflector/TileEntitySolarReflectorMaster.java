@@ -300,8 +300,6 @@ public class TileEntitySolarReflectorMaster extends TileEntitySolarReflectorSlav
         skyProbes = null;
     }
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     @Override public boolean isDummy() { return false; }
 
     @Override public TileEntitySolarReflectorMaster master() { return this; }

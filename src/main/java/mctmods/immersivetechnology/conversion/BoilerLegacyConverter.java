@@ -3,7 +3,7 @@ package mctmods.immersivetechnology.conversion;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilerliquid.TileEntityBoilerLiquidMaster;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilerliquid.TileEntityBoilerLiquidSlave;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankMaster;
@@ -41,9 +41,9 @@ public class BoilerLegacyConverter {
             String trimmed = line.trim();
             if (trimmed.startsWith(ImmersiveTechnology.MODID + ":")) { entries.append(entries.length() == 0 ? "" : ", ").append(trimmed); }
         }
-        ITLogger.warn("This save reports missing registry entries for Immersive Technology" + (entries.length() == 0 ? "" : ": " + entries) + ".");
-        ITLogger.warn("This is expected. The Boiler is now a Boiler Tank plus a separate Liquid Boiler, so the old entry no longer exists.");
-        ITLogger.warn("Boilers already placed in this world become a Liquid Boiler the first time each one loads, keeping their fluids, inventory and heat. Nothing needs to be rebuilt.");
+        ITLogger.logger.warn("This save reports missing registry entries for Immersive Technology{}.", entries.length() == 0 ? "" : ": " + entries);
+        ITLogger.logger.warn("This is expected. The Boiler is now a Boiler Tank plus a separate Liquid Boiler, so the old entry no longer exists.");
+        ITLogger.logger.warn("Boilers already placed in this world become a Liquid Boiler the first time each one loads, keeping their fluids, inventory and heat. Nothing needs to be rebuilt.");
     }
 
     public static String annotate(String forgeText) {
@@ -57,7 +57,7 @@ public class BoilerLegacyConverter {
         EnumFacing facing = master.facing;
         boolean mirrored = master.mirrored;
 
-        TemplateData tankTemplate = ITShapes.get("boiler_tank").template;
+        TemplateData tankTemplate = ShapeData.get(ImmersiveTechnology.MODID,"boiler_tank").template;
         for (int h = 0; h < tankTemplate.height; h++) for (int l = 0; l < tankTemplate.length; l++) for (int w = 0; w < tankTemplate.width; w++) {
             if (tankTemplate.getState(w, h, l) == null) { continue; }
             BlockPos worldPos = worldFromLegacyLocal(masterPos, facing, mirrored, w, h, l);
@@ -68,7 +68,7 @@ public class BoilerLegacyConverter {
             part.markDirty();
         }
 
-        TemplateData liquidTemplate = ITShapes.get("boiler_liquid").template;
+        TemplateData liquidTemplate = ShapeData.get(ImmersiveTechnology.MODID,"boiler_liquid").template;
         BlockPos liquidMasterPos = worldFromLegacyLocal(masterPos, facing, mirrored, LEGACY_BURNER_X, 1, 0);
         for (int h = 0; h < liquidTemplate.height; h++) for (int l = 0; l < liquidTemplate.length; l++) {
             BlockPos worldPos = worldFromLegacyLocal(masterPos, facing, mirrored, LEGACY_BURNER_X, h, l);

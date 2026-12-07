@@ -6,10 +6,8 @@ import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.proxy.CommonProxy;
 import mctmods.immersivetechnology.core.registration.ITCreativeTab;
-import mctmods.immersivetechnology.core.util.ITServerHooks;
 
 import com.immersiveconvergence.api.ICIntegration;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.Mod.Instance;
@@ -25,7 +23,6 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
     @Instance(MODID) public static ImmersiveTechnology instance;
 
     static {
-        FluidRegistry.enableUniversalBucket();
         ITCreativeTab.register();
     }
 
@@ -56,6 +53,4 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
     @EventHandler public void loadComplete(FMLLoadCompleteEvent event) { ITCompatModule.doModulesLoadComplete(); }
 
     @EventHandler public void serverStarted(FMLServerStartedEvent event) { }
-
-    @EventHandler public void serverStopping(FMLServerStoppingEvent event) { ITServerHooks.serverStopping(); }
 }

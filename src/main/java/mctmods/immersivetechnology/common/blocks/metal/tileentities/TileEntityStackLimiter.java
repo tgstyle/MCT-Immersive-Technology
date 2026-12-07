@@ -7,36 +7,21 @@ import mctmods.immersivetechnology.common.util.TranslationKey;
 
 import com.immersiveconvergence.api.util.ICUtils;
 import net.minecraft.item.ItemStack;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.EmptyHandler;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class TileEntityStackLimiter extends TileEntityCommonValve implements IItemHandler {
-
-	public static final DummyInventory dummyInventory = new DummyInventory();
 
 	public TileEntityStackLimiter() {
 		super(TranslationKey.OVERLAY_OSD_STACK_LIMITER_NORMAL_FIRST_LINE,
 				TranslationKey.OVERLAY_OSD_STACK_LIMITER_SNEAKING_FIRST_LINE,
 				TranslationKey.OVERLAY_OSD_STACK_LIMITER_SNEAKING_SECOND_LINE,
 				ITGUI.GUIID_Stack_Limiter);
-	}
-
-	public static class DummyInventory implements IItemHandler {
-
-		@Override public int getSlots() { return 0; }
-
-		@Override @Nonnull public ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
-
-		@Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) { return stack; }
-
-		@Override @Nonnull public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
-
-		@Override public int getSlotLimit(int slot) { return 0; }
 	}
 
 	@Override public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {
@@ -47,7 +32,7 @@ public class TileEntityStackLimiter extends TileEntityCommonValve implements IIt
 	@SuppressWarnings("unchecked") @Override @Nullable public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing) {
 		if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
 			if (facing == this.facing) { return (T)this; }
-			else if (facing == this.facing.getOpposite() || facing == null) { return (T)dummyInventory; }
+			else if (facing == this.facing.getOpposite() || facing == null) { return (T)EmptyHandler.INSTANCE; }
 		}
 		return super.getCapability(capability, facing);
 	}
@@ -55,9 +40,7 @@ public class TileEntityStackLimiter extends TileEntityCommonValve implements IIt
 	boolean busy = false;
 
 	public IItemHandler getDestination() {
-		TileEntity dst = ICUtils.getExistingTileEntity(world, pos.offset(facing, -1));
-		if (dst != null && dst.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, facing)) { return dst.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, facing); }
-		return null;
+		return ICUtils.getNeighborCapability(world, pos, facing.getOpposite(), CapabilityItemHandler.ITEM_HANDLER_CAPABILITY);
 	}
 
 	@Override public int getSlots() {

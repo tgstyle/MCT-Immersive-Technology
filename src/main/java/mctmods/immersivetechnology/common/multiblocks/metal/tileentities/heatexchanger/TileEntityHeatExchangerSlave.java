@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.heatexchanger;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.HeatExchangerRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -27,11 +28,9 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 
 public class TileEntityHeatExchangerSlave extends TileEntityTemplateMultiblock<TileEntityHeatExchangerSlave, HeatExchangerRecipe, TileEntityHeatExchangerMaster> implements IICInternalFluxHandler, ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds, IComparatorOverride {
-    private int loadGrace;
 
     public TileEntityHeatExchangerSlave() {
         super(TileEntityITMultiblockPartHeatExchanger.instance, 0, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -42,16 +41,13 @@ public class TileEntityHeatExchangerSlave extends TileEntityTemplateMultiblock<T
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        TileEntityHeatExchangerMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { invalidate(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityHeatExchangerMaster master() { return resolveMaster(TileEntityHeatExchangerMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("heat_exchanger"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"heat_exchanger"); }
 
     @Override public NonNullList<ItemStack> getInventory() { return null; }
 

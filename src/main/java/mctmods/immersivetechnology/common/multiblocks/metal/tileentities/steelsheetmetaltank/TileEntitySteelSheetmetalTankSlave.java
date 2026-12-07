@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.steelsheetmetaltank;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DummyRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.common.util.TranslationKey;
@@ -30,11 +31,8 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
 
 public class TileEntitySteelSheetmetalTankSlave extends TileEntityTemplateMultiblock<TileEntitySteelSheetmetalTankSlave, DummyRecipe, TileEntitySteelSheetmetalTankMaster> implements IBlockOverlayText, IPlayerInteraction, IComparatorOverride, ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds {
-    private int loadGrace = 0;
-
     public TileEntitySteelSheetmetalTankSlave() {
         super(TileEntityITMultiblockPartSteelSheetmetalTank.instance, 0, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -44,26 +42,13 @@ public class TileEntitySteelSheetmetalTankSlave extends TileEntityTemplateMultib
     @Override public void update() {
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        if (!world.isRemote) {
-            TileEntitySteelSheetmetalTankMaster m = master();
-            if (m != null) { loadGrace = 0; }
-            else {
-                loadGrace++;
-                if (loadGrace > 100) {
-                    formed = false;
-                    offset = new int[]{0, 0, 0};
-                    world.getChunk(getPos()).markDirty();
-                    markContainingBlockForUpdate(null);
-                }
-            }
-        }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntitySteelSheetmetalTankMaster master() { return resolveMaster(TileEntitySteelSheetmetalTankMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("steel_sheetmetal_tank"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"steel_sheetmetal_tank"); }
 
     @Override protected boolean useMirroredShape() { return false; }
 

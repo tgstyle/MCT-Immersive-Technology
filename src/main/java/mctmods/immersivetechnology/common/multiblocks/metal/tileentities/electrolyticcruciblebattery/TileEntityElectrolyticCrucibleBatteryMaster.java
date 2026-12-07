@@ -69,8 +69,6 @@ public class TileEntityElectrolyticCrucibleBatteryMaster extends TileEntityElect
     private int oldEnergy;
     private boolean oldIsRunning;
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
         energyStorage.readFromNBT(nbt.getCompoundTag("energy"));
@@ -110,7 +108,7 @@ public class TileEntityElectrolyticCrucibleBatteryMaster extends TileEntityElect
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             if (player == null) { return; }
             float attenuation = Math.max((float) player.getDistanceSq(soundPos.getX() + .5, soundPos.getY() + .5, soundPos.getZ() + .5) / 32, 1);
-            ITSounds.electrolyticCrucibleBattery.PlayRepeating(soundPos, soundVolume / attenuation, 1f);
+            ITSounds.electrolyticCrucibleBattery.playRepeating(soundPos, soundVolume / attenuation, 1f);
         }
     }
 
@@ -144,14 +142,6 @@ public class TileEntityElectrolyticCrucibleBatteryMaster extends TileEntityElect
     @Override public int getSlotLimit(int slot) { return 64; }
 
     @Override public void doGraphicalUpdates(int slot) { efficientMarkDirty(); }
-
-    @Override public void disassemble() {
-        if (!world.isRemote) {
-            for (ItemStack stack : inventory) { if (!stack.isEmpty()) { ICUtils.dropStackAtPos(world, getPos(), stack); } }
-            inventory.clear();
-        }
-        super.disassemble();
-    }
 
     public void requestUpdate() { BinaryTileSyncMessage.sendToServer(getPos(), Unpooled.copyBoolean(true)); }
 

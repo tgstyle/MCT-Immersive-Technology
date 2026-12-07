@@ -66,8 +66,6 @@ public class TileEntityRadiatorMaster extends TileEntityRadiatorSlave implements
     private int playerDimension;
     public boolean redstoneControlInverted = false;
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
         tanks[0].readFromNBT(nbt.getCompoundTag("tank0"));
@@ -152,7 +150,7 @@ public class TileEntityRadiatorMaster extends TileEntityRadiatorSlave implements
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             if (player == null) { return; }
             double distance = Math.sqrt(player.getDistanceSq(soundPos.getX() + .5, soundPos.getY() + .5, soundPos.getZ() + .5));
-            ITSounds.solarTower.PlayRepeating(soundPos, soundVolume * (float)Math.max(1 - distance / 16, 0), 1f);
+            ITSounds.solarTower.playRepeating(soundPos, soundVolume * (float)Math.max(1 - distance / 16, 0), 1f);
         }
     }
 
@@ -175,7 +173,7 @@ public class TileEntityRadiatorMaster extends TileEntityRadiatorSlave implements
         radiationEfficiency = 0;
         isRunning = false;
 
-        TileEntity trigger = world.getTileEntity(triggerPos);
+        TileEntity trigger = triggerPos.equals(getPos()) ? this : world.getTileEntity(triggerPos);
         TileEntityRadiatorSlave broken = trigger instanceof TileEntityRadiatorSlave ? (TileEntityRadiatorSlave)trigger : this;
         if (QueueProcessor.handleDisassembly(broken, structurePositions(), broken.shouldDropOriginal) != QueueProcessor.Result.FALLBACK) {
             efficientMarkDirty();
@@ -219,7 +217,7 @@ public class TileEntityRadiatorMaster extends TileEntityRadiatorSlave implements
         List<ItemStack> drops = new ArrayList<>();
 
         for (BlockPos pos2 : structurePositions()) {
-            TileEntity te = world.getTileEntity(pos2);
+            TileEntity te = pos2.equals(getPos()) ? this : world.getTileEntity(pos2);
             if (te instanceof TileEntityRadiatorSlave) {
                 TileEntityRadiatorSlave part = (TileEntityRadiatorSlave) te;
                 if (time != part.onlyLocalDisassembly) {

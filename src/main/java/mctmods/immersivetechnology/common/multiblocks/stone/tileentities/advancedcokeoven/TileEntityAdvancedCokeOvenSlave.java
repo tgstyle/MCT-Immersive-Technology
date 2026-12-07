@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven;
 
 import mctmods.immersivetechnology.common.gui.ITGUI;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DummyRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -27,11 +28,8 @@ import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.items.CapabilityItemHandler;
 
 public class TileEntityAdvancedCokeOvenSlave extends TileEntityTemplateMultiblock<TileEntityAdvancedCokeOvenSlave, ICMultiblockRecipe, TileEntityAdvancedCokeOvenMaster> implements IActiveState, IGuiTile, IComparatorOverride, ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds {
-    private int loadGrace = 0;
-
     public TileEntityAdvancedCokeOvenSlave() {
         super(TileEntityITMultiblockPartAdvancedCokeOven.instance, 0, false);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -41,26 +39,13 @@ public class TileEntityAdvancedCokeOvenSlave extends TileEntityTemplateMultibloc
     @Override public void update() {
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        if (!world.isRemote) {
-            TileEntityAdvancedCokeOvenMaster m = master();
-            if (m != null) { loadGrace = 0; }
-            else {
-                loadGrace++;
-                if (loadGrace > 100) {
-                    formed = false;
-                    offset = new int[]{0, 0, 0};
-                    world.getChunk(getPos()).markDirty();
-                    markContainingBlockForUpdate(null);
-                }
-            }
-        }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityAdvancedCokeOvenMaster master() { return resolveMaster(TileEntityAdvancedCokeOvenMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("advanced_coke_oven"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"advanced_coke_oven"); }
 
     @Override protected boolean useMirroredShape() { return false; }
 

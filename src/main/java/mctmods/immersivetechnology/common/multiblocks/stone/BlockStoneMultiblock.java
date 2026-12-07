@@ -1,6 +1,5 @@
 package mctmods.immersivetechnology.common.multiblocks.stone;
 
-import mctmods.immersivetechnology.common.blocks.ItemBlockITBase;
 import mctmods.immersivetechnology.common.multiblocks.BlockITMultiblock;
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenMaster;
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenSlave;
@@ -8,6 +7,7 @@ import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.cooling
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.coolingtower.TileEntityCoolingTowerSlave;
 import mctmods.immersivetechnology.common.multiblocks.stone.types.BlockType_StoneMultiblock;
 
+import com.immersiveconvergence.api.block.ICItemBlockBase;
 import com.immersiveconvergence.api.block.ICProperties;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
@@ -22,7 +22,7 @@ import javax.annotation.Nonnull;
 
 public class BlockStoneMultiblock extends BlockITMultiblock<BlockType_StoneMultiblock> {
     public BlockStoneMultiblock() {
-        super("stone_multiblock", Material.ROCK, PropertyEnum.create("type", BlockType_StoneMultiblock.class), ItemBlockITBase.class, ICProperties.DYNAMICRENDER, ICProperties.BOOLEANS[0], Properties.AnimationProperty, ICProperties.OBJ_TEXTURE_REMAP);
+        super("stone_multiblock", Material.ROCK, PropertyEnum.create("type", BlockType_StoneMultiblock.class), ICItemBlockBase.class, ICProperties.DYNAMICRENDER, ICProperties.BOOLEANS[0], Properties.AnimationProperty, ICProperties.OBJ_TEXTURE_REMAP);
         setHardness(2.0F);
         setResistance(20f);
         this.setAllNotNormalBlock();

@@ -1,22 +1,19 @@
 package mctmods.immersivetechnology.client.renderer.animation;
 
 
-import mctmods.immersivetechnology.client.util.ITTESRHelper;
 import mctmods.immersivetechnology.common.ITContent;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityAdvancedCokeOvenBaseheater;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICClientUtils;
+import com.immersiveconvergence.api.client.RenderUtils;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
 
@@ -32,9 +29,6 @@ public class TileRenderAdvancedCokeOvenBaseheater extends TileEntitySpecialRende
         IBlockState dynamicState = state.withProperty(ICProperties.DYNAMICRENDER, true);
         IBakedModel fanModel = blockRenderer.getModelForState(dynamicState);
 
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder worldRenderer = tessellator.getBuffer();
-
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5, y + 0.5, z + 0.5);
         RenderHelper.disableStandardItemLighting();
@@ -46,11 +40,7 @@ public class TileRenderAdvancedCokeOvenBaseheater extends TileEntitySpecialRende
         GlStateManager.rotate(rot, te.facing.rotateY().getXOffset(), te.facing.rotateY().getYOffset(), te.facing.rotateY().getZOffset());
 
         ICClientUtils.bindAtlas();
-        worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-        worldRenderer.setTranslation(-0.5, -0.5, -0.5);
-        ITTESRHelper.renderQuads(fanModel.getQuads(dynamicState, null, 0L), worldRenderer, te.getWorld(), blockPos, false);
-        worldRenderer.setTranslation(0.0D, 0.0D, 0.0D);
-        tessellator.draw();
+        RenderUtils.drawQuads(fanModel.getQuads(dynamicState, null, 0L), te.getWorld(), blockPos, -0.5, -0.5, -0.5, false);
 
         GlStateManager.enableCull();
         RenderHelper.enableStandardItemLighting();

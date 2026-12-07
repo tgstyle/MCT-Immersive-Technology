@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.alternator;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DummyRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
@@ -33,11 +34,9 @@ import net.minecraftforge.fluids.IFluidTank;
 public class TileEntityAlternatorSlave extends TileEntityTemplateMultiblock<TileEntityAlternatorSlave, ICMultiblockRecipe, TileEntityAlternatorMaster>
         implements IMechanicalEnergyConsumer, IICInternalFluxHandler, ICBlockInterfaces.IBlockBounds,
         ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds, IComparatorOverride {
-    private int loadGrace = 0;
 
     public TileEntityAlternatorSlave() {
         super(TileEntityITMultiblockPartAlternator.instance, 0, false);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -48,16 +47,13 @@ public class TileEntityAlternatorSlave extends TileEntityTemplateMultiblock<Tile
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        TileEntityAlternatorMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { invalidate(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityAlternatorMaster master() { return resolveMaster(TileEntityAlternatorMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("alternator"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"alternator"); }
 
     @Override protected boolean useMirroredShape() { return false; }
 

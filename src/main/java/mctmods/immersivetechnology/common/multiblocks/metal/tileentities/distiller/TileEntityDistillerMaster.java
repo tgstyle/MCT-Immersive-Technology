@@ -113,19 +113,9 @@ public class TileEntityDistillerMaster extends TileEntityDistillerSlave implemen
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             if (player == null) { return; }
             float attenuation = Math.max((float)player.getDistanceSq(soundPos.getX(), soundPos.getY(), soundPos.getZ()) / 32f, 1f);
-            ITSounds.distiller.PlayRepeating(soundPos, soundVolume / attenuation, 1f);
+            ITSounds.distiller.playRepeating(soundPos, soundVolume / attenuation, 1f);
         }
     }
-
-    @Override public void disassemble() {
-        if (!world.isRemote) {
-            for (ItemStack stack : inventory) if (!stack.isEmpty()) { ICUtils.dropStackAtPos(world, getPos(), stack); }
-            inventory.clear();
-        }
-        super.disassemble();
-    }
-
-    void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
 
     @Override public void update() {
         if (!formed) { return; }

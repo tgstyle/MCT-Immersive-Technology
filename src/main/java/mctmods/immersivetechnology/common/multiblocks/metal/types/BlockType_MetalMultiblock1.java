@@ -2,11 +2,7 @@ package mctmods.immersivetechnology.common.multiblocks.metal.types;
 
 import mctmods.immersivetechnology.common.blocks.BlockITBase;
 
-import net.minecraft.util.IStringSerializable;
-import javax.annotation.Nonnull;
-import java.util.Locale;
-
-public enum BlockType_MetalMultiblock1 implements IStringSerializable, BlockITBase.IBlockEnum {
+public enum BlockType_MetalMultiblock1 implements BlockITBase.IBlockEnum {
     GAS_TURBINE,
     GAS_TURBINE_SLAVE,
     HEAT_EXCHANGER,
@@ -24,9 +20,5 @@ public enum BlockType_MetalMultiblock1 implements IStringSerializable, BlockITBa
     BOILER_LIQUID,
     BOILER_LIQUID_SLAVE;
 
-    @Override public int getMeta() { return ordinal(); }
-
     @Override public boolean listForCreative() { return false; }
-
-    @Override @Nonnull public String getName() { return this.toString().toLowerCase(Locale.ENGLISH); }
 }

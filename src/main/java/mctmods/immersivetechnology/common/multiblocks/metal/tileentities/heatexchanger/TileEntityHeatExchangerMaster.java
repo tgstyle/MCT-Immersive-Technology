@@ -62,8 +62,6 @@ public class TileEntityHeatExchangerMaster extends TileEntityHeatExchangerSlave 
     private int oldEnergy;
     private boolean oldIsRunning;
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     public TileEntityHeatExchangerMaster() {}
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
@@ -111,7 +109,7 @@ public class TileEntityHeatExchangerMaster extends TileEntityHeatExchangerSlave 
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             if (player == null) { return; }
             float attenuation = Math.max((float)player.getDistanceSq(soundPos.getX() + .5, soundPos.getY() + .5, soundPos.getZ() + .5) / 32, 1);
-            ITSounds.heatExchanger.PlayRepeating(soundPos, soundVolume / attenuation, 1f);
+            ITSounds.heatExchanger.playRepeating(soundPos, soundVolume / attenuation, 1f);
         }
     }
 

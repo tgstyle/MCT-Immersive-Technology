@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solartower;
 
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.types.BlockType_MetalMultiblock;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
 
@@ -22,7 +23,7 @@ import net.minecraft.world.World;
 public class TileEntityITMultiblockPartSolarTower extends MachineTemplateMultiblock<TileEntitySolarTowerSlave> {
     public static TileEntityITMultiblockPartSolarTower instance = new TileEntityITMultiblockPartSolarTower();
 
-    public TileEntityITMultiblockPartSolarTower() { super("IT:SolarTower", ITShapes.get("solar_tower"), ICUtils.stateOf(ITContent.blockMetalMultiblock, BlockType_MetalMultiblock.SOLAR_TOWER), ICUtils.stateOf(ITContent.blockMetalMultiblock, BlockType_MetalMultiblock.SOLAR_TOWER_SLAVE), 1.1, 3.75, 2.125, 8); }
+    public TileEntityITMultiblockPartSolarTower() { super("IT:SolarTower", ShapeData.get(ImmersiveTechnology.MODID,"solar_tower"), ICUtils.stateOf(ITContent.blockMetalMultiblock, BlockType_MetalMultiblock.SOLAR_TOWER), ICUtils.stateOf(ITContent.blockMetalMultiblock, BlockType_MetalMultiblock.SOLAR_TOWER_SLAVE), 1.1, 3.75, 2.125, 8); }
 
     @Override public boolean createStructure(World world, BlockPos pos, EnumFacing side, EntityPlayer player) {
         side = (side == EnumFacing.UP || side == EnumFacing.DOWN)? EnumFacing.fromAngle(player.rotationYaw) : side.getOpposite();

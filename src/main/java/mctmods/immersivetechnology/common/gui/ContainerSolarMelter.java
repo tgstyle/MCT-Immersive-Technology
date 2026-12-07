@@ -2,9 +2,9 @@ package mctmods.immersivetechnology.common.gui;
 
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarmelter.TileEntitySolarMelterMaster;
 import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
-import mctmods.immersivetechnology.common.util.ITContainerHelper;
 
 import com.immersiveconvergence.api.gui.ICContainerBase;
+import com.immersiveconvergence.api.gui.ICContainerSlots;
 import com.immersiveconvergence.api.gui.ICSlot;
 import java.util.Objects;
 import javax.annotation.Nonnull;
@@ -27,6 +27,6 @@ public class ContainerSolarMelter extends ICContainerBase<TileEntitySolarMelterM
         });
         this.addSlotToContainer(new ICSlot.Output(this, this.inv, 2, 148, 53));
 
-        for (Slot slot : ITContainerHelper.playerInventorySlots(inventoryPlayer, 84)) { addSlotToContainer(slot); }
+        for (Slot slot : ICContainerSlots.playerInventorySlots(inventoryPlayer, 84)) { addSlotToContainer(slot); }
     }
 }

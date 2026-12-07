@@ -1,11 +1,9 @@
 package mctmods.immersivetechnology.common.fluid;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.util.ITLogger;
 
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 
 public class FluidColored extends Fluid {
 	static final ResourceLocation ICON_MetalStill = new ResourceLocation("immersivetech:block/fluid/molten_still");
@@ -38,15 +36,6 @@ public class FluidColored extends Fluid {
 		setDensity(density);
 		setViscosity(viscosity);
 		setGaseous(gaseous);
-	}
-
-	public static Fluid register(FluidColored fluid) {
-		if (FluidRegistry.registerFluid(fluid)) {
-			FluidRegistry.addBucketForFluid(fluid);
-			return fluid;
-		}
-		ITLogger.logger.info("A fluid named {} is already registered, using the existing one", fluid.getName());
-		return FluidRegistry.getFluid(fluid.getName());
 	}
 
 	@Override public int getColor() { return color|0xff000000; }

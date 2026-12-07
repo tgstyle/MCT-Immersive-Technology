@@ -1,6 +1,5 @@
 package mctmods.immersivetechnology.common.multiblocks.metal;
 
-import mctmods.immersivetechnology.common.blocks.ItemBlockITBase;
 import mctmods.immersivetechnology.common.multiblocks.BlockITMultiblock;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.alternator.TileEntityAlternatorMaster;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.alternator.TileEntityAlternatorSlave;
@@ -20,6 +19,7 @@ import mctmods.immersivetechnology.common.multiblocks.metal.types.BlockType_Meta
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.coolingtower.TileEntityCoolingTowerMaster;
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.coolingtower.TileEntityCoolingTowerSlave;
 
+import com.immersiveconvergence.api.block.ICItemBlockBase;
 import com.immersiveconvergence.api.block.ICProperties;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
@@ -30,7 +30,7 @@ import net.minecraftforge.common.property.Properties;
 
 public class BlockMetalMultiblock extends BlockITMultiblock<BlockType_MetalMultiblock> {
     public BlockMetalMultiblock() {
-        super("metal_multiblock", Material.IRON, PropertyEnum.create("type", BlockType_MetalMultiblock.class), ItemBlockITBase.class, ICProperties.DYNAMICRENDER, ICProperties.BOOLEANS[0], Properties.AnimationProperty, ICProperties.OBJ_TEXTURE_REMAP);
+        super("metal_multiblock", Material.IRON, PropertyEnum.create("type", BlockType_MetalMultiblock.class), ICItemBlockBase.class, ICProperties.DYNAMICRENDER, ICProperties.BOOLEANS[0], Properties.AnimationProperty, ICProperties.OBJ_TEXTURE_REMAP);
         setHardness(3.0F);
         setResistance(15.0F);
         setMetaBlockLayer(BlockType_MetalMultiblock.STEEL_TANK.getMeta(), BlockRenderLayer.CUTOUT);

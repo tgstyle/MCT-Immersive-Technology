@@ -21,8 +21,6 @@ public class DistillerRecipe extends ICRecipeBase {
     public final FluidStack fluidOutput;
     public final FluidStack fluidInput;
     public final ItemStack itemOutput;
-    int totalProcessTime;
-    int totalProcessEnergy;
 
     public DistillerRecipe(FluidStack fluidOutput, FluidStack fluidInput, ItemStack itemOutput, int energy, int time, float chance) {
         this.fluidOutput = fluidOutput;
@@ -73,10 +71,6 @@ public class DistillerRecipe extends ICRecipeBase {
         FluidStack fluidInput = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("input"));
         return findRecipe(fluidInput);
     }
-
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
-
-    @Override public int getTotalProcessEnergy() { return this.totalProcessEnergy; }
 
     @Override public NonNullList<ItemStack> getActualItemOutputs(TileEntity tile) {
         if (tile.getWorld().rand.nextFloat() <= chance) { return outputList; }

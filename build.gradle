@@ -111,9 +111,7 @@ minecraft {
     )
 }
 
-tasks.matching { it.name in ['deobfuscateMergedJarToSrg', 'srgifyBinpatchedJar'] }.configureEach {
-    accessTransformerFiles.from('src/main/resources/META-INF/it_at.cfg')
-}
+mcpTasks.deobfuscationATs.from('src/main/resources/META-INF/it_at.cfg')
 
 repositories {
     maven {
@@ -209,7 +207,7 @@ processResources {
         expand 'version': "${modversion}.${version_buildnumber}", 'mcversion': common.mcversion,
                 'mod_id': mod_id, 'mod_name': mod_name,
                 'mod_authors': mod_authors, 'mod_description': mod_description,
-                'mod_url': mod_url, 'mod_mixin_id': "${mod_id}_mixin"
+                'mod_url': mod_url
     }
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }

@@ -69,8 +69,6 @@ public class TileEntityMeltingCrucibleMaster extends TileEntityMeltingCrucibleSl
     private int oldComparatorOutput = 0;
     private int tickCountdown = 5;
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     public TileEntityMeltingCrucibleMaster() {
         tanks[0] = new ICFluidTank(outputTankSize(), this);
         insertionHandler = new ICInventoryHandler(1, this, 0, new boolean[]{true}, new boolean[]{false});
@@ -123,16 +121,8 @@ public class TileEntityMeltingCrucibleMaster extends TileEntityMeltingCrucibleSl
         if (soundVolume <= 0f) { ICSoundHandler.stopSound(soundPos); }
         else {
             float attenuation = Math.max((float)dSq / 32f, 1f);
-            ITSounds.meltingCrucible.PlayRepeating(soundPos, soundVolume / attenuation, 1f);
+            ITSounds.meltingCrucible.playRepeating(soundPos, soundVolume / attenuation, 1f);
         }
-    }
-
-    @Override public void disassemble() {
-        if (!world.isRemote) {
-            for (ItemStack stack : inventory) if (!stack.isEmpty()) { ICUtils.dropStackAtPos(world, getPos(), stack); }
-            inventory.clear();
-        }
-        super.disassemble();
     }
 
     @Override public void receiveMessageFromClient(ByteBuf message, EntityPlayerMP player) {}

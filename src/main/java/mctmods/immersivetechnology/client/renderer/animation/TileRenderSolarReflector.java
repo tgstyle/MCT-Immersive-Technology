@@ -1,23 +1,20 @@
 package mctmods.immersivetechnology.client.renderer.animation;
 
 
-import mctmods.immersivetechnology.client.util.ITTESRHelper;
 import mctmods.immersivetechnology.common.ITContent;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarreflector.TileEntitySolarReflectorMaster;
 import mctmods.immersivetechnology.core.config.Config.ITConfig;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICClientUtils;
+import com.immersiveconvergence.api.client.RenderUtils;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
 import javax.annotation.Nonnull;
@@ -35,8 +32,6 @@ public class TileRenderSolarReflector extends TileEntitySpecialRenderer<TileEnti
 		IBlockState state1 = state.withProperty(ICProperties.DYNAMICRENDER, false).withProperty(ICProperties.BOOLEANS[0], true);
 		IBakedModel supportModel = blockRenderer.getBlockModelShapes().getModelForState(state);
 		IBakedModel mirrorModel = blockRenderer.getBlockModelShapes().getModelForState(state1);
-		Tessellator tessellator = Tessellator.getInstance();
-		BufferBuilder worldRenderer = tessellator.getBuffer();
 		ICClientUtils.bindAtlas();
 		GlStateManager.pushMatrix();
 		GlStateManager.translate(x, y, z);
@@ -48,19 +43,11 @@ public class TileRenderSolarReflector extends TileEntitySpecialRenderer<TileEnti
 
 		GlStateManager.rotate(te.getAnimationRotations()[0], 0, 1, 0);
 
-		worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-		worldRenderer.setTranslation(-.5, -.5, -.5);
-		ITTESRHelper.renderQuads(supportModel.getQuads(state, null, 0L), worldRenderer, te.getWorld(), blockPos, false);
-		worldRenderer.setTranslation(0.0D, 0.0D, 0.0D);
-		tessellator.draw();
+		RenderUtils.drawQuads(supportModel.getQuads(state, null, 0L), te.getWorld(), blockPos, -.5, -.5, -.5, false);
 
 		GlStateManager.rotate(te.getAnimationRotations()[1], te.getFacing().getZOffset(), 0, te.getFacing().getXOffset());
 
-		worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
-		worldRenderer.setTranslation(-.5, -.5, -.5);
-		ITTESRHelper.renderQuads(mirrorModel.getQuads(state1, null, 0L), worldRenderer, te.getWorld(), blockPos, true);
-		worldRenderer.setTranslation(0.0D, 0.0D, 0.0D);
-		tessellator.draw();
+		RenderUtils.drawQuads(mirrorModel.getQuads(state1, null, 0L), te.getWorld(), blockPos, -.5, -.5, -.5, true);
 
 		GlStateManager.enableCull();
 		RenderHelper.enableStandardItemLighting();

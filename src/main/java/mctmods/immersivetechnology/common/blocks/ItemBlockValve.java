@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.blocks;
 
 
+import com.immersiveconvergence.api.block.ICItemBlockBase;
 import com.immersiveconvergence.api.client.IICOBJModelCallback;
 
 import net.minecraft.block.Block;
@@ -10,7 +11,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nonnull;
 
-public class ItemBlockValve extends ItemBlockITBase implements IICOBJModelCallback<ItemStack> {
+public class ItemBlockValve extends ICItemBlockBase implements IICOBJModelCallback<ItemStack> {
 
 	public ItemBlockValve(Block b) { super(b); }
 

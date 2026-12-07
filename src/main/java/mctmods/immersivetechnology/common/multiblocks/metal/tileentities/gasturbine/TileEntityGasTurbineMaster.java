@@ -9,6 +9,7 @@ import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRocketryHelper;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyConsumer;
 import com.immersiveconvergence.api.capability.RotationInertiaProcess;
 import com.immersiveconvergence.api.client.ICSoundHandler;
@@ -19,6 +20,7 @@ import com.immersiveconvergence.api.network.BinaryTileSyncMessage;
 import com.immersiveconvergence.api.network.IBinaryMessageReceiver;
 import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICFluxStorage;
+import com.immersiveconvergence.api.util.ICMth;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.core.config.ICCommonConfig;
 import io.netty.buffer.ByteBuf;
@@ -100,8 +102,6 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
     private GasTurbineRecipe cachedFuelRecipe;
     private IMechanicalEnergyConsumer alternator;
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
         tanks[0].readFromNBT(nbt.getCompoundTag("tank0"));
@@ -147,7 +147,7 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
         if (!starterRunning || speed < effectiveMaxSpeed / 4) { return; }
         Random rand = world.rand;
         if (rand.nextInt(40) == 0) { return; }
-        if (ImmersiveTechnology.proxy.skipParticles(rand, particlePos, 64)) { return; }
+        if (ImmersiveConvergence.proxy.skipParticles(rand, particlePos, 64)) { return; }
         ImmersiveTechnology.proxy.addParticle(ITParticleKind.SMOKE_NORMAL, world,
                 particlePos.getX() + 2 - rand.nextFloat() * 3,
                 particlePos.getY() + 0.5f,
@@ -160,8 +160,8 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
         if (!isRunning || world.getTotalWorldTime() % 2 != 0) { return; }
         if (FluidUtil.getFluidHandler(world, poiFrontPos("fluid_output0"), poi("fluid_output0").facing.getOpposite()) != null) { return; }
         Random rand = world.rand;
-        if (ImmersiveTechnology.proxy.skipParticles(rand, smokePos, 64)) { return; }
-        float normSpeed = Math.max(0f, ITUtils.remapRange(100f, effectiveMaxSpeed, 0f, 1f, speed));
+        if (ImmersiveConvergence.proxy.skipParticles(rand, smokePos, 64)) { return; }
+        float normSpeed = effectiveMaxSpeed <= 100 ? 0f : Math.max(0f, ICMth.remapRange(100f, effectiveMaxSpeed, 0f, 1f, speed));
         double dirVelHoriz = 0.125 * normSpeed;
         double dirVelVert = 0.1 * normSpeed;
         double baseUp = 0.0625 + 0.1 * (1 - normSpeed);
@@ -185,19 +185,19 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
     @SideOnly(Side.CLIENT) private void handleSounds() {
         BlockPos soundPos = poiWorldPos("sound0");
         EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
-        float targetLevel = ITUtils.remapRange(0, effectiveMaxSpeed, 0.2f, 1.0f, speed);
+        float targetLevel = ICMth.remapRange(0, effectiveMaxSpeed, 0.2f, 1.0f, speed);
         if (currentLevel == 0f) { currentLevel = targetLevel; }
         else { currentLevel = currentLevel * 0.9f + targetLevel * 0.1f; }
-        float targetPitch = ITUtils.remapRange(0, effectiveMaxSpeed, 0.5f, 1.5f, speed);
+        float targetPitch = ICMth.remapRange(0, effectiveMaxSpeed, 0.5f, 1.5f, speed);
         if (currentPitch == 0f) { currentPitch = targetPitch; }
         else { currentPitch = currentPitch * 0.95f + targetPitch * 0.05f; }
         if (currentPitch < 0.5f) { currentPitch = 0.5f; }
         boolean runningAudible = speed > 0 && ((everIgnited && !starterRunning) || (stall && ignited));
         if (!runningAudible) { ICSoundHandler.stopSound(soundPos); }
-        else { ITSounds.gasTurbineRunning.PlayRepeating(soundPos, (8 * (currentLevel - 0.2f)) / soundAttenuation(player, soundPos, 32f), currentPitch); }
+        else { ITSounds.gasTurbineRunning.playRepeating(soundPos, (8 * (currentLevel - 0.2f)) / soundAttenuation(player, soundPos, 32f), currentPitch); }
         if (starterRunning) {
-            ITSounds.gasTurbineStarter.PlayRepeating(poiWorldPos("sound3"), Math.min(currentLevel / soundAttenuation(player, poiWorldPos("sound3"), 64f), 0.4f), 1);
-            if (speed >= effectiveMaxSpeed / 4) { ITSounds.gasTurbineArc.PlayRepeating(poiWorldPos("sound1"), Math.min(currentLevel / soundAttenuation(player, poiWorldPos("sound1"), 64f), 0.4f), 1); }
+            ITSounds.gasTurbineStarter.playRepeating(poiWorldPos("sound3"), Math.min(currentLevel / soundAttenuation(player, poiWorldPos("sound3"), 64f), 0.4f), 1);
+            if (speed >= effectiveMaxSpeed / 4) { ITSounds.gasTurbineArc.playRepeating(poiWorldPos("sound1"), Math.min(currentLevel / soundAttenuation(player, poiWorldPos("sound1"), 64f), 0.4f), 1); }
         }
         else {
             ICSoundHandler.stopSound(poiWorldPos("sound3"));
@@ -210,12 +210,12 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
         if (buf.readableBytes() == 0) {
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             float attenuation = Math.max((float)player.getDistanceSq(soundPos.getX(), soundPos.getY(), soundPos.getZ()) / 8, 1);
-            ITSounds.gasTurbineSpark.PlayOnce(soundPos, 1 / attenuation, 1);
+            ITSounds.gasTurbineSpark.playOnce(soundPos, 1 / attenuation, 1);
         }
         else if (buf.readableBytes() == 1 && buf.readByte() == 1) {
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             float attenuation = Math.max((float)player.getDistanceSq(poiWorldPos("sound3").getX(), poiWorldPos("sound3").getY(), poiWorldPos("sound3").getZ()) / 8, 1);
-            ITSounds.gasIgnite.PlayOnce(poiWorldPos("sound3"), 1 / attenuation, 1);
+            ITSounds.gasIgnite.playOnce(poiWorldPos("sound3"), 1 / attenuation, 1);
         }
         else {
             speed = buf.readInt();

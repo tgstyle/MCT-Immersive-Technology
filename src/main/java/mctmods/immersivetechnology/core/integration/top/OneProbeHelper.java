@@ -39,6 +39,7 @@ import mctmods.immersivetechnology.common.recipes.ElectrolyticCrucibleBatteryRec
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 
 import mcjty.theoneprobe.api.*;
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.ICLib;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyConsumer;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
@@ -462,6 +463,6 @@ public class OneProbeHelper extends ITCompatModule implements Function<ITheOnePr
 
     private static int getFluidColor(@Nullable FluidStack fluid) {
         if (fluid == null) { return 0xff555555; }
-        return ImmersiveTechnology.proxy.fluidColor(fluid);
+        return ImmersiveConvergence.proxy.fluidColor(fluid);
     }
 }

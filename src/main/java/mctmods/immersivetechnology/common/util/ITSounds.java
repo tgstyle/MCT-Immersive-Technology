@@ -1,46 +1,39 @@
 package mctmods.immersivetechnology.common.util;
 
+import com.immersiveconvergence.api.client.ICSoundEvent;
 import mctmods.immersivetechnology.ImmersiveTechnology;
 
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvent;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 @SuppressWarnings("unused") public class ITSounds {
-	static Set<ITSoundEvent> registeredEvents = new HashSet<>();
-	public static ITSoundEvent advancedCokeOven = registerSound("advancedCokeOven");
-	public static ITSoundEvent advancedCokeOvenFan = registerSound("advancedCokeOvenFan");
-	public static ITSoundEvent alternator = registerSound("alternator");
-	public static ITSoundEvent boilerLiquid = registerSound("boilerLiquid");
-	public static ITSoundEvent boilerSolid = registerSound("boilerSolid");
-	public static ITSoundEvent pilot = registerSound("pilot");
-	public static ITSoundEvent coolingTower = registerSound("coolingTower");
-	public static ITSoundEvent distiller = registerSound("distiller");
-	public static ITSoundEvent electrolyticCrucibleBattery = registerSound("electrolyticCrucibleBattery");
-	public static ITSoundEvent gasIgnite = registerSound("gasIgnite");
-	public static ITSoundEvent gasTurbineArc = registerSound("gasTurbineArc");
-	public static ITSoundEvent gasTurbineRunning = registerSound("gasTurbineRunning");
-	public static ITSoundEvent gasTurbineSpark = registerSound("gasTurbineSpark");
-	public static ITSoundEvent gasTurbineStarter = registerSound("gasTurbineStarter");
-	public static ITSoundEvent heatExchanger = registerSound("heatExchanger");
-	public static ITSoundEvent meltingCrucible = registerSound("meltingCrucible");
-	public static ITSoundEvent pressureRelease = registerSound("pressureRelease");
-	public static ITSoundEvent solarMelter = registerSound("solarMelter");
-	public static ITSoundEvent solarTower = registerSound("solarTower");
-	public static ITSoundEvent steamTurbine = registerSound("steamTurbine");
+	static List<ICSoundEvent> registeredEvents = new ArrayList<>();
+	public static ICSoundEvent advancedCokeOven = registerSound("advancedCokeOven");
+	public static ICSoundEvent advancedCokeOvenFan = registerSound("advancedCokeOvenFan");
+	public static ICSoundEvent alternator = registerSound("alternator");
+	public static ICSoundEvent boilerLiquid = registerSound("boilerLiquid");
+	public static ICSoundEvent boilerSolid = registerSound("boilerSolid");
+	public static ICSoundEvent pilot = registerSound("pilot");
+	public static ICSoundEvent coolingTower = registerSound("coolingTower");
+	public static ICSoundEvent distiller = registerSound("distiller");
+	public static ICSoundEvent electrolyticCrucibleBattery = registerSound("electrolyticCrucibleBattery");
+	public static ICSoundEvent gasIgnite = registerSound("gasIgnite");
+	public static ICSoundEvent gasTurbineArc = registerSound("gasTurbineArc");
+	public static ICSoundEvent gasTurbineRunning = registerSound("gasTurbineRunning");
+	public static ICSoundEvent gasTurbineSpark = registerSound("gasTurbineSpark");
+	public static ICSoundEvent gasTurbineStarter = registerSound("gasTurbineStarter");
+	public static ICSoundEvent heatExchanger = registerSound("heatExchanger");
+	public static ICSoundEvent meltingCrucible = registerSound("meltingCrucible");
+	public static ICSoundEvent pressureRelease = registerSound("pressureRelease");
+	public static ICSoundEvent solarMelter = registerSound("solarMelter");
+	public static ICSoundEvent solarTower = registerSound("solarTower");
+	public static ICSoundEvent steamTurbine = registerSound("steamTurbine");
 
-	private static ITSoundEvent registerSound(String name) {
-		ResourceLocation location = new ResourceLocation(ImmersiveTechnology.MODID, name);
-		ITSoundEvent event = new ITSoundEvent(location, SoundCategory.BLOCKS);
-		event.setRegistryName(location);
-		registeredEvents.add(event);
-		return event;
+	private static ICSoundEvent registerSound(String name) {
+		return ICSoundEvent.create(ImmersiveTechnology.MODID, name, registeredEvents);
 	}
 
 	public static void init() {
-		for(SoundEvent event : registeredEvents) { ForgeRegistries.SOUND_EVENTS.register(event); }
+		ICSoundEvent.registerAll(registeredEvents);
 	}
 }

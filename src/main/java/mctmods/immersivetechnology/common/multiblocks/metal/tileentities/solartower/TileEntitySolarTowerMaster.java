@@ -94,8 +94,6 @@ public class TileEntitySolarTowerMaster extends TileEntitySolarTowerSlave implem
     private int clientSyncTimer = 0;
     private int oldComparatorOutput = 0;
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
         tanks[0].readFromNBT(nbt.getCompoundTag("tank0"));
@@ -149,14 +147,12 @@ public class TileEntitySolarTowerMaster extends TileEntitySolarTowerSlave implem
         if (soundVolume <= 0f) { ICSoundHandler.stopSound(soundPos); }
         else {
             float attenuation = Math.max((float)distanceSqToTE / 32f, 1f);
-            ITSounds.solarTower.PlayRepeating(soundPos, (2 * soundVolume) / attenuation, 1f);
+            ITSounds.solarTower.playRepeating(soundPos, (2 * soundVolume) / attenuation, 1f);
         }
     }
 
     @Override public void disassemble() {
         if (!world.isRemote) {
-            for (ItemStack stack : inventory) if (!stack.isEmpty()) { ICUtils.dropStackAtPos(world, getPos(), stack.copy()); }
-            inventory.clear();
             detachMirrors();
             SolarRegistry.unregisterTower(world, poiWorldPos("link0"));
         }

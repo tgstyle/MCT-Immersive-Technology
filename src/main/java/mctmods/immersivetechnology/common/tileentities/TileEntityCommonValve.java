@@ -106,8 +106,6 @@ public abstract class TileEntityCommonValve extends ICTileEntityConnectable impl
 		markContainingBlockForUpdate(null);
 	}
 
-	public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
 	public void calculateAverages() {
 		long sum = 0;
 		for (long avg : averages) { sum += avg; }
@@ -119,7 +117,7 @@ public abstract class TileEntityCommonValve extends ICTileEntityConnectable impl
 
 	@Override public void update() {
 		if (world.isRemote) {
-			if (requestCooldown > 0) { requestCooldown--; }
+			tickRequestCooldown();
 			return;
 		}
 		if (acceptedAmount != lastDirtyAmount || packets != lastDirtyPackets) {
@@ -190,14 +188,8 @@ public abstract class TileEntityCommonValve extends ICTileEntityConnectable impl
 
 	private long lastDirtyAmount = -1;
 	private int lastDirtyPackets = -1;
-	int requestCooldown = 0;
-
 	@Override @Nonnull public String[] getOverlayText(@Nonnull EntityPlayer player, @Nonnull RayTraceResult mop, boolean hammer) {
-		if (requestCooldown == 0) {
-			ByteBuf message = Unpooled.copyBoolean(true);
-			BinaryTileSyncMessage.sendToServer(getPos(), message);
-			requestCooldown = 20;
-		}
+		requestOverlaySync();
 		if (player.isSneaking()) {
 			return new String[]{
 					overlaySneakingFirstLine.format((double)average / 20),
@@ -319,7 +311,7 @@ public abstract class TileEntityCommonValve extends ICTileEntityConnectable impl
 			angleX = stateFacing == EnumFacing.DOWN ? verticalDownXRot : verticalUpXRot;
 			angleY = ((state.getValue(BlockValve.ROTATION) + verticalYOffset) % 4) * 90;
 		}
-		TRSRTransformation rotate = ImmersiveTechnology.proxy.modelRotation(angleX, angleY);
+		TRSRTransformation rotate = ImmersiveConvergence.proxy.modelRotation(angleX, angleY);
 		return transform == null ? rotate : rotate.compose(transform);
 	}
 

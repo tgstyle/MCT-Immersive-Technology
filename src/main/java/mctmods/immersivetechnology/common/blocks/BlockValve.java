@@ -10,7 +10,6 @@ import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.IICOBJModelCallback;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.BlockStateContainer;
@@ -19,15 +18,10 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraftforge.common.property.ExtendedBlockState;
-import net.minecraftforge.common.property.IUnlistedProperty;
 import net.minecraftforge.common.property.Properties;
-import java.util.Arrays;
-import java.util.Locale;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -44,16 +38,10 @@ public class BlockValve extends BlockITTileProvider<BlockValve.BlockType_Valve> 
 		return null;
 	}
 
-	public enum BlockType_Valve implements IStringSerializable, BlockITBase.IBlockEnum {
+	public enum BlockType_Valve implements BlockITBase.IBlockEnum {
 		FLUID_VALVE,
 		LOAD_CONTROLLER,
-		STACK_LIMITER;
-
-		@Override @Nonnull public String getName() { return this.toString().toLowerCase(Locale.ENGLISH); }
-
-		@Override public int getMeta() { return ordinal(); }
-
-		@Override public boolean listForCreative() { return true; }
+		STACK_LIMITER
 	}
 
 	public BlockValve() {
@@ -66,12 +54,9 @@ public class BlockValve extends BlockITTileProvider<BlockValve.BlockType_Valve> 
 		this.setAllNotNormalBlock();
 	}
 
-	@SuppressWarnings("rawtypes") @Override @Nonnull protected BlockStateContainer createBlockState() {
+	@Override @Nonnull protected BlockStateContainer createBlockState() {
 		BlockStateContainer base = super.createBlockState();
-		IUnlistedProperty[] unlisted = (base instanceof ExtendedBlockState) ? ((ExtendedBlockState)base).getUnlistedProperties().toArray(new IUnlistedProperty[0]) : new IUnlistedProperty[0];
-		unlisted = ICProperties.appendConnections(unlisted);
-		if (!ICMods.immersiveEngineering()) { unlisted = Arrays.copyOf(unlisted, unlisted.length + 1); unlisted[unlisted.length - 1] = Properties.AnimationProperty; }
-		return new ExtendedBlockState(this, base.getProperties().toArray(new IProperty[0]), unlisted);
+		return ICMods.immersiveEngineering() ? ICProperties.withConnections(this, base) : ICProperties.withConnections(this, base, Properties.AnimationProperty);
 	}
 
 	@Override public boolean useCustomStateMapper() { return true; }

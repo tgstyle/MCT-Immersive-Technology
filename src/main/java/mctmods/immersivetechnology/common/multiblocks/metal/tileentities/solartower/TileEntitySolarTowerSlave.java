@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solartower;
 
 import mctmods.immersivetechnology.common.gui.ITGUI;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -21,11 +22,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 
 public class TileEntitySolarTowerSlave extends TileEntityTemplateMultiblock<TileEntitySolarTowerSlave, SolarTowerRecipe, TileEntitySolarTowerMaster> implements ICBlockInterfaces.IGuiTile, ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds, IICInventory {
-    private int loadGrace = 0;
-
     public TileEntitySolarTowerSlave() {
         super(TileEntityITMultiblockPartSolarTower.instance, 0, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -35,21 +33,13 @@ public class TileEntitySolarTowerSlave extends TileEntityTemplateMultiblock<Tile
     @Override public void update() {
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        if (!formed) { return; }
-        if (world.isRemote) { return; }
-        TileEntitySolarTowerMaster m = master();
-        if (m == null) {
-            if (loadGrace++ > 100) { invalidate(); }
-            return;
-        }
-        loadGrace = 0;
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntitySolarTowerMaster master() { return resolveMaster(TileEntitySolarTowerMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("solar_tower"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"solar_tower"); }
 
     @Override @Nonnull public NonNullList<ItemStack> getInventory() {
         TileEntitySolarTowerMaster m = master();

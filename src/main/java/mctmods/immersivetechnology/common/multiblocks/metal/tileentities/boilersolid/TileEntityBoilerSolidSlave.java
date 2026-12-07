@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilersolid;
 
 import mctmods.immersivetechnology.common.gui.ITGUI;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DummyRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -32,11 +33,9 @@ import net.minecraftforge.items.CapabilityItemHandler;
 public class TileEntityBoilerSolidSlave extends TileEntityTemplateMultiblock<TileEntityBoilerSolidSlave, DummyRecipe, TileEntityBoilerSolidMaster>
         implements ICBlockInterfaces.IGuiTile, IBlockBounds, ICollisionBounds, ISelectionBounds,
         IICInventory, ICBlockInterfaces.IComparatorOverride, ICBlockInterfaces.IActiveState, IHeatProvider {
-    private int loadGrace = 0;
 
     public TileEntityBoilerSolidSlave() {
         super(TileEntityITMultiblockPartBoilerSolid.instance, 0, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -47,16 +46,13 @@ public class TileEntityBoilerSolidSlave extends TileEntityTemplateMultiblock<Til
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        TileEntityBoilerSolidMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { disassemble(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityBoilerSolidMaster master() { return resolveMaster(TileEntityBoilerSolidMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("boiler_solid"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"boiler_solid"); }
 
     @Override public int booleanPropertyIndex(boolean activeState) { return activeState ? 1 : 0; }
 

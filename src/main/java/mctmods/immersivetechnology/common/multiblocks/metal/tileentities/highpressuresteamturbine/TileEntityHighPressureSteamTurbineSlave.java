@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.highpressuresteamturbine;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.HighPressureSteamTurbineRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
@@ -26,11 +27,9 @@ public class TileEntityHighPressureSteamTurbineSlave extends TileEntityTemplateM
         implements IMechanicalEnergyProvider, IBlockBounds, ICollisionBounds, ISelectionBounds {
     private static float outputTorque() { return Multiblocks.highPressureSteamTurbine.highPressureSteamTurbine_torque; }
 
-    private int loadGrace = 0;
 
     public TileEntityHighPressureSteamTurbineSlave() {
         super(TileEntityITMultiblockPartHighPressureSteamTurbine.instance, 0, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -41,16 +40,13 @@ public class TileEntityHighPressureSteamTurbineSlave extends TileEntityTemplateM
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        TileEntityHighPressureSteamTurbineMaster m = master();
-        if (m == null) { if (++loadGrace > 20) { disassemble(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityHighPressureSteamTurbineMaster master() { return resolveMaster(TileEntityHighPressureSteamTurbineMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("high_pressure_steam_turbine"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"high_pressure_steam_turbine"); }
 
     @Override public NonNullList<ItemStack> getInventory() { return null; }
 

@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.stone.tileentities.coolingtower;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.CoolingTowerRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -19,11 +20,9 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 
 public class TileEntityCoolingTowerSlave extends TileEntityTemplateMultiblock<TileEntityCoolingTowerSlave, CoolingTowerRecipe, TileEntityCoolingTowerMaster> implements ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds {
-    private int loadGrace;
 
     public TileEntityCoolingTowerSlave() {
         super(TileEntityITMultiblockPartCoolingTower.instance, 0, false);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -34,17 +33,13 @@ public class TileEntityCoolingTowerSlave extends TileEntityTemplateMultiblock<Ti
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        if (world.isRemote) { return; }
-        TileEntityCoolingTowerMaster m = master();
-        if (m == null) { if (++loadGrace > 20) { invalidate(); } }
-        else loadGrace = 0;
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityCoolingTowerMaster master() { return resolveMaster(TileEntityCoolingTowerMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("cooling_tower"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"cooling_tower"); }
 
     @Override protected boolean useMirroredShape() { return false; }
 

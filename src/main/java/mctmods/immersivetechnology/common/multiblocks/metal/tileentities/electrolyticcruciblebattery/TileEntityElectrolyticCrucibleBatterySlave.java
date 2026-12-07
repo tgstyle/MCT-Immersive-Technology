@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.electrolyticcruciblebattery;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.ElectrolyticCrucibleBatteryRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -27,11 +28,9 @@ import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.items.CapabilityItemHandler;
 
 public class TileEntityElectrolyticCrucibleBatterySlave extends TileEntityTemplateMultiblock<TileEntityElectrolyticCrucibleBatterySlave, ElectrolyticCrucibleBatteryRecipe, TileEntityElectrolyticCrucibleBatteryMaster> implements IICInternalFluxHandler, ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds, ICBlockInterfaces.IComparatorOverride {
-    private int loadGrace;
 
     public TileEntityElectrolyticCrucibleBatterySlave() {
         super(TileEntityITMultiblockPartElectrolyticCrucibleBattery.instance, 0, false);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -42,16 +41,13 @@ public class TileEntityElectrolyticCrucibleBatterySlave extends TileEntityTempla
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        TileEntityElectrolyticCrucibleBatteryMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { invalidate(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityElectrolyticCrucibleBatteryMaster master() { return resolveMaster(TileEntityElectrolyticCrucibleBatteryMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("electrolytic_crucible_battery"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"electrolytic_crucible_battery"); }
 
     @Override public NonNullList<ItemStack> getInventory() { return null; }
 

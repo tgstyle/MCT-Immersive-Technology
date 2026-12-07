@@ -8,16 +8,14 @@ import mctmods.immersivetechnology.core.config.Config.ITConfig;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICClientUtils;
+import com.immersiveconvergence.api.client.RenderUtils;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
@@ -40,8 +38,6 @@ public class TileRenderGasTurbine extends TileEntitySpecialRenderer<TileEntityGa
         if (validFacing) { state = state.getActualState(getWorld(), blockPos); }
         state = state.withProperty(ICProperties.DYNAMICRENDER, true);
         IBakedModel model = blockRenderer.getBlockModelShapes().getModelForState(state);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder worldRenderer = tessellator.getBuffer();
         ICClientUtils.bindAtlas();
         GlStateManager.pushMatrix();
         GlStateManager.translate(x, y, z);
@@ -51,12 +47,8 @@ public class TileRenderGasTurbine extends TileEntitySpecialRenderer<TileEntityGa
         if (Minecraft.isAmbientOcclusionEnabled()) { GlStateManager.shadeModel(GL11.GL_SMOOTH); }
         else { GlStateManager.shadeModel(GL11.GL_FLAT); }
         GlStateManager.rotate(te.getAnimation().getAnimationRotation() + (te.getAnimation().getAnimationMomentum() * partialTicks), rotAxis.getXOffset(), 0, rotAxis.getZOffset());
-        worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
         BlockPos rotorPos = blockPos.offset(rotAxis, ROTOR_DISTANCE);
-        worldRenderer.setTranslation(rotorPos.getX() - blockPos.getX() - .5, rotorPos.getY() - blockPos.getY() - .5, rotorPos.getZ() - blockPos.getZ() - .5);
-        ITTESRHelper.renderQuads(model.getQuads(state, null, 0L), worldRenderer, te.getWorld(), rotorPos, false);
-        worldRenderer.setTranslation(0.0D, 0.0D, 0.0D);
-        tessellator.draw();
+        RenderUtils.drawQuads(model.getQuads(state, null, 0L), te.getWorld(), rotorPos, rotorPos.getX() - blockPos.getX() - .5, rotorPos.getY() - blockPos.getY() - .5, rotorPos.getZ() - blockPos.getZ() - .5, false);
         GlStateManager.enableCull();
         RenderHelper.enableStandardItemLighting();
         GlStateManager.popMatrix();

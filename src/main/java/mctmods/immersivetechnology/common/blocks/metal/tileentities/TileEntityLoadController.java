@@ -15,7 +15,6 @@ import com.immersiveconvergence.api.wires.ICWires;
 import com.immersiveconvergence.api.wires.IICEnergyFitting;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -23,6 +22,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.model.TRSRTransformation;
 import net.minecraftforge.energy.CapabilityEnergy;
+import net.minecraftforge.energy.EnergyStorage;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -33,7 +33,7 @@ import javax.annotation.Nullable;
 
 public class TileEntityLoadController extends TileEntityCommonValve implements IEnergyStorage, IICEnergyFitting {
 
-	public static final DummyBattery dummyBattery = new DummyBattery();
+	private static final IEnergyStorage EMPTY_ENERGY = new EnergyStorage(0);
 
 	public TileEntityLoadController() {
 		super(TranslationKey.OVERLAY_OSD_LOAD_CONTROLLER_NORMAL_FIRST_LINE,
@@ -248,21 +248,6 @@ public class TileEntityLoadController extends TileEntityCommonValve implements I
 
 	@SideOnly(Side.CLIENT) @Override @Nullable public TRSRTransformation applyTransformations(@Nonnull IBlockState object, @Nonnull String group, @Nullable TRSRTransformation transform) { return valveTransform(object, transform, 270, 180, 0, 0, 1); }
 
-	public static class DummyBattery implements IEnergyStorage {
-
-		@Override public int receiveEnergy(int maxReceive, boolean simulate) { return 0; }
-
-		@Override public int extractEnergy(int maxExtract, boolean simulate) { return 0; }
-
-		@Override public int getEnergyStored() { return 0; }
-
-		@Override public int getMaxEnergyStored() { return 0; }
-
-		@Override public boolean canExtract() { return false; }
-
-		@Override public boolean canReceive() { return false; }
-	}
-
 	@Override public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing side) {
 		return capability == CapabilityEnergy.ENERGY
 				&& (side == null || side.getAxis() == perpDirection().getAxis())
@@ -272,7 +257,7 @@ public class TileEntityLoadController extends TileEntityCommonValve implements I
 	@SuppressWarnings("unchecked") @Override @Nullable public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing side) {
 		if (capability == CapabilityEnergy.ENERGY) {
 			if (side == inputDir()) { return (T)this; }
-			else if (side == outputDir() || side == null) { return (T)dummyBattery; }
+			else if (side == outputDir() || side == null) { return (T)EMPTY_ENERGY; }
 		}
 		return super.getCapability(capability, side);
 	}
@@ -282,19 +267,13 @@ public class TileEntityLoadController extends TileEntityCommonValve implements I
 	private EnumFacing outputDir() { return inputDir().getOpposite(); }
 
 	private IEnergyStorage getSource() {
-		EnumFacing in = inputDir();
-		TileEntity src = ICUtils.getExistingTileEntity(world, pos.offset(in));
-		if (src != null && src.hasCapability(CapabilityEnergy.ENERGY, in.getOpposite())) { return src.getCapability(CapabilityEnergy.ENERGY, in.getOpposite()); }
-		return null;
+		return ICUtils.getNeighborCapability(world, pos, inputDir(), CapabilityEnergy.ENERGY);
 	}
 
 	boolean busy = false;
 
 	public IEnergyStorage getDestination() {
-		EnumFacing out = outputDir();
-		TileEntity dst = ICUtils.getExistingTileEntity(world, pos.offset(out));
-		if (dst != null && dst.hasCapability(CapabilityEnergy.ENERGY, out.getOpposite())) { return dst.getCapability(CapabilityEnergy.ENERGY, out.getOpposite()); }
-		return null;
+		return ICUtils.getNeighborCapability(world, pos, outputDir(), CapabilityEnergy.ENERGY);
 	}
 
 	@Override public int receiveEnergy(int maxReceive, boolean simulate) {

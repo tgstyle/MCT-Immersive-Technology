@@ -7,6 +7,7 @@ import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyConsumer;
 import com.immersiveconvergence.api.capability.RotationInertiaProcess;
 import com.immersiveconvergence.api.client.ICSoundHandler;
@@ -15,6 +16,7 @@ import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IComparatorOver
 import com.immersiveconvergence.api.network.BinaryTileSyncMessage;
 import com.immersiveconvergence.api.network.IBinaryMessageReceiver;
 import com.immersiveconvergence.api.util.ICFluidTank;
+import com.immersiveconvergence.api.util.ICMth;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.core.config.ICCommonConfig;
 import io.netty.buffer.ByteBuf;
@@ -118,8 +120,8 @@ public class TileEntitySteamTurbineMaster extends TileEntitySteamTurbineSlave im
         if (!isRunning || world.getTotalWorldTime() % 2 != 0) { return; }
         if (FluidUtil.getFluidHandler(world, poiFrontPos("fluid_output0"), poi("fluid_output0").facing.getOpposite()) != null) { return; }
         Random rand = world.rand;
-        if (ImmersiveTechnology.proxy.skipParticles(rand, smokePos, 64)) { return; }
-        float normSpeed = Math.max(0f, ITUtils.remapRange(100f, effectiveMaxSpeed, 0f, 1f, speed));
+        if (ImmersiveConvergence.proxy.skipParticles(rand, smokePos, 64)) { return; }
+        float normSpeed = effectiveMaxSpeed <= 100 ? 0f : Math.max(0f, ICMth.remapRange(100f, effectiveMaxSpeed, 0f, 1f, speed));
         double dirVelHoriz = 0.125 * normSpeed;
         double dirVelVert = 0.1 * normSpeed;
         double baseUp = 0.0625 + 0.1 * (1 - normSpeed);
@@ -140,10 +142,10 @@ public class TileEntitySteamTurbineMaster extends TileEntitySteamTurbineSlave im
 
     @SideOnly(Side.CLIENT) public void handleSounds() {
         BlockPos soundPos = poiWorldPos("sound0");
-        float targetLevel = ITUtils.remapRange(0, effectiveMaxSpeed, 0.5f, 1.0f, speed);
+        float targetLevel = ICMth.remapRange(0, effectiveMaxSpeed, 0.5f, 1.0f, speed);
         if (currentLevel == 0f) { currentLevel = targetLevel; }
         else { currentLevel = currentLevel * 0.9f + targetLevel * 0.1f; }
-        float targetPitch = ITUtils.remapRange(0, effectiveMaxSpeed, 0.5f, 1.5f, speed);
+        float targetPitch = ICMth.remapRange(0, effectiveMaxSpeed, 0.5f, 1.5f, speed);
         if (currentPitch == 0f) { currentPitch = targetPitch; }
         else { currentPitch = currentPitch * 0.95f + targetPitch * 0.05f; }
         if (currentPitch < 0.5f) { currentPitch = 0.5f; }
@@ -151,7 +153,7 @@ public class TileEntitySteamTurbineMaster extends TileEntitySteamTurbineSlave im
         else {
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             float attenuation = Math.max((float)player.getDistanceSq(soundPos.getX() + .5, soundPos.getY() + .5, soundPos.getZ() + .5) / 32f, 1f);
-            ITSounds.steamTurbine.PlayRepeating(soundPos, (11f * (currentLevel - 0.5f)) / attenuation, currentPitch);
+            ITSounds.steamTurbine.playRepeating(soundPos, (11f * (currentLevel - 0.5f)) / attenuation, currentPitch);
         }
     }
 
@@ -168,7 +170,7 @@ public class TileEntitySteamTurbineMaster extends TileEntitySteamTurbineSlave im
         if (buf.readableBytes() == 1 && buf.readByte() == 1) {
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             float attenuation = Math.max((float)player.getDistanceSq(soundPos.getX() + .5, soundPos.getY() + .5, soundPos.getZ() + .5) / 8f, 1f);
-            ITSounds.pressureRelease.PlayOnce(soundPos, 1 / attenuation, 1);
+            ITSounds.pressureRelease.playOnce(soundPos, 1 / attenuation, 1);
         }
         else {
             speed = buf.readInt();

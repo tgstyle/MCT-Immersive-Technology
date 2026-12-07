@@ -1,12 +1,12 @@
 package mctmods.immersivetechnology.common.blocks.metal;
 
 import mctmods.immersivetechnology.common.blocks.BlockITTileProvider;
-import mctmods.immersivetechnology.common.blocks.ItemBlockITBase;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashEnergy;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashFluid;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashItem;
 import mctmods.immersivetechnology.common.blocks.metal.types.BlockType_MetalTrash;
 
+import com.immersiveconvergence.api.block.ICItemBlockBase;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.IBlockState;
@@ -18,7 +18,7 @@ import javax.annotation.Nonnull;
 
 public class BlockMetalTrash extends BlockITTileProvider<BlockType_MetalTrash> {
 	public BlockMetalTrash() {
-		super("metal_trash", Material.IRON, PropertyEnum.create("type", BlockType_MetalTrash.class), ItemBlockITBase.class);
+		super("metal_trash", Material.IRON, PropertyEnum.create("type", BlockType_MetalTrash.class), ICItemBlockBase.class);
 		this.setHardness(3.0F);
 		this.setResistance(15.0F);
 		lightOpacity = 0;

@@ -22,33 +22,18 @@ import mctmods.immersivetechnology.core.config.Config;
 import com.immersiveconvergence.api.ICJEICatalysts;
 import com.immersiveconvergence.api.ICMultiblockNames;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IGuiTile;
-import com.immersiveconvergence.common.blocks.pipes.TileEntityFluidPipeAlternative;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.model.TRSRTransformation;
-import net.minecraftforge.event.world.WorldEvent;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fml.common.Loader;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.IGuiHandler;
-import javax.annotation.Nonnull;
-import java.util.Random;
 
 @SuppressWarnings("unused") public class CommonProxy implements IGuiHandler {
 
 	public void preInit() {
-		MinecraftForge.EVENT_BUS.register(this);
 		ICMultiblockNames.register("IT", ImmersiveTechnology.MODID);
 		if (Config.ITConfig.Multiblocks.enable.enable_advancedCokeOven) { ICJEICatalysts.suppress("cokeoven"); }
-	}
-
-	@SubscribeEvent public void onWorldUnload(WorldEvent.Unload event) {
-		if (Loader.isModLoaded("immersiveengineering")) { TileEntityFluidPipeAlternative.indirectConnections.remove(event.getWorld().provider.getDimension()); }
 	}
 
 	public void preInitEnd() {}
@@ -60,8 +45,6 @@ import java.util.Random;
 	public void postInit() {}
 
 	public void postInitEnd() {}
-
-	public static <T extends TileEntity & IGuiTile> void openGuiForTile(@Nonnull EntityPlayer player, @Nonnull T tile) { player.openGui(ImmersiveTechnology.instance, tile.getGuiID(), tile.getWorld(), tile.getPos().getX(), tile.getPos().getY(), tile.getPos().getZ()); }
 
 	@Override public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
 		TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));
@@ -94,15 +77,7 @@ import java.util.Random;
 
 	public void showValveGui(TileEntityCommonValve tile) {}
 
-	public String format(String key, Object... args) { return new TextComponentTranslation(key, args).getUnformattedText(); }
-
-	public TRSRTransformation modelRotation(int angleX, int angleY) { return TRSRTransformation.identity(); }
-
 	public void renderFormedRadiatorPart(IBlockState masterState, int x, int y, int z) {}
-
-	public int fluidColor(FluidStack fluid) { return 0xff000000 | fluid.getFluid().getColor(fluid); }
-
-	public boolean skipParticles(Random rand, BlockPos pos, double distanceLimit) { return true; }
 
 	public void addParticle(ITParticleKind kind, World world, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b) {}
 }

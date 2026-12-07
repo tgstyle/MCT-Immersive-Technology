@@ -8,7 +8,6 @@ import com.immersiveconvergence.api.fluid.IICFluidPipe;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
 import com.immersiveconvergence.api.util.ICUtils;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.model.TRSRTransformation;
@@ -17,14 +16,13 @@ import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.FluidTankProperties;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
+import net.minecraftforge.fluids.capability.templates.EmptyFluidHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class TileEntityFluidValve extends TileEntityCommonValve implements IFluidHandler, IICFluidPipe, ICBlockInterfaces.IBlockBounds {
-
-	public static final DummyTank dummyTank = new DummyTank();
 
 	public TileEntityFluidValve() {
 		super(TranslationKey.OVERLAY_OSD_FLUID_VALVE_NORMAL_FIRST_LINE,
@@ -41,17 +39,6 @@ public class TileEntityFluidValve extends TileEntityCommonValve implements IFlui
 
 	@SideOnly(Side.CLIENT) @Override @Nullable public TRSRTransformation applyTransformations(@Nonnull IBlockState object, @Nonnull String group, @Nullable TRSRTransformation transform) { return valveTransform(object, transform, 0, 90, 270, 2, 2); }
 
-	public static class DummyTank implements IFluidHandler {
-
-		@Override public IFluidTankProperties[] getTankProperties() { return new IFluidTankProperties[0]; }
-
-		@Override public int fill(FluidStack resource, boolean doFill) { return 0; }
-
-		@Nullable @Override public FluidStack drain(FluidStack resource, boolean doDrain) { return null; }
-
-		@Nullable @Override public FluidStack drain(int maxDrain, boolean doDrain) { return null; }
-	}
-
 	@Override public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {
 		return capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY
 				&& (facing == null || facing.getAxis() == this.facing.getAxis())
@@ -61,7 +48,7 @@ public class TileEntityFluidValve extends TileEntityCommonValve implements IFlui
 	@SuppressWarnings("unchecked") @Override @Nullable public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing) {
 		if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
 			if (facing == this.facing) { return (T)this; }
-			else if (facing == this.facing.getOpposite() || facing == null) { return (T)dummyTank; }
+			else if (facing == this.facing.getOpposite() || facing == null) { return (T)EmptyFluidHandler.INSTANCE; }
 		}
 		return super.getCapability(capability, facing);
 	}
@@ -73,9 +60,7 @@ public class TileEntityFluidValve extends TileEntityCommonValve implements IFlui
 	boolean busy = false;
 
 	public IFluidHandler getDestination() {
-		TileEntity dst = ICUtils.getExistingTileEntity(world, pos.offset(facing, -1));
-		if (dst != null && dst.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, facing)) { return dst.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, facing); }
-		return null;
+		return ICUtils.getNeighborCapability(world, pos, facing.getOpposite(), CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY);
 	}
 
 	@Override public int fill(FluidStack resource, boolean doFill) {

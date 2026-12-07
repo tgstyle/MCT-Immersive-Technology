@@ -11,10 +11,8 @@ import mctmods.immersivetechnology.client.renderer.multiblock.TileRenderSolarMel
 import mctmods.immersivetechnology.client.renderer.multiblock.withanimation.TileRenderGasTurbine;
 import mctmods.immersivetechnology.client.renderer.multiblock.withanimation.TileRenderHighPressureSteamTurbine;
 import mctmods.immersivetechnology.client.renderer.multiblock.withanimation.TileRenderSteamTurbine;
-import mctmods.immersivetechnology.client.util.ITFluidColors;
 import mctmods.immersivetechnology.client.util.ITParticles;
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.blocks.BlockITFluid;
 import mctmods.immersivetechnology.common.blocks.BlockValve.BlockType_Valve;
 import mctmods.immersivetechnology.common.blocks.connectors.tileentities.TileEntityTimer;
 import mctmods.immersivetechnology.common.blocks.connectors.types.BlockType_Connectors;
@@ -67,30 +65,23 @@ import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import com.immersiveconvergence.api.ICIntegration;
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.client.ICClientUtils;
+import com.immersiveconvergence.api.client.ICFluidStateMapper;
 import com.immersiveconvergence.api.client.ICModels;
-import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.client.split.MultiblockTextureHandler;
 import com.immersiveconvergence.api.client.split.SplitModelHandler;
+import com.immersiveconvergence.api.fluid.ICBlockFluid;
 import com.immersiveconvergence.api.manual.ICManual;
 import com.immersiveconvergence.api.manual.ICManualTokens;
-import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IGuiTile;
 import com.immersiveconvergence.api.multiblock.ICTickingRegistry;
 import com.immersiveconvergence.api.particles.ParticleSettings;
-import java.util.Locale;
-import java.util.Random;
-import javax.annotation.Nonnull;
+import com.immersiveconvergence.client.ICModelSupport;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ItemMeshDefinition;
 import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
-import net.minecraft.client.renderer.block.model.ModelRotation;
-import net.minecraft.client.renderer.block.statemap.StateMapperBase;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -102,15 +93,10 @@ import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.client.model.obj.OBJLoader;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.model.TRSRTransformation;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
-import net.minecraftforge.fml.common.network.FMLNetworkEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
 @Mod.EventBusSubscriber(modid = ImmersiveTechnology.MODID, value = Side.CLIENT) public class ClientProxy extends CommonProxy {
@@ -145,12 +131,6 @@ import net.minecraftforge.fml.relauncher.Side;
         SplitModelHandler.register(ImmersiveTechnology.MODID, "stone_multiblock_advanced_coke_oven", () -> TileEntityITMultiblockPartAdvancedCokeOven.instance);
     }
 
-    @SubscribeEvent public void PlayerChangedDimensions(PlayerEvent.PlayerChangedDimensionEvent e) { ICSoundHandler.deleteAllSounds(); }
-
-    @SubscribeEvent public void PlayerLeftSession(PlayerEvent.PlayerLoggedOutEvent e) { ICSoundHandler.deleteAllSounds(); }
-
-    @SubscribeEvent public void PlayerDisconnected(FMLNetworkEvent.ClientDisconnectionFromServerEvent e) { ICSoundHandler.deleteAllSounds(); }
-
     @SubscribeEvent public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) { ICTickingRegistry.drain(Minecraft.getMinecraft().world); }
     }
@@ -162,35 +142,15 @@ import net.minecraftforge.fml.relauncher.Side;
         for (Block block : ITContent.registeredITBlocks) {
             final ResourceLocation loc = Block.REGISTRY.getNameForObject(block);
             Item blockItem = Item.getItemFromBlock(block);
-            if (block instanceof ICBlockInterfaces.IMetaBlock) {
-                ICBlockInterfaces.IMetaBlock ieMetaBlock = (ICBlockInterfaces.IMetaBlock)block;
-                if (ieMetaBlock.useCustomStateMapper()) { ModelLoader.setCustomStateMapper(block, ICModels.customStateMapper(block)); }
-                ModelLoader.setCustomMeshDefinition(blockItem, stack -> new ModelResourceLocation(loc, "inventory"));
-                for (int meta = 0; meta < ieMetaBlock.getMetaEnums().length; meta++) {
-                    String location = loc.toString();
-                    String prop = ieMetaBlock.appendPropertiesToState() ? ("inventory," + ieMetaBlock.getMetaProperty().getName() + "=" + ieMetaBlock.getMetaEnums()[meta].toString().toLowerCase(Locale.US)) : null;
-                    if (ieMetaBlock.useCustomStateMapper()) {
-                        String custom = ieMetaBlock.getCustomStateMapping(meta, true);
-                        location += "_" + custom;
-                    }
-                    try { ModelLoader.setCustomModelResourceLocation(blockItem, meta, new ModelResourceLocation(location, prop)); }
-                    catch (NullPointerException npe) { throw new RuntimeException("WELP! apparently " + ieMetaBlock + " lacks an item!", npe); }
-                }
-            }
-            else if (block instanceof BlockITFluid) { mapFluidState(block, ((BlockITFluid)block).getFluid()); }
+            if (ICModelSupport.isMetaBlock(block)) { ICModelSupport.registerMetaBlock(block, loc, blockItem); }
+            else if (block instanceof ICBlockFluid) { ICFluidStateMapper.register(ImmersiveTechnology.MODID, block, ((ICBlockFluid)block).getFluid()); }
             else { ModelLoader.setCustomModelResourceLocation(blockItem, 0, new ModelResourceLocation(loc, "inventory")); }
         }
         for (Item item : ITContent.registeredITItems) {
             if (item instanceof ItemBlock) { continue; }
             if (item instanceof ItemITBase) {
                 ItemITBase ipMetaItem = (ItemITBase)item;
-                if (ipMetaItem.registerSubModels && ipMetaItem.getSubNames() != null && ipMetaItem.getSubNames().length > 0) {
-                    for (int meta = 0; meta < ipMetaItem.getSubNames().length; meta++) {
-                        ResourceLocation loc = new ResourceLocation(ImmersiveTechnology.MODID, ipMetaItem.itemName + "/" + ipMetaItem.getSubNames()[meta]);
-                        ModelBakery.registerItemVariants(ipMetaItem, loc);
-                        ModelLoader.setCustomModelResourceLocation(ipMetaItem, meta, new ModelResourceLocation(loc, "inventory"));
-                    }
-                }
+                if (ipMetaItem.registerSubModels && ipMetaItem.getSubNames() != null && ipMetaItem.getSubNames().length > 0) { ICModelSupport.registerSubItemModels(ipMetaItem, ImmersiveTechnology.MODID); }
                 else {
                     final ResourceLocation loc = new ResourceLocation(ImmersiveTechnology.MODID, ipMetaItem.itemName);
                     ModelBakery.registerItemVariants(ipMetaItem, loc);
@@ -271,26 +231,6 @@ import net.minecraftforge.fml.relauncher.Side;
         if (Multiblocks.enable.enable_electrolyticCrucibleBattery) { ICManual.addEntry("electrolyticCrucibleBattery", CAT_PROCESSING, ICManual.multiblock("electrolyticCrucibleBattery0", TileEntityITMultiblockPartElectrolyticCrucibleBattery.instance), ICManual.text("electrolyticCrucibleBattery1"), ICManual.text("electrolyticCrucibleBattery2"), ICManual.text("electrolyticCrucibleBattery3")); }
     }
 
-    private static void mapFluidState(Block block, Fluid fluid) {
-        Item item = Item.getItemFromBlock(block);
-        FluidStateMapper mapper = new FluidStateMapper(fluid);
-        if (item != Items.AIR) {
-            ModelLoader.registerItemVariants(item);
-            ModelLoader.setCustomMeshDefinition(item, mapper);
-        }
-        ModelLoader.setCustomStateMapper(block, mapper);
-    }
-
-    static class FluidStateMapper extends StateMapperBase implements ItemMeshDefinition {
-        public final ModelResourceLocation location;
-
-        public FluidStateMapper(Fluid fluid) { this.location = new ModelResourceLocation(ImmersiveTechnology.MODID + ":fluid_block", fluid.getName()); }
-
-        @Nonnull @Override protected ModelResourceLocation getModelResourceLocation(@Nonnull IBlockState state) { return location; }
-
-        @Nonnull @Override public ModelResourceLocation getModelLocation(@Nonnull ItemStack stack) { return location; }
-    }
-
     @Override public void clearRenderCaches() { ICIntegration.clearRenderCaches(); }
 
     @Override public EntityPlayer getClientPlayer() { return Minecraft.getMinecraft().player; }
@@ -301,20 +241,7 @@ import net.minecraftforge.fml.relauncher.Side;
         if (tile instanceof TileEntityLoadController) { Minecraft.getMinecraft().displayGuiScreen(new GuiLoadController((TileEntityLoadController)tile)); }
     }
 
-    @Override public String format(String key, Object... args) { return I18n.format(key, args); }
-
-    @Override public TRSRTransformation modelRotation(int angleX, int angleY) { return TRSRTransformation.from(ModelRotation.getModelRotation(angleX, angleY)); }
-
     @Override public void renderFormedRadiatorPart(IBlockState masterState, int x, int y, int z) { RadiatorHorizontalRenderer.render(masterState, x, y, z); }
-
-    @Override public int fluidColor(FluidStack fluid) { return ITFluidColors.color(fluid); }
-
-    @Override public boolean skipParticles(Random rand, BlockPos pos, double distanceLimit) {
-        int lessParticleSetting = Minecraft.getMinecraft().gameSettings.particleSetting;
-        if (lessParticleSetting == 2 || (lessParticleSetting == 1 && rand.nextInt(3) == 0)) { return true; }
-        EntityPlayer player = getClientPlayer();
-        return pos.distanceSq(player.posX, player.posY, player.posZ) > distanceLimit * distanceLimit;
-    }
 
     @Override public void addParticle(ITParticleKind kind, World world, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b) {
         switch (kind) {

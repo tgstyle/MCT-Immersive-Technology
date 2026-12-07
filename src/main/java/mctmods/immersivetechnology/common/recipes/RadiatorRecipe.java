@@ -14,7 +14,6 @@ public class RadiatorRecipe extends ICRecipeBase {
     public static float timeModifier = 1;
     public final FluidStack fluidOutput;
     public final FluidStack fluidInput;
-    int totalProcessTime;
 
     public RadiatorRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time) {
         this.fluidOutput = fluidOutput;
@@ -61,6 +60,4 @@ public class RadiatorRecipe extends ICRecipeBase {
         FluidStack fluidInput = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("input"));
         return findRecipe(fluidInput);
     }
-
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
 }

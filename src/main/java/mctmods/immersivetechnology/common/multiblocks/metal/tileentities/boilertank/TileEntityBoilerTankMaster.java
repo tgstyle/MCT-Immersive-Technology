@@ -255,14 +255,6 @@ public class TileEntityBoilerTankMaster extends TileEntityBoilerTankSlave implem
         return drained > 0;
     }
 
-    @Override public void disassemble() {
-        if (!world.isRemote) {
-            for (ItemStack stack : inventory) if (!stack.isEmpty()) { ICUtils.dropStackAtPos(world, getPos(), stack); }
-            inventory.clear();
-        }
-        super.disassemble();
-    }
-
     @Override public boolean isDummy() { return false; }
 
     @Override public TileEntityBoilerTankMaster master() { return this; }

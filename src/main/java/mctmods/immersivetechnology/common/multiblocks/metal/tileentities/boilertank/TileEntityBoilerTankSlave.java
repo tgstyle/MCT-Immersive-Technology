@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank;
 
 import mctmods.immersivetechnology.common.gui.ITGUI;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DummyRecipe;
 
 import com.immersiveconvergence.api.capability.IHeatConsumer;
@@ -26,11 +27,9 @@ import net.minecraftforge.fluids.IFluidTank;
 public class TileEntityBoilerTankSlave extends TileEntityTemplateMultiblock<TileEntityBoilerTankSlave, DummyRecipe, TileEntityBoilerTankMaster>
         implements ICBlockInterfaces.IGuiTile, IBlockBounds, ICollisionBounds, ISelectionBounds,
         IICInventory, ICBlockInterfaces.IComparatorOverride, IHeatConsumer {
-    private int loadGrace = 0;
 
     public TileEntityBoilerTankSlave() {
         super(TileEntityITMultiblockPartBoilerTank.instance, 0, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -41,16 +40,13 @@ public class TileEntityBoilerTankSlave extends TileEntityTemplateMultiblock<Tile
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        TileEntityBoilerTankMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { disassemble(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityBoilerTankMaster master() { return resolveMaster(TileEntityBoilerTankMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("boiler_tank"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"boiler_tank"); }
 
     @Override public int getFluidAmount() {
         TileEntityBoilerTankMaster m = master();

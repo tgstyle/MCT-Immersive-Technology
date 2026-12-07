@@ -43,8 +43,6 @@ public class TileEntitySteelSheetmetalTankMaster extends TileEntitySteelSheetmet
         nbt.setTag("tank0", tank.writeToNBT(new NBTTagCompound()));
     }
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     @Override public void update() {
         if (!formed) { return; }
         super.update();

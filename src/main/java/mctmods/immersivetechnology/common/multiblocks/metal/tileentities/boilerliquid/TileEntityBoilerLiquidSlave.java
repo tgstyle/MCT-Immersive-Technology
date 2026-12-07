@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilerliquid;
 
 import mctmods.immersivetechnology.common.gui.ITGUI;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DummyRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -29,11 +30,9 @@ import net.minecraftforge.fluids.IFluidTank;
 public class TileEntityBoilerLiquidSlave extends TileEntityTemplateMultiblock<TileEntityBoilerLiquidSlave, DummyRecipe, TileEntityBoilerLiquidMaster>
         implements ICBlockInterfaces.IGuiTile, IBlockBounds, ICollisionBounds, ISelectionBounds,
         IICInventory, ICBlockInterfaces.IComparatorOverride, IHeatProvider {
-    private int loadGrace = 0;
 
     public TileEntityBoilerLiquidSlave() {
         super(TileEntityITMultiblockPartBoilerLiquid.instance, 0, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -44,16 +43,13 @@ public class TileEntityBoilerLiquidSlave extends TileEntityTemplateMultiblock<Ti
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        TileEntityBoilerLiquidMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { disassemble(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityBoilerLiquidMaster master() { return resolveMaster(TileEntityBoilerLiquidMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("boiler_liquid"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"boiler_liquid"); }
 
     @Override public double getHeatLevel() {
         TileEntityBoilerLiquidMaster m = master();

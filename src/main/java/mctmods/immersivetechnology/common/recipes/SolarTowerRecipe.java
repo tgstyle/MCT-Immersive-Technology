@@ -16,7 +16,6 @@ public class SolarTowerRecipe extends ICRecipeBase {
     public final FluidStack fluidOutput;
     public final FluidStack fluidInput;
     public final double requiredTemp;
-    int totalProcessTime;
 
     public SolarTowerRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time) { this(fluidOutput, fluidInput, time, defaultTemperature()); }
 
@@ -71,5 +70,4 @@ public class SolarTowerRecipe extends ICRecipeBase {
         return findRecipe(fluidInput);
     }
 
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
 }

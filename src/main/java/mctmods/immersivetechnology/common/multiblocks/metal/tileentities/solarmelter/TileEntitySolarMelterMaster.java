@@ -89,8 +89,6 @@ public class TileEntitySolarMelterMaster extends TileEntitySolarMelterSlave impl
 
     public IItemHandler insertionHandler = new ICInventoryHandler(1, this, 0, new boolean[]{true}, new boolean[]{false});
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
         tanks[0].readFromNBT(nbt.getCompoundTag("tank0"));
@@ -140,14 +138,12 @@ public class TileEntitySolarMelterMaster extends TileEntitySolarMelterSlave impl
         if (soundVolume <= 0f) { ICSoundHandler.stopSound(soundPos); }
         else {
             float attenuation = Math.max((float)distanceSqToTE / 8f, 1f);
-            ITSounds.solarMelter.PlayRepeating(soundPos, (2 * soundVolume) / attenuation, 1f);
+            ITSounds.solarMelter.playRepeating(soundPos, (2 * soundVolume) / attenuation, 1f);
         }
     }
 
     @Override public void disassemble() {
         if (!world.isRemote) {
-            for (ItemStack stack : inventory) if (!stack.isEmpty()) { ICUtils.dropStackAtPos(world, getPos(), stack.copy()); }
-            inventory.clear();
             detachMirrors();
             SolarRegistry.unregisterTower(world, poiWorldPos("link0"));
         }
@@ -204,7 +200,7 @@ public class TileEntitySolarMelterMaster extends TileEntitySolarMelterSlave impl
         double baseX = particlePos.getX() + 0.5;
         double baseZ = particlePos.getZ() + 0.5;
         if (time % 4 == 0) {
-            if (!ImmersiveTechnology.proxy.skipParticles(rand, particlePos, 64)) {
+            if (!ImmersiveConvergence.proxy.skipParticles(rand, particlePos, 64)) {
                 double py = particlePos.getY() + 1;
                 for (int i = 0; i < 3; i++) {
                     float g = rand.nextFloat();

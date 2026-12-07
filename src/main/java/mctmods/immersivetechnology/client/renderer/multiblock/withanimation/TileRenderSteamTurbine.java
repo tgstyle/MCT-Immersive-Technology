@@ -8,17 +8,15 @@ import mctmods.immersivetechnology.core.config.Config.ITConfig;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICClientUtils;
+import com.immersiveconvergence.api.client.RenderUtils;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
@@ -34,8 +32,6 @@ public class TileRenderSteamTurbine extends TileEntitySpecialRenderer<TileEntity
         if (!ITConfig.Client.render.steam_turbine_renderer || ITTESRHelper.outOfRenderRange(x, y, z)) { return; }
         if (!te.formed || te.isInvalid() || !te.getWorld().isBlockLoaded(te.getPos(), false)) { return; }
         final BlockRendererDispatcher blockRenderer = Minecraft.getMinecraft().getBlockRendererDispatcher();
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
         BlockPos masterPos = te.getPos();
         ICClientUtils.bindAtlas();
         GlStateManager.pushMatrix();
@@ -49,7 +45,6 @@ public class TileRenderSteamTurbine extends TileEntitySpecialRenderer<TileEntity
         boolean validFacing = te.facing.getAxis() != EnumFacing.Axis.Y;
         EnumFacing rotAxis = validFacing ? te.facing : EnumFacing.NORTH;
         GlStateManager.rotate(rotation, rotAxis.getXOffset(), 0, rotAxis.getZOffset());
-        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
         IBlockState state = te.getWorld().getBlockState(masterPos);
         if (state.getBlock() == ITContent.blockMetalMultiblock) {
             if (validFacing) { state = state.getActualState(te.getWorld(), masterPos); }
@@ -59,13 +54,10 @@ public class TileRenderSteamTurbine extends TileEntitySpecialRenderer<TileEntity
             boolean useCached = false;
             for (int distance : ROTOR_DISTANCES) {
                 BlockPos rotorPos = masterPos.offset(rotAxis, distance);
-                buffer.setTranslation(rotorPos.getX() - masterPos.getX() - 0.5, rotorPos.getY() - masterPos.getY() - 0.5, rotorPos.getZ() - masterPos.getZ() - 0.5);
-                ITTESRHelper.renderQuads(quads, buffer, te.getWorld(), rotorPos, useCached);
+                RenderUtils.drawQuads(quads, te.getWorld(), rotorPos, rotorPos.getX() - masterPos.getX() - 0.5, rotorPos.getY() - masterPos.getY() - 0.5, rotorPos.getZ() - masterPos.getZ() - 0.5, useCached);
                 useCached = true;
             }
         }
-        buffer.setTranslation(0, 0, 0);
-        tessellator.draw();
         GlStateManager.enableCull();
         RenderHelper.enableStandardItemLighting();
         GlStateManager.popMatrix();

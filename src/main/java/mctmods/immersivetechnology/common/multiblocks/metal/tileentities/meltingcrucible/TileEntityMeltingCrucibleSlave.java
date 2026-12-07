@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.meltingcrucible;
 
 import mctmods.immersivetechnology.common.gui.ITGUI;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
@@ -31,11 +32,9 @@ import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.items.CapabilityItemHandler;
 
 public class TileEntityMeltingCrucibleSlave extends TileEntityTemplateMultiblock<TileEntityMeltingCrucibleSlave, MeltingCrucibleRecipe, TileEntityMeltingCrucibleMaster> implements ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds, IGuiTile, IICInventory, IICInternalFluxHandler {
-    private int loadGrace = 0;
 
     public TileEntityMeltingCrucibleSlave() {
         super(TileEntityITMultiblockPartMeltingCrucible.instance, Multiblocks.meltingCrucible.meltingCrucible_energy_size, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -46,15 +45,11 @@ public class TileEntityMeltingCrucibleSlave extends TileEntityTemplateMultiblock
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        if (world.isRemote) { return; }
-        TileEntityMeltingCrucibleMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { invalidate(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public TileEntityMeltingCrucibleMaster master() { return resolveMaster(TileEntityMeltingCrucibleMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("melting_crucible"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"melting_crucible"); }
 
     @Override @Nonnull public ICFluxStorage getStorage() {
         TileEntityMeltingCrucibleMaster m = master();

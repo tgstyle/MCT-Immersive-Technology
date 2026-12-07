@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.radiator;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.RadiatorRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -19,11 +20,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 
 public class TileEntityRadiatorSlave extends TileEntityTemplateMultiblock<TileEntityRadiatorSlave, RadiatorRecipe, TileEntityRadiatorMaster> implements ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds {
-    private int loadGrace = 0;
-
     public TileEntityRadiatorSlave() {
         super(TileEntityITMultiblockPartRadiator.instance, 0, false);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -34,19 +32,6 @@ public class TileEntityRadiatorSlave extends TileEntityTemplateMultiblock<TileEn
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        if (world.isRemote) { return; }
-
-        TileEntityRadiatorMaster m = master();
-        if (m == null) {
-            loadGrace++;
-            if (loadGrace > 100) {
-                loadGrace = 0;
-                invalidate();
-            }
-        }
-        else {
-            loadGrace = 0;
-        }
     }
 
     @Override public void disassemble() {
@@ -60,7 +45,7 @@ public class TileEntityRadiatorSlave extends TileEntityTemplateMultiblock<TileEn
 
     @Override public TileEntityRadiatorMaster master() { return resolveMaster(TileEntityRadiatorMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("radiator"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"radiator"); }
 
     @SuppressWarnings("SuspiciousNameCombination") @Override protected AxisAlignedBB preprocessShapeAABB(AxisAlignedBB aabb) { return mirrored ? new AxisAlignedBB(aabb.minY, aabb.minX, aabb.minZ, aabb.maxY, aabb.maxX, aabb.maxZ) : aabb; }
 

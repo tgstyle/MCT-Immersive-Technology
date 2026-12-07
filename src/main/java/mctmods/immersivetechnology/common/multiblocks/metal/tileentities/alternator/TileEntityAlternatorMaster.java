@@ -13,6 +13,7 @@ import com.immersiveconvergence.api.multiblock.PoICache;
 import com.immersiveconvergence.api.network.BinaryTileSyncMessage;
 import com.immersiveconvergence.api.network.IBinaryMessageReceiver;
 import com.immersiveconvergence.api.util.ICFluxStorageAdvanced;
+import com.immersiveconvergence.api.util.ICMth;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.core.config.ICCommonConfig;
 import io.netty.buffer.ByteBuf;
@@ -89,7 +90,7 @@ public class TileEntityAlternatorMaster extends TileEntityAlternatorSlave implem
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             if (player == null) { return; }
             float att = Math.max((float)player.getDistanceSq(soundPos0.getX() + 0.5, soundPos0.getY() + 0.5, soundPos0.getZ() + 0.5) / 32f, 1f);
-            ITSounds.alternator.PlayRepeating(soundPos0, 11f * soundVolume / att, ITUtils.remapRange(0, effectiveMaxSpeed, 0.5f, 1.25f, speed));
+            ITSounds.alternator.playRepeating(soundPos0, 11f * soundVolume / att, ICMth.remapRange(0, effectiveMaxSpeed, 0.5f, 1.25f, speed));
         }
     }
 

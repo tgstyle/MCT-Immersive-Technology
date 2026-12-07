@@ -15,7 +15,6 @@ public class BoilerTankRecipe extends ICRecipeBase {
     public final FluidStack fluidOutput;
     public final FluidStack fluidInput;
     public final double requiredHeat;
-    int totalProcessTime;
 
     public BoilerTankRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time, double requiredHeat) {
         this.fluidOutput = fluidOutput;
@@ -63,6 +62,4 @@ public class BoilerTankRecipe extends ICRecipeBase {
         FluidStack fluidInput = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("input"));
         return findRecipe(fluidInput);
     }
-
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
 }

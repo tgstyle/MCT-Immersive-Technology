@@ -15,7 +15,6 @@ public class HighPressureSteamTurbineRecipe extends ICRecipeBase {
     public static float timeModifier = 1;
     public final FluidStack fluidOutput;
     public final FluidStack fluidInput;
-    int totalProcessTime;
     public final float torque;
 
     public HighPressureSteamTurbineRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time) { this(fluidOutput, fluidInput, time, defaultTorque()); }
@@ -72,5 +71,4 @@ public class HighPressureSteamTurbineRecipe extends ICRecipeBase {
         return findFuel(fluidInput);
     }
 
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
 }

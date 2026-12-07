@@ -2,11 +2,7 @@ package mctmods.immersivetechnology.common.multiblocks.metal.types;
 
 import mctmods.immersivetechnology.common.blocks.BlockITBase;
 
-import net.minecraft.util.IStringSerializable;
-import javax.annotation.Nonnull;
-import java.util.Locale;
-
-public enum BlockType_MetalMultiblock implements IStringSerializable, BlockITBase.IBlockEnum {
+public enum BlockType_MetalMultiblock implements BlockITBase.IBlockEnum {
     DISTILLER,
     SOLAR_TOWER,
     SOLAR_REFLECTOR,
@@ -24,9 +20,5 @@ public enum BlockType_MetalMultiblock implements IStringSerializable, BlockITBas
     COOLING_TOWER,
     COOLING_TOWER_SLAVE;
 
-    @Override public int getMeta() { return ordinal(); }
-
     @Override public boolean listForCreative() { return false; }
-
-    @Override @Nonnull public String getName() { return this.toString().toLowerCase(Locale.ENGLISH); }
 }

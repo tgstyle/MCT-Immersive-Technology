@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.gasturbine;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.GasTurbineRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config;
@@ -28,13 +29,11 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 
 public class TileEntityGasTurbineSlave extends TileEntityTemplateMultiblock<TileEntityGasTurbineSlave, GasTurbineRecipe, TileEntityGasTurbineMaster> implements IICInternalFluxHandler, IMechanicalEnergyProvider, ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds, ICBlockInterfaces.IComparatorOverride {
-    protected int loadGrace = 0;
 
     private static float outputtorque() { return Config.ITConfig.Multiblocks.gasTurbine.gasTurbine_torque; }
 
     public TileEntityGasTurbineSlave() {
         super(TileEntityITMultiblockPartGasTurbine.instance, 0, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -44,9 +43,6 @@ public class TileEntityGasTurbineSlave extends TileEntityTemplateMultiblock<Tile
     @Override public void update() {
         if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
-        TileEntityGasTurbineMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { invalidate(); } }
-        else { loadGrace = 0; }
         if (!world.isRemote) { super.update(); }
     }
 
@@ -54,7 +50,7 @@ public class TileEntityGasTurbineSlave extends TileEntityTemplateMultiblock<Tile
 
     @Override public TileEntityGasTurbineMaster master() { return resolveMaster(TileEntityGasTurbineMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("gas_turbine"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"gas_turbine"); }
 
     @Override public NonNullList<ItemStack> getInventory() { return null; }
 

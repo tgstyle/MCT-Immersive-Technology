@@ -2,15 +2,13 @@ package mctmods.immersivetechnology.common.blocks.connectors;
 
 
 import mctmods.immersivetechnology.common.blocks.BlockITTileProvider;
-import mctmods.immersivetechnology.common.blocks.ItemBlockITBase;
 import mctmods.immersivetechnology.common.blocks.connectors.tileentities.TileEntityTimer;
 import mctmods.immersivetechnology.common.blocks.connectors.types.BlockType_Connectors;
 
+import com.immersiveconvergence.api.block.ICItemBlockBase;
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.IICOBJModelCallback;
-import com.immersiveconvergence.api.wires.fittings.ICTileEntityFittingRedstone;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.BlockStateContainer;
@@ -24,8 +22,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraftforge.common.property.ExtendedBlockState;
-import net.minecraftforge.common.property.IUnlistedProperty;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -33,7 +29,7 @@ public class BlockConnectors extends BlockITTileProvider<BlockType_Connectors> {
     public static final PropertyInteger ROTATION = PropertyInteger.create("rotation", 0, 3);
 
     public BlockConnectors() {
-        super("connectors", Material.IRON, PropertyEnum.create("type", BlockType_Connectors.class), ItemBlockITBase.class, ICProperties.FACING_ALL, ICProperties.BOOLEANS[0], ICProperties.BOOLEANS[1], IICOBJModelCallback.PROPERTY, ROTATION);
+        super("connectors", Material.IRON, PropertyEnum.create("type", BlockType_Connectors.class), ICItemBlockBase.class, ICProperties.FACING_ALL, ICProperties.BOOLEANS[0], ICProperties.BOOLEANS[1], IICOBJModelCallback.PROPERTY, ROTATION);
         setHardness(3.0F);
         setResistance(15.0F);
         lightOpacity = 0;
@@ -41,26 +37,8 @@ public class BlockConnectors extends BlockITTileProvider<BlockType_Connectors> {
         setAllNotNormalBlock();
     }
 
-    @SuppressWarnings("rawtypes") @Override @Nonnull protected BlockStateContainer createBlockState() {
-        BlockStateContainer base = super.createBlockState();
-        IUnlistedProperty[] unlisted = (base instanceof ExtendedBlockState) ? ((ExtendedBlockState) base).getUnlistedProperties().toArray(new IUnlistedProperty[0]) : new IUnlistedProperty[0];
-        unlisted = ICProperties.appendConnections(unlisted);
-        return new ExtendedBlockState(this, base.getProperties().toArray(new IProperty[0]), unlisted);
-    }
-
-    @Override public void neighborChanged(@Nonnull IBlockState state, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull net.minecraft.block.Block blockIn, @Nonnull BlockPos fromPos) {
-        super.neighborChanged(state, world, pos, blockIn, fromPos);
-        TileEntity te = world.getTileEntity(pos);
-
-        if (te instanceof ICTileEntityFittingRedstone) {
-            ICTileEntityFittingRedstone fitting = (ICTileEntityFittingRedstone) te;
-            if (world.isAirBlock(pos.offset(fitting.facing))) {
-                this.dropBlockAsItem(fitting.getWorld(), pos, world.getBlockState(pos), 0);
-                fitting.getWorld().setBlockToAir(pos);
-                return;
-            }
-            if (fitting.isRSInput()) { fitting.rsDirty = true; }
-        }
+    @Override @Nonnull protected BlockStateContainer createBlockState() {
+        return ICProperties.withConnections(this, super.createBlockState());
     }
 
     @SuppressWarnings("deprecation") @Override @Nonnull public IBlockState getStateForPlacement(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull EnumFacing clickedSide, float hitX, float hitY, float hitZ, int meta, @Nonnull EntityLivingBase placer) {

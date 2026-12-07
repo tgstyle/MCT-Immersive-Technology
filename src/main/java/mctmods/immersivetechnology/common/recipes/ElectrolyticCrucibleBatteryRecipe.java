@@ -20,8 +20,6 @@ public class ElectrolyticCrucibleBatteryRecipe extends ICRecipeBase {
     public final FluidStack fluidOutput1;
     public final FluidStack fluidOutput2;
     public final ItemStack itemOutput;
-    int totalProcessTime;
-    int totalProcessEnergy;
 
     public ElectrolyticCrucibleBatteryRecipe(FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidOutput2, ItemStack itemOutput, FluidStack fluidInput0, int energy, int time) {
         this.fluidInput0 = fluidInput0;
@@ -66,8 +64,6 @@ public class ElectrolyticCrucibleBatteryRecipe extends ICRecipeBase {
 
     @Override public int getMultipleProcessTicks() { return 0; }
 
-    @Override public int getTotalProcessEnergy() { return this.totalProcessEnergy; }
-
     @Override public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         nbt.setTag("input0", fluidInput0.writeToNBT(new NBTTagCompound()));
         return nbt;
@@ -77,6 +73,4 @@ public class ElectrolyticCrucibleBatteryRecipe extends ICRecipeBase {
         FluidStack fluidInput0 = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("input0"));
         return findRecipe(fluidInput0);
     }
-
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
 }

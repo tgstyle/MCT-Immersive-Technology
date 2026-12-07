@@ -18,8 +18,6 @@ public class HeatExchangerRecipe extends ICRecipeBase {
     public final FluidStack fluidOutput1;
     public final FluidStack fluidInput0;
     public final FluidStack fluidInput1;
-    int totalProcessTime;
-    int totalProcessEnergy;
 
     public HeatExchangerRecipe(FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidInput0, FluidStack fluidInput1, int energy, int time) {
         this.fluidOutput0 = fluidOutput0;
@@ -70,8 +68,6 @@ public class HeatExchangerRecipe extends ICRecipeBase {
 
     @Override public int getMultipleProcessTicks() { return 0; }
 
-    @Override public int getTotalProcessEnergy() { return this.totalProcessEnergy; }
-
     @Override public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         nbt.setTag("input0", fluidInput0.writeToNBT(new NBTTagCompound()));
         nbt.setTag("input1", fluidInput1.writeToNBT(new NBTTagCompound()));
@@ -83,8 +79,6 @@ public class HeatExchangerRecipe extends ICRecipeBase {
         FluidStack fluidInput1 = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("input1"));
         return findRecipe(fluidInput0, fluidInput1);
     }
-
-    @Override public int getTotalProcessTime() { return this.totalProcessTime; }
 
     static class FluidPair {
         private final Fluid fluid0;

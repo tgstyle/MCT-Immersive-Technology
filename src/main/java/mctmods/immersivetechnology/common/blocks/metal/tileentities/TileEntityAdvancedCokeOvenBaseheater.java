@@ -4,7 +4,6 @@ package mctmods.immersivetechnology.common.blocks.metal.tileentities;
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenSlave;
 import mctmods.immersivetechnology.common.util.ITSounds;
-import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
 import com.immersiveconvergence.ImmersiveConvergence;
@@ -16,8 +15,10 @@ import com.immersiveconvergence.api.energy.IICInternalFluxHandler;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IActiveState;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IDirectionalTile;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IHasDummyBlocks;
+import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IPropertyPassthrough;
 import com.immersiveconvergence.api.network.MessageStopSound;
 import com.immersiveconvergence.api.util.ICFluxStorage;
+import com.immersiveconvergence.api.util.ICMth;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -31,7 +32,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 
-public class TileEntityAdvancedCokeOvenBaseheater extends ICTileEntityBase implements IICInternalFluxHandler, IDirectionalTile, IHasDummyBlocks, IActiveState, ITickable {
+public class TileEntityAdvancedCokeOvenBaseheater extends ICTileEntityBase implements IICInternalFluxHandler, IDirectionalTile, IHasDummyBlocks, IActiveState, IPropertyPassthrough, ITickable {
     private static int cokeOvenConsumption() { return Multiblocks.advancedCokeOvenBaseheater.advancedCokeOvenBaseheater_energy_consumption; }
     public EnumFacing facing = EnumFacing.NORTH;
     public ICFluxStorage energyStorage = new ICFluxStorage(8000);
@@ -43,8 +44,6 @@ public class TileEntityAdvancedCokeOvenBaseheater extends ICTileEntityBase imple
     private boolean isRunning = false;
     @SideOnly(Side.CLIENT) private float fanRotation;
     @SideOnly(Side.CLIENT) private float prevFanRotation;
-
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
 
     @Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket) {
         dummy = nbt.getBoolean("dummy");
@@ -250,8 +249,8 @@ public class TileEntityAdvancedCokeOvenBaseheater extends ICTileEntityBase imple
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             if (player == null) { return; }
             float attenuation = Math.max((float)player.getDistanceSq(getPos().getX() + .5, getPos().getY() + .5, getPos().getZ() + .5) / 8, 1);
-            float level = ITUtils.remapRange(0, 1, 0.5f, 1.0f, soundVolume);
-            ITSounds.advancedCokeOvenFan.PlayRepeating(getPos(), (5 * soundVolume) / attenuation, level);
+            float level = ICMth.remapRange(0, 1, 0.5f, 1.0f, soundVolume);
+            ITSounds.advancedCokeOvenFan.playRepeating(getPos(), (5 * soundVolume) / attenuation, level);
         }
     }
 

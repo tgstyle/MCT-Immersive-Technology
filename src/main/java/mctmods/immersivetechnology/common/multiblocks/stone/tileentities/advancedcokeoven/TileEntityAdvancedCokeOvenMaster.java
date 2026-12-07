@@ -21,7 +21,6 @@ import com.immersiveconvergence.api.util.ICFluidTank;
 import com.immersiveconvergence.api.util.ICInventoryHandler;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.IICInventory;
-import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -66,8 +65,6 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
     final IItemHandler inputHandler = new ICInventoryHandler(1, this, 0, new boolean[]{true}, new boolean[]{false});
     final IItemHandler outputHandler = new ICInventoryHandler(1, this, 1, new boolean[]{false}, new boolean[]{true});
 
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
-
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
         super.readCustomNBT(nbt, descPacket);
         processTimeRemaining = nbt.getInteger("processTimeRemaining");
@@ -94,7 +91,7 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
         BlockPos smokePos = poiWorldPos("smoke0");
         if (!isRunning) { return; }
         Random rand = world.rand;
-        if (ImmersiveTechnology.proxy.skipParticles(rand, smokePos, 64)) { return; }
+        if (ImmersiveConvergence.proxy.skipParticles(rand, smokePos, 64)) { return; }
         ImmersiveTechnology.proxy.addParticle(ITParticleKind.CAMPFIRE_SMOKE, world,
                 smokePos.getX() + 0.5, smokePos.getY() + 0.9, smokePos.getZ() + 0.5,
                 (rand.nextDouble() - 0.5) * 0.0125, 0.05 * ITConfig.Client.particles.colored_smoke_height / Config.SMOKE_HEIGHT_DEFAULT, (rand.nextDouble() - 0.5) * 0.0125, 0F, 0F, 0F);
@@ -112,18 +109,8 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
         else {
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             float attenuation = Math.max((float)player.getDistanceSq(soundPos.getX() + .5, soundPos.getY() + .5, soundPos.getZ() + .5) / 8, 1);
-            ITSounds.advancedCokeOven.PlayRepeating(soundPos, soundVolume / attenuation, 1);
+            ITSounds.advancedCokeOven.playRepeating(soundPos, soundVolume / attenuation, 1);
         }
-    }
-
-    @Override public void disassemble() {
-        if (!world.isRemote) {
-            for (ItemStack stack : inventory) {
-                if (!stack.isEmpty()) { world.spawnEntity(new EntityItem(world, getPos().getX() + .5, getPos().getY() + .5, getPos().getZ() + .5, stack.copy())); }
-            }
-            inventory.clear();
-        }
-        super.disassemble();
     }
 
     private void notifyNearbyClients() {

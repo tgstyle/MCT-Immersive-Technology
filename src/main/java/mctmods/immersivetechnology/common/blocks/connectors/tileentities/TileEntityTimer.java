@@ -44,7 +44,6 @@ public class TileEntityTimer extends ICTileEntityFittingRedstone implements IGui
     private int target = 40;
     private int rotation = 0;
     private EnumFacing inputSide;
-    private transient int outputClient = 0;
 
     @Override public void onLoad() {
         super.onLoad();
@@ -60,7 +59,6 @@ public class TileEntityTimer extends ICTileEntityFittingRedstone implements IGui
         super.writeCustomNBT(nbt, descPacket);
         nbt.setInteger("target", target);
         nbt.setInteger("rotation", rotation);
-        nbt.setInteger("ioMode", ioMode);
         nbt.setInteger("output", isRSOutput() ? lastOutput : 0);
     }
 
@@ -68,8 +66,6 @@ public class TileEntityTimer extends ICTileEntityFittingRedstone implements IGui
         super.readCustomNBT(nbt, descPacket);
         target = nbt.getInteger("target");
         rotation = nbt.getInteger("rotation");
-        ioMode = nbt.getInteger("ioMode");
-        outputClient = nbt.getInteger("output");
         inputSide = computeInputSide();
     }
 
@@ -127,26 +123,9 @@ public class TileEntityTimer extends ICTileEntityFittingRedstone implements IGui
         super.update();
     }
 
-    @Override public boolean isRSInput() { return ioMode == 0; }
-
-    @Override public boolean isRSOutput() { return ioMode == 1; }
-
     @Override public void updateInput(@Nonnull byte[] signals) {
         if (isRSInput() || isRSOutput()) { signals[redstoneChannel] = (byte) Math.max(lastOutput, signals[redstoneChannel]); }
         rsDirty = false;
-    }
-
-    @Override public boolean hammerUseSide(@Nonnull EnumFacing side, @Nonnull EntityPlayer player, float hitX, float hitY, float hitZ) {
-        if (player.isSneaking()) { redstoneChannel = (redstoneChannel + 1) % 16; }
-        else {
-            ioMode = ioMode == 0 ? 1 : 0;
-        }
-        markDirty();
-        networkUpdateValues();
-        onChange();
-        this.markContainingBlockForUpdate(null);
-        world.addBlockEvent(getPos(), this.getBlockType(), 254, 0);
-        return true;
     }
 
     @Override public void receiveMessageFromClient(@Nonnull NBTTagCompound message) {
@@ -173,8 +152,6 @@ public class TileEntityTimer extends ICTileEntityFittingRedstone implements IGui
         double conRadius = cable.getRenderDiameter() / 2;
         return new Vec3d(.5 + side.getXOffset() * (.375 - conRadius), .5 + side.getYOffset() * (.375 - conRadius), .5 + side.getZOffset() * (.375 - conRadius));
     }
-
-    @Override @Nonnull public String getCacheKey(@Nonnull IBlockState object) { return redstoneChannel + ";" + ioMode; }
 
     @Override @Nonnull public String[] getOverlayText(@Nonnull EntityPlayer player, @Nonnull RayTraceResult mop, boolean hammer) {
         if (!hammer) { return new String[0]; }

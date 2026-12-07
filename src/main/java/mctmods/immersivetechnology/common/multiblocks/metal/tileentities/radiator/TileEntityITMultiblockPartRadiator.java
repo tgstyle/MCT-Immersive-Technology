@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.radiator;
 
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.types.BlockType_MetalMultiblock1;
 
 import com.immersiveconvergence.api.ICLib;
@@ -22,7 +23,7 @@ import net.minecraft.world.World;
 public class TileEntityITMultiblockPartRadiator extends MachineTemplateMultiblock<TileEntityRadiatorSlave> {
     public static TileEntityITMultiblockPartRadiator instance = new TileEntityITMultiblockPartRadiator();
 
-    public TileEntityITMultiblockPartRadiator() { super("IT:Radiator", ITShapes.get("radiator"), ICUtils.stateOf(ITContent.blockMetalMultiblock1, BlockType_MetalMultiblock1.RADIATOR), ICUtils.stateOf(ITContent.blockMetalMultiblock1, BlockType_MetalMultiblock1.RADIATOR_SLAVE), 1.1, 3.75, 2.125, 8); }
+    public TileEntityITMultiblockPartRadiator() { super("IT:Radiator", ShapeData.get(ImmersiveTechnology.MODID,"radiator"), ICUtils.stateOf(ITContent.blockMetalMultiblock1, BlockType_MetalMultiblock1.RADIATOR), ICUtils.stateOf(ITContent.blockMetalMultiblock1, BlockType_MetalMultiblock1.RADIATOR_SLAVE), 1.1, 3.75, 2.125, 8); }
 
     @SuppressWarnings("SuspiciousNameCombination") @Override public Set<BlockPos> worldOffsetsFromMaster(EnumFacing facing, boolean mirrored) {
         if (!mirrored) { return super.worldOffsetsFromMaster(facing, false); }

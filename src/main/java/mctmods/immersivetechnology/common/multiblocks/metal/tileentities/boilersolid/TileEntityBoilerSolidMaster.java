@@ -11,6 +11,7 @@ import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRocketryHelper;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
 import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IComparatorOverride;
@@ -159,13 +160,13 @@ public class TileEntityBoilerSolidMaster extends TileEntityBoilerSolidSlave impl
         float attenuation = Math.max((float)player.getDistanceSq(soundPos.getX() + 0.5, soundPos.getY() + 0.5, soundPos.getZ() + 0.5) / 8, 1);
         float volume = (2 * soundVolume) / attenuation;
         if (soundVolume <= 0f || volume <= 0.01f) { ICSoundHandler.stopSound(soundPos); }
-        else { ITSounds.boilerSolid.PlayRepeating(soundPos, volume, soundVolume); }
+        else { ITSounds.boilerSolid.playRepeating(soundPos, volume, soundVolume); }
     }
 
     @SideOnly(Side.CLIENT) public void spawnParticles() {
         BlockPos exhaustPos = poiWorldPos("exhaust0");
         Random rand = world.rand;
-        if (ImmersiveTechnology.proxy.skipParticles(rand, exhaustPos, 64)) { return; }
+        if (ImmersiveConvergence.proxy.skipParticles(rand, exhaustPos, 64)) { return; }
         if (pilotLit) { ImmersiveTechnology.proxy.addParticle(ITParticleKind.FLAME_CUSTOM, world, exhaustPos.getX() + 0.5, exhaustPos.getY() + 0.1, exhaustPos.getZ() + 0.5, rand.nextFloat() * 0.0625f - 0.03125f, 0.0625f, rand.nextFloat() * 0.0625f - 0.03125f, 0, 0, 0); }
         if (pilotLit && heatLevel > pilotHeat() && !isRSDisabled() && consumerHasWater()) { ImmersiveTechnology.proxy.addParticle(ITParticleKind.COLORED_SMOKE, world, exhaustPos.getX() + 0.5, exhaustPos.getY() + 1.25, exhaustPos.getZ() + 0.5, 0, 0.125, 0, 0.2f, 0.2f, 0.2f); }
     }
@@ -176,14 +177,6 @@ public class TileEntityBoilerSolidMaster extends TileEntityBoilerSolidSlave impl
         if (!(te instanceof TileEntityBoilerTankSlave)) { return false; }
         TileEntityBoilerTankMaster tank = ((TileEntityBoilerTankSlave)te).master();
         return tank != null && tank.tanks[0].getFluidAmount() > 0;
-    }
-
-    @Override public void disassemble() {
-        if (!world.isRemote) {
-            for (ItemStack stack : inventory) if (!stack.isEmpty()) { ICUtils.dropStackAtPos(world, getPos(), stack); }
-            inventory.clear();
-        }
-        super.disassemble();
     }
 
     @Override public void update() {

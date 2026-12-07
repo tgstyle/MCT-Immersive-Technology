@@ -13,6 +13,7 @@ import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRocketryHelper;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IComparatorOverride;
@@ -101,7 +102,7 @@ public class TileEntityCoolingTowerMaster extends TileEntityCoolingTowerSlave im
         BlockPos particlePos = poiWorldPos("particle0");
         if (!isRunning) { return; }
         Random rand = world.rand;
-        if (ImmersiveTechnology.proxy.skipParticles(rand, particlePos, 64)) { return; }
+        if (ImmersiveConvergence.proxy.skipParticles(rand, particlePos, 64)) { return; }
         double height = ITConfig.Client.particles.custom_smoke_height;
         for (int i = 0; i < 3; i++) { ImmersiveTechnology.proxy.addParticle(ITParticleKind.SMOKE_CUSTOM, world, particlePos.getX() + .5 + (rand.nextFloat() * 4f - 2f), particlePos.getY() + .5 + rand.nextFloat() * 2f, particlePos.getZ() + .5 + (rand.nextFloat() * 4f - 2f), (rand.nextFloat() - 0.5) * 0.02, (0.01 + rand.nextFloat() * 0.02) * height, (rand.nextFloat() - 0.5) * 0.02, 1F, 1F, 1F); }
     }
@@ -115,7 +116,7 @@ public class TileEntityCoolingTowerMaster extends TileEntityCoolingTowerSlave im
         else {
             EntityPlayer player = ImmersiveTechnology.proxy.getClientPlayer();
             double distance = Math.sqrt(player.getDistanceSq(soundPos.getX() + .5, soundPos.getY() + .5, soundPos.getZ() + .5));
-            ITSounds.coolingTower.PlayRepeating(soundPos, soundVolume * (float)Math.max(1 - distance / 16, 0), 1);
+            ITSounds.coolingTower.playRepeating(soundPos, soundVolume * (float)Math.max(1 - distance / 16, 0), 1);
         }
     }
 
@@ -130,8 +131,6 @@ public class TileEntityCoolingTowerMaster extends TileEntityCoolingTowerSlave im
         buf.writeBoolean(isRunning);
         BinaryTileSyncMessage.sendToAllTracking(world, getPos(), buf);
     }
-
-    public void efficientMarkDirty() { world.getChunk(getPos()).markDirty(); }
 
     @Override public void update() {
         if (!formed) { return; }

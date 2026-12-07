@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarreflector;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DummyRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -19,11 +20,8 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 
 public class TileEntitySolarReflectorSlave extends TileEntityTemplateMultiblock<TileEntitySolarReflectorSlave, ICMultiblockRecipe, TileEntitySolarReflectorMaster> implements ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds {
-    private int loadGrace = 0;
-
     public TileEntitySolarReflectorSlave() {
         super(TileEntityITMultiblockPartSolarReflector.instance, 0, false);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -33,17 +31,13 @@ public class TileEntitySolarReflectorSlave extends TileEntityTemplateMultiblock<
     @Override public void update() {
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        if (!formed) { return; }
-        if (world.isRemote) { return; }
-        if (master() == null) { if (loadGrace++ > 100) { invalidate(); } }
-        else loadGrace = 0;
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntitySolarReflectorMaster master() { return resolveMaster(TileEntitySolarReflectorMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("solar_reflector"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"solar_reflector"); }
 
     @Override protected boolean useMirroredShape() { return false; }
 

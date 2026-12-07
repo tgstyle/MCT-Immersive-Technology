@@ -1,7 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.distiller;
 
 import mctmods.immersivetechnology.common.gui.ITGUI;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DistillerRecipe;
 import mctmods.immersivetechnology.common.util.ITUtils;
 
@@ -33,11 +34,9 @@ public class TileEntityDistillerSlave extends TileEntityTemplateMultiblock<TileE
     private static final boolean[] OUTPUT_INSERT = new boolean[5];
     private static final boolean[] OUTPUT_EXTRACT = {false, true, false, true, true};
 
-    private int loadGrace = 0;
 
     public TileEntityDistillerSlave() {
         super(TileEntityITMultiblockPartDistiller.instance, 16000, true);
-        this.shouldDropInventory = false;
     }
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
@@ -45,19 +44,16 @@ public class TileEntityDistillerSlave extends TileEntityTemplateMultiblock<TileE
     @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.writeCustomNBT(nbt, descPacket); }
 
     @Override public void update() {
-        if (!formed) { loadGrace = 0; return; }
+        if (!formed) { return; }
         if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
         super.update();
-        TileEntityDistillerMaster m = master();
-        if (m == null) { if (loadGrace++ > 20) { invalidate(); } }
-        else { loadGrace = 0; }
     }
 
     @Override public boolean isDummy() { return true; }
 
     @Override public TileEntityDistillerMaster master() { return resolveMaster(TileEntityDistillerMaster.class); }
 
-    @Override protected GenericShape getShapeGetter() { return ITShapes.get("distiller"); }
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"distiller"); }
 
     @Override public NonNullList<ItemStack> getInventory() {
         TileEntityDistillerMaster m = master();
