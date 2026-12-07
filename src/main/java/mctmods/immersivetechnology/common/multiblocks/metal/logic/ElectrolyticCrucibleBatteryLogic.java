@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ElectrolyticCrucibleBatteryRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
@@ -13,6 +13,7 @@ import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -84,7 +85,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
     private static List<RelativeBlockFace> OUTPUT_FACINGS;
     private static List<BlockPos> FLUID_OUTPUT_POIS;
 
-    static { ITShapes.readPois("electrolytic_crucible_battery", ElectrolyticCrucibleBatteryLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID,"electrolytic_crucible_battery", ElectrolyticCrucibleBatteryLogic::loadPois); }
 
     @Override public List<BlockPos> getOutputPositions() { return FLUID_OUTPUT_POIS; }
 
@@ -182,7 +183,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("electrolytic_crucible_battery").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"electrolytic_crucible_battery").getter; }
 
     public static class State implements IDisplaySyncState, IProcessContext.IProcessContextInMachine<ElectrolyticCrucibleBatteryRecipe>, IDataReloadAware {
         public final BiFunction<Level, FluidStack, RecipeHolder<ElectrolyticCrucibleBatteryRecipe>> recipeGetter = RecipeCache.cached(ElectrolyticCrucibleBatteryRecipe::findRecipe);

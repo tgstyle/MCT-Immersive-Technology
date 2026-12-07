@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.MeltingRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
@@ -12,6 +12,7 @@ import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -89,7 +90,7 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
     private static RelativeBlockFace INPUT_FLUID_FACING;
     private static RelativeBlockFace OUTPUT_FLUID_FACING;
 
-    static { ITShapes.readPois("melting_crucible", MeltingCrucibleLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID,"melting_crucible", MeltingCrucibleLogic::loadPois); }
 
     @Override public List<BlockPos> getOutputPositions() { return FLUID_OUTPUT_POIS; }
 
@@ -218,7 +219,7 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("melting_crucible").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"melting_crucible").getter; }
 
     public static class State implements IDisplaySyncState, IProcessContext.IProcessContextInMachine<MeltingRecipe>, IDataReloadAware {
         public final BiFunction<Level, FluidStack, MeltingRecipe> recipeGetter = RecipeCache.cached(MeltingRecipe::findRecipe);

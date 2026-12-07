@@ -1,11 +1,12 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.block.BlockInterfaces;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.block.IMBOverlayText;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
@@ -63,7 +64,7 @@ public class SteelSheetmetalTankLogic implements IMultiblockLogic<SteelSheetmeta
     public static int COMPARATOR_HEIGHT;
     private static Set<BlockPos> LADDER_POSITIONS;
 
-    static { ITShapes.readPois("steel_sheetmetal_tank", SteelSheetmetalTankLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID,"steel_sheetmetal_tank", SteelSheetmetalTankLogic::loadPois); }
 
     @Override public boolean isLadderPos(BlockPos posInMB) { return LADDER_POSITIONS.contains(posInMB); }
 
@@ -192,7 +193,7 @@ public class SteelSheetmetalTankLogic implements IMultiblockLogic<SteelSheetmeta
 
     @Override @Nullable public List<Component> getOverlayText(State state, Player player, boolean hammer) { return ICFluidUtils.isFluidRelatedItemStack(player.getItemInHand(InteractionHand.MAIN_HAND)) ? List.of(ICFluidUtils.formatFluidStack(state.tank.getFluid())) : null; }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType forType) { return ITShapes.get("steel_sheetmetal_tank").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType forType) { return ShapeData.get(Reference.class, Reference.MODID,"steel_sheetmetal_tank").getter; }
 
     @Override public ItemInteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) {
         if (!ICFluidUtils.interactWithFluidHandler(player, hand, ctx.getState().tank)) { return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION; }

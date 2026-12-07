@@ -42,7 +42,7 @@ public class BlockLoot extends BlockLootSubProvider {
         add(ModBlocks.Metal.ORE_MAGNESIUM.get(), createOreDrop(ModBlocks.Metal.ORE_MAGNESIUM.get(), ModItems.RAW_MAGNESIUM.get()));
         add(ModBlocks.Metal.DEEPSLATE_ORE_MAGNESIUM.get(), createOreDrop(ModBlocks.Metal.DEEPSLATE_ORE_MAGNESIUM.get(), ModItems.RAW_MAGNESIUM.get()));
         dropSelf(ModBlocks.Stone.REINFORCED_COKE_BRICK.get());
-        dropSelf(ModBlocks.Stone.SLAB_REINFORCED_COKE_BRICK.get());
+        add(ModBlocks.Stone.SLAB_REINFORCED_COKE_BRICK.get(), createSlabItemTable(ModBlocks.Stone.SLAB_REINFORCED_COKE_BRICK.get()));
         ModBlocks.NEEDS_IE.forEach(entry -> add(entry.get(), LootTable.lootTable().withPool(createPoolBuilder().add(TagEntry.tagContents(ModItemTags.drops(entry))))));
         registerMultiblocksNoDrop();
     }

@@ -2,7 +2,7 @@ package mctmods.immersivetechnology.common.multiblocks.stone.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseHeaterBlockEntity;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeOvenRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Particles;
@@ -12,6 +12,7 @@ import mctmods.immersivetechnology.core.util.ItemOutputs;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.crafting.ICCokeOvenRecipe;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
@@ -88,7 +89,7 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
     public static BlockPos BASEHEATER0_POI;
     public static BlockPos BASEHEATER1_POI;
 
-    static { ITShapes.readPois("advanced_coke_oven", AdvancedCokeOvenLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID,"advanced_coke_oven", AdvancedCokeOvenLogic::loadPois); }
 
     public static int tankCapacity() { return ServerConfig.advancedCokeOvenTankCapacity; }
 
@@ -159,7 +160,7 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("advanced_coke_oven").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"advanced_coke_oven").getter; }
 
     @Override public ItemInteractionResult click(IMultiblockContext<State> ctx, BlockPos posInMultiblock, Player player, InteractionHand hand, BlockHitResult absoluteHit, boolean isClient) { return ItemInteractionResult.SUCCESS; }
 

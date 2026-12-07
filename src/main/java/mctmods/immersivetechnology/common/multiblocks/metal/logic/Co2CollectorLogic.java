@@ -1,12 +1,13 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.ModFluids;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 
 import com.immersiveconvergence.api.capability.ExhaustCapabilities;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.capability.IExhaustReceiver;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
@@ -46,7 +47,7 @@ public class Co2CollectorLogic implements IMultiblockLogic<Co2CollectorLogic.Sta
     private static CapabilityPosition CO2_OUT;
     private static List<RelativeBlockFace> OUTPUT_FACINGS;
 
-    static { ITShapes.readPois("co2_collector", Co2CollectorLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID,"co2_collector", Co2CollectorLogic::loadPois); }
 
     @Override public List<BlockPos> getOutputPositions() { return OUTPUT_POSITIONS; }
 
@@ -84,7 +85,7 @@ public class Co2CollectorLogic implements IMultiblockLogic<Co2CollectorLogic.Sta
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("co2_collector").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"co2_collector").getter; }
 
     public static class State implements IDisplaySyncState, IExhaustReceiver {
         public final MarkableFluidTank flue;

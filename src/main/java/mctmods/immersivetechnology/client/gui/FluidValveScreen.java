@@ -6,6 +6,7 @@ import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.network.PacketHandler;
 import mctmods.immersivetechnology.core.util.TranslationKey;
 
+import com.immersiveconvergence.api.client.gui.ICNumericTextFields;
 import com.immersiveconvergence.api.network.MessageTileSync;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -36,26 +37,18 @@ public class FluidValveScreen extends AbstractContainerScreen<FluidValveMenu> {
         this.titleLabelY = -1000;
     }
 
-    private boolean isValidInput(String s) {
-        if (s.isEmpty() || s.equals("-")) { return true; }
-        try {
-            Integer.parseInt(s);
-            return true;
-        } catch (NumberFormatException e) { return false; }
-    }
-
     @Override public void init() {
         super.init();
         packetLimitField = new EditBox(font, leftPos + 23, topPos + 30, 50, 9, Component.empty());
-        packetLimitField.setFilter(this::isValidInput);
+        packetLimitField.setFilter(ICNumericTextFields::isValidInt);
         packetLimitField.setBordered(false);
         addRenderableWidget(packetLimitField);
         timeLimitField = new EditBox(font, leftPos + 23, topPos + 48, 50, 9, Component.empty());
-        timeLimitField.setFilter(this::isValidInput);
+        timeLimitField.setFilter(ICNumericTextFields::isValidInt);
         timeLimitField.setBordered(false);
         addRenderableWidget(timeLimitField);
         keepSizeField = new EditBox(font, leftPos + 23, topPos + 66, 50, 9, Component.empty());
-        keepSizeField.setFilter(this::isValidInput);
+        keepSizeField.setFilter(ICNumericTextFields::isValidInt);
         keepSizeField.setBordered(false);
         addRenderableWidget(keepSizeField);
         addRenderableWidget(Button.builder(Component.translatable(TranslationKey.GUI_APPLY.location), btn -> apply()).bounds(leftPos + (imageWidth / 2 - 20), topPos + 90, 40, 20).build());
@@ -82,11 +75,11 @@ public class FluidValveScreen extends AbstractContainerScreen<FluidValveMenu> {
 
     private void apply() {
         String plStr = packetLimitField.getValue();
-        int pl = plStr.isEmpty() || plStr.equals("-") ? -1 : Integer.parseInt(plStr);
+        int pl = plStr.isEmpty() || plStr.equals("-") ? -1 : ICNumericTextFields.parseInt(plStr);
         String tlStr = timeLimitField.getValue();
-        int tl = tlStr.isEmpty() || tlStr.equals("-") ? -1 : Integer.parseInt(tlStr);
+        int tl = tlStr.isEmpty() || tlStr.equals("-") ? -1 : ICNumericTextFields.parseInt(tlStr);
         String ksStr = keepSizeField.getValue();
-        int ks = ksStr.isEmpty() || ksStr.equals("-") ? -1 : Integer.parseInt(ksStr);
+        int ks = ksStr.isEmpty() || ksStr.equals("-") ? -1 : ICNumericTextFields.parseInt(ksStr);
         CompoundTag message = new CompoundTag();
         message.putInt("packetLimit", pl);
         message.putInt("timeLimit", tl);

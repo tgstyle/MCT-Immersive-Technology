@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerTankRecipe;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.StyleNOXRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
@@ -12,6 +12,7 @@ import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -77,7 +78,7 @@ public class StyleNOXLogic implements IMultiblockLogic<StyleNOXLogic.State>, ISe
     private static List<RelativeBlockFace> STEAM_OUTPUT_FACINGS;
     private static BlockPos SOUND_POI;
 
-    static { ITShapes.readPois("stylenox", StyleNOXLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID,"stylenox", StyleNOXLogic::loadPois); }
 
     public static int energyCapacity() { return ServerConfig.stylenoxEnergyCapacity; }
 
@@ -267,7 +268,7 @@ public class StyleNOXLogic implements IMultiblockLogic<StyleNOXLogic.State>, ISe
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("stylenox").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"stylenox").getter; }
 
     public static class State implements IDisplaySyncState, IDataReloadAware {
         public final RedstoneControl.RSState rsState = RedstoneControl.RSState.enabledByDefault();

@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.stone.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.stone.recipe.CoolingTowerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Particles;
@@ -13,6 +13,7 @@ import mctmods.immersivetechnology.core.util.ProcessUtils;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
@@ -57,7 +58,7 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
     public static BlockPos SOUND_POI;
     public static BlockPos COMPARATOR_POI;
 
-    static { ITShapes.readPois("cooling_tower", CoolingTowerLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID,"cooling_tower", CoolingTowerLogic::loadPois); }
 
     public static int inputTankCapacity() { return ServerConfig.coolingTowerInputTankCapacity; }
 
@@ -172,7 +173,7 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
 
     @Override public CoolingTowerLogic.State createInitialState(IInitialMultiblockContext<CoolingTowerLogic.State> ctx) { return new State(ctx); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("cooling_tower").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"cooling_tower").getter; }
 
     private record CombinedInputFluidHandler(MarkableFluidTank tankA, MarkableFluidTank tankB, Runnable onChange) implements IFluidHandler {
         @Override public int getTanks() { return 2; }

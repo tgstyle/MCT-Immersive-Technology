@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.ITShapes;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.util.EnergyPush;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
@@ -8,6 +8,7 @@ import mctmods.immersivetechnology.core.util.MirrorAnimation;
 import mctmods.immersivetechnology.core.util.SunTracking;
 
 import com.immersiveconvergence.api.energy.ICEnergyStorage;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
@@ -44,7 +45,7 @@ public class SolarCollectorLogic implements IMultiblockLogic<SolarCollectorLogic
     private static List<BlockPos> ENERGY_POIS;
     private static RelativeBlockFace ENERGY_FACING;
 
-    static { ITShapes.readPois("solar_collector", SolarCollectorLogic::loadPois); }
+    static { ShapeData.readPois(Reference.class, Reference.MODID,"solar_collector", SolarCollectorLogic::loadPois); }
 
     public static int energyPerTick(int section) { return section * ServerConfig.solarCollectorEnergyPerSection; }
 
@@ -102,7 +103,7 @@ public class SolarCollectorLogic implements IMultiblockLogic<SolarCollectorLogic
 
     @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(); }
 
-    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ITShapes.get("solar_collector").getter; }
+    @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"solar_collector").getter; }
 
     @Override public void registerCapabilities(IMultiblockComponent.CapabilityRegistrar<State> register) {
         register.register(Capabilities.EnergyStorage.BLOCK, (state, position) -> {
