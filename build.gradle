@@ -5,24 +5,24 @@ import java.security.MessageDigest
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.140'
+    id 'net.neoforged.moddev'
     id 'idea'
-    id 'org.jetbrains.gradle.plugin.idea-ext' version '1.1.6'
+    id 'org.jetbrains.gradle.plugin.idea-ext'
     id 'eclipse'
 }
 
 class JarStamp {
-    static String hash(Set<File> files, File versionProps, File root) {
+    static String hash(Set<File> files, List<File> versionProps, File root) {
         def digest = MessageDigest.getInstance('SHA-256')
         files.sort { it.path }.each { File file ->
             digest.update(root.toPath().relativize(file.toPath()).toString().getBytes('UTF-8'))
             digest.update(file.bytes)
         }
-        versionProps.readLines().findAll { !it.startsWith('#') && !it.startsWith('build_number=') }.sort().each { digest.update(it.getBytes('UTF-8')) }
+        versionProps.collectMany { it.readLines() }.findAll { !it.startsWith('#') && !it.startsWith('build_number=') }.sort().each { digest.update(it.getBytes('UTF-8')) }
         digest.digest().encodeHex().toString()
     }
 
-    static boolean changed(Set<File> files, File versionProps, File root, File stamp) { !stamp.isFile() || stamp.text != hash(files, versionProps, root) }
+    static boolean changed(Set<File> files, List<File> versionProps, File root, File stamp) { !stamp.isFile() || stamp.text != hash(files, versionProps, root) }
 }
 
 gradle.projectsEvaluated {
@@ -36,14 +36,16 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
+def versionProps = new Properties()
+def commonProps = file('../common/common-1.21.1.properties')
+commonProps.withInputStream { versionProps.load(it) }
+file('version.properties').withInputStream { versionProps.load(it) }
+
 configurations.configureEach {
     resolutionStrategy {
-        force 'com.google.guava:guava:32.1.3-jre'
+        force "com.google.guava:guava:${versionProps['version_guava']}"
     }
 }
-
-def versionProps = new Properties()
-file('version.properties').withInputStream { versionProps.load(it) }
 
 def gradleProps = new Properties()
 file('gradle.properties').withInputStream { gradleProps.load(it) }
@@ -57,13 +59,13 @@ def newVersion = "${baseVersion}-b${nextBuild}-${stage}"
 version = newVersion
 ext.version_buildnumber = nextBuild
 ext.stage = stage
-ext.version_dualcodecs = versionProps.getProperty('version_dualcodecs') ?: '2.0.1'
+ext.version_dualcodecs = versionProps['version_dualcodecs']
 
 println "-> build.gradle applying version: $version (build ${nextBuild})"
 
 group = 'mctmods.immersivetechnology'
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(versionProps['version_java'] as int)
 
 tasks.withType(Jar).configureEach {
     zip64 = true
@@ -93,6 +95,8 @@ ext {
     mod_authors = gradleProps['mod_authors']
     mod_description = gradleProps['mod_description']
 }
+
+versionProps.stringPropertyNames().findAll { !ext.has(it) && !project.hasProperty(it) }.each { ext.set(it, versionProps[it]) }
 
 def version_replaces = [
         'version'         : project.version,
@@ -290,7 +294,7 @@ def customGradle = rootProject.file('custom.gradle')
 if (customGradle.exists()) apply from: customGradle
 
 def stampInputs = files(sourceSets.main.java.srcDirs, sourceSets.main.resources.srcDirs, file('build.gradle'), file('gradle.properties'), customGradle.exists() ? customGradle : [], icJar == null ? [] : icJar).asFileTree
-def stampProps = file('version.properties')
+def stampProps = [commonProps, file('version.properties')]
 def stampRoot = rootDir
 def stampFile = layout.buildDirectory.file('jar-inputs.sha256')
 def builtJar = layout.buildDirectory.file("libs/MCT-ImmersiveTechnology-${version_minecraft}-${baseVersion}-b${currentBuild}-${stage}.jar")
