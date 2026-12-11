@@ -6,8 +6,8 @@ plugins {
     id 'java-library'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev.legacyforge' version '2.0.140'
-    id 'org.jetbrains.gradle.plugin.idea-ext' version '1.1.6'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'org.jetbrains.gradle.plugin.idea-ext'
     id 'eclipse'
 }
 
@@ -25,14 +25,16 @@ class JarStamp {
     static boolean changed(Set<File> files, File versionProps, File root, File stamp) { !stamp.isFile() || stamp.text != hash(files, versionProps, root) }
 }
 
+def versionProps = new Properties()
+def commonProps = file('../common/common-1.20.1.properties')
+commonProps.withInputStream { versionProps.load(it) }
+file('version.properties').withInputStream { versionProps.load(it) }
+
 configurations.configureEach {
     resolutionStrategy {
-        force 'com.google.guava:guava:32.1.3-jre'
+        force "com.google.guava:guava:${versionProps['version_guava']}"
     }
 }
-
-def versionProps = new Properties()
-file('version.properties').withInputStream { versionProps.load(it) }
 
 def gradleProps = new Properties()
 file('gradle.properties').withInputStream { gradleProps.load(it) }
@@ -45,7 +47,7 @@ println "-> build.gradle applying version: $version (build ${version_buildnumber
 
 group = 'mctmods.immersivetechnology'
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.toolchain.languageVersion = JavaLanguageVersion.of(versionProps['version_java'] as int)
 
 tasks.withType(Jar).configureEach {
     zip64 = true
@@ -113,6 +115,11 @@ ext {
     mod_name = gradleProps['mod_name']
     mod_authors = gradleProps['mod_authors']
     mod_description = gradleProps['mod_description']
+}
+versionProps.stringPropertyNames().each { key ->
+    if (!ext.has(key)) {
+        ext.set(key, versionProps.getProperty(key))
+    }
 }
 
 def version_replaces = { [
@@ -271,6 +278,7 @@ dependencies {
     modCompileOnly "mezz.jei:jei-${version_minecraft}-common-api:${version_jei}"
 
     modImplementation "mezz.jei:jei-${version_minecraft}-forge:${version_jei}"
+    modRuntimeOnly "net.mezzdev.config:mezz_config-${version_minecraft}-forge:${versionProps['version_mezz_config']}"
 
     modImplementation "curse.maven:${version_ie_curse}"
     modImplementation "curse.maven:${version_engineered_schematics_curse}"
@@ -303,7 +311,7 @@ if (customGradle.exists()) {
     apply from: customGradle
 }
 
-def stampInputs = files(sourceSets.main.java.srcDirs, sourceSets.main.resources.srcDirs, file('build.gradle'), file('gradle.properties'), customGradle.exists() ? customGradle : [], icJar == null ? [] : icJar, ifJar == null ? [] : ifJar).asFileTree
+def stampInputs = files(sourceSets.main.java.srcDirs, sourceSets.main.resources.srcDirs, file('build.gradle'), file('gradle.properties'), commonProps, customGradle.exists() ? customGradle : [], icJar == null ? [] : icJar, ifJar == null ? [] : ifJar).asFileTree
 def stampProps = file('version.properties')
 def stampRoot = rootDir
 def stampFile = layout.buildDirectory.file('jar-inputs.sha256')
