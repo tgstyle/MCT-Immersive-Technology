@@ -3,7 +3,7 @@ import java.security.MessageDigest
 plugins {
     id 'idea'
     id 'java'
-    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
+    id 'com.gtnewhorizons.retrofuturagradle'
 }
 
 class JarStamp {
@@ -92,13 +92,13 @@ base { archivesName = modarchivename }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(8)
+        languageVersion = JavaLanguageVersion.of(common.jdkv_version)
         vendor = JvmVendorSpec.ADOPTIUM
     }
 }
 
 minecraft {
-    mcVersion = '1.12.2'
+    mcVersion = common.mcversion
     mcpMappingChannel = 'stable'
     mcpMappingVersion = common.mcp_mappings.toString().split('-')[0]
     username = 'TGstyle'
@@ -165,7 +165,7 @@ dependencies {
     compileOnly(rfg.deobf("curse.maven:${common.advr_version}") as String)
     compileOnly(rfg.deobf("curse.maven:${common.libv_version}") as String)
     compileOnly(rfg.deobf("curse.maven:${common.opcm_version}") as String)
-    compileOnly(rfg.deobf('org.squiddev:cc-tweaked-1.12.2:1.89.2') as String)
+    compileOnly(rfg.deobf(common.ccwk_version) as String)
 
     compileOnly(rfg.deobf("${common.crft_version}") as String)
     compileOnly(rfg.deobf("${common.zens_version}") as String)
@@ -183,10 +183,10 @@ dependencies {
 
     clientRuntime(rfg.deobf("curse.maven:${common.bf3r_version}") as String)
 
-    annotationProcessor 'org.ow2.asm:asm-debug-all:5.2'
-    annotationProcessor 'com.google.guava:guava:32.1.2-jre'
-    annotationProcessor 'com.google.code.gson:gson:2.8.9'
-    String mixinBooter = modUtils.enableMixins('zone.rong:mixinbooter:10.7', 'mixins.immersivetech.refmap.json')
+    annotationProcessor common.asmd_version
+    annotationProcessor common.guav_version
+    annotationProcessor common.gson_version
+    String mixinBooter = modUtils.enableMixins(common.mxbt_version, 'mixins.immersivetech.refmap.json')
     api(mixinBooter) { transitive = false }
     annotationProcessor(mixinBooter) { transitive = false }
 }

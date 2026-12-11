@@ -1,4 +1,10 @@
 pluginManagement {
+    def common = new Properties()
+    new File(settingsDir, '../common/common-1.12.properties').withInputStream { common.load(it) }
+    plugins {
+        id 'com.gtnewhorizons.retrofuturagradle' version common.getProperty('rfgr_version')
+        id 'org.gradle.toolchains.foojay-resolver-convention' version common.getProperty('fooj_version')
+    }
     repositories {
         maven {
             name = 'GTNH Maven'
@@ -10,7 +16,7 @@ pluginManagement {
 }
 
 plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    id 'org.gradle.toolchains.foojay-resolver-convention'
 }
 
 rootProject.name = 'MCT-ImmersiveTechnology'
