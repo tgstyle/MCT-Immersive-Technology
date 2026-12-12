@@ -1,19 +1,20 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.DistillerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -21,6 +22,7 @@ import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.IProcessContext;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -113,7 +115,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         RecipeHolder<DistillerRecipe> recipeHolder = state.lastRecipeCache;
         FluidStack currentFluid = state.tanks.input().getFluid();
         if (recipeHolder == null || !recipeHolder.value().matches(currentFluid)) {
-            recipeHolder = state.recipeGetter.apply(ctx.getLevel().getRawLevel(), currentFluid);
+            recipeHolder = state.miss.find(ctx.getLevel().getRawLevel(), currentFluid, state.recipeGetter);
             state.lastRecipeCache = recipeHolder;
         }
         state.active = state.processor.tickServer(state, ctx.getLevel(), state.rsState.isEnabled(ctx));
@@ -140,7 +142,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(REDSTONE_POI));
         state.lastComparatorValue = newComparatorValue;
         boolean update = activeChanged || energyChanged || tanksChanged || inventoryChanged || percentChanged || comparatorChanged;
-        if (update) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, update);
     }
 
     private void tryEnqueueProcess(State state, Level level, RecipeHolder<DistillerRecipe> recipeHolder) {
@@ -182,6 +184,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"distiller").getter; }
 
     public static class State implements IDisplaySyncState, IProcessContext.IProcessContextInMachine<DistillerRecipe>, IDataReloadAware {
+        public final ITRecipeMiss miss = new ITRecipeMiss();
         public final BiFunction<Level, FluidStack, RecipeHolder<DistillerRecipe>> recipeGetter = RecipeCache.cached(DistillerRecipe::findRecipe);
         public final RedstoneControl.RSState rsState = RedstoneControl.RSState.enabledByDefault();
         public final TankPair tanks;
@@ -201,11 +204,11 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         public int processPercent = -1;
         public int lastComparatorValue = -1;
         public RecipeHolder<DistillerRecipe> lastRecipeCache;
+        private final SyncFlag syncFlag = new SyncFlag();
 
         public State(IInitialMultiblockContext<State> ctx) {
             Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); this.tanksDirty = true; this.inventoryDirty = true; };
+            Runnable onChanged = () -> { syncFlag.mark(); this.tanksDirty = true; this.inventoryDirty = true; };
             this.tanks = new TankPair(v -> { onChanged.run(); this.tanksDirty = true; }, inputTankCapacity(), outputTankCapacity());
             this.tankArray = new IFluidTank[]{tanks.input(), tanks.output()};
             inventory = new ConstrainedItemHandler(
@@ -218,8 +221,8 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
                     ),
                     () -> { onChanged.run(); this.inventoryDirty = true; }
             );
-            this.inputCap = new MultiTankFluidHandler(tanks.input(), false, true, () -> { onChanged.run(); this.tanksDirty = true; });
-            this.outputCap = new MultiTankFluidHandler(tanks.output(), true, false, () -> { onChanged.run(); this.tanksDirty = true; });
+            this.inputCap = new MultiTankFluidHandler(tanks.input(), false, true, null);
+            this.outputCap = new MultiTankFluidHandler(tanks.output(), true, false, null);
             this.invCap = inventory;
             this.energy = new SyncEnergyStorage(energyCapacity(), energyMaxIo(), onChanged);
             this.processor = new MultiblockProcessor.InMachineProcessor<>(1, 0f, 1, markDirty, DistillerRecipe.RECIPES::getById);
@@ -236,7 +239,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
             bindOutputs(ctx);
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; bindOutputs(context); }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; miss.clear(); bindOutputs(context); }
 
         private void bindOutputs(IInitialMultiblockContext<?> context) { this.outputRef = context.getCapabilityAt(Capabilities.ItemHandler.BLOCK, ITEM_OUTPUT_POI); }
 

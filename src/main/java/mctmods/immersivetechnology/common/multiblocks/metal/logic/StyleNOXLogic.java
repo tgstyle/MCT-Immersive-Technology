@@ -6,6 +6,7 @@ import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerTankRec
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.StyleNOXRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
@@ -117,7 +118,7 @@ public class StyleNOXLogic implements IMultiblockLogic<StyleNOXLogic.State>, ISe
         state.fuelDown = newFuelDown;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(REDSTONE_POI));
         state.lastComparatorValue = newComparatorValue;
-        if (wasActive != state.active || wasReactorState != state.reactorState || prevEnergy != state.energy.getEnergyStored() || (!prevTanksDirty && state.tanksDirty) || (!prevInventoryDirty && state.inventoryDirty) || comparatorChanged || rodsChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, wasActive != state.active || wasReactorState != state.reactorState || prevEnergy != state.energy.getEnergyStored() || (!prevTanksDirty && state.tanksDirty) || (!prevInventoryDirty && state.inventoryDirty) || comparatorChanged || rodsChanged);
     }
 
     private void tickIdle(State state, Level level, boolean rsEnabled) {
@@ -266,7 +267,7 @@ public class StyleNOXLogic implements IMultiblockLogic<StyleNOXLogic.State>, ISe
         if (!state.loadedFuel.isEmpty()) { drop.accept(state.loadedFuel); }
     }
 
-    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
+    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(); }
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"stylenox").getter; }
 
@@ -302,21 +303,19 @@ public class StyleNOXLogic implements IMultiblockLogic<StyleNOXLogic.State>, ISe
         public float animation_fuelPosition = 0f;
         public float animation_fuelPrev = 0f;
         private BooleanSupplier isSoundPlaying = () -> false;
+        private final SyncFlag syncFlag = new SyncFlag();
 
-        public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
+        public State() {
             Runnable onChanged = () -> {
-                markDirty.run();
-                sync.run();
+                syncFlag.mark();
                 this.tanksDirty = true;
                 this.inventoryDirty = true;
             };
             this.tanks = new StyleNOXTank(v -> onChanged.run());
             this.inventory = new FuelChannelHandler(onChanged);
-            this.waterInputCap = new MultiTankFluidHandler(tanks.water(), false, true, onChanged);
-            this.steamOutputCap = new MultiTankFluidHandler(tanks.steam(), true, false, onChanged);
-            this.co2InputCap = new MultiTankFluidHandler(tanks.co2(), false, true, onChanged);
+            this.waterInputCap = new MultiTankFluidHandler(tanks.water(), false, true, null);
+            this.steamOutputCap = new MultiTankFluidHandler(tanks.steam(), true, false, null);
+            this.co2InputCap = new MultiTankFluidHandler(tanks.co2(), false, true, null);
             this.energy = new SyncEnergyStorage(energyCapacity(), onChanged);
         }
 

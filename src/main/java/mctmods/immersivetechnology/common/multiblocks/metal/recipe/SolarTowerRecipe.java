@@ -9,6 +9,7 @@ import com.immersiveconvergence.api.crafting.ICRecipeSerializer;
 import com.immersiveconvergence.api.crafting.ICTagOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
@@ -50,6 +51,11 @@ public class SolarTowerRecipe extends ICMultiblockRecipe implements ISolarRecipe
     @Nullable public static SolarTowerRecipe findRecipe(Level level, FluidStack fluid, @Nullable SolarTowerRecipe hint) {
         if (fluid == null || fluid.isEmpty()) { return null; }
         return RECIPES.find(level, recipe -> recipe.matches(fluid) && fluid.getAmount() >= recipe.getInputAmount(), hint);
+    }
+
+    @Nullable public static RecipeHolder<SolarTowerRecipe> findRecipeHolder(Level level, FluidStack fluid, @Nullable RecipeHolder<SolarTowerRecipe> hint) {
+        if (fluid == null || fluid.isEmpty()) { return null; }
+        return RECIPES.findHolder(level, recipe -> recipe.matches(fluid) && fluid.getAmount() >= recipe.getInputAmount(), hint);
     }
 
     @Override protected ICRecipeSerializer<?> getICSerializer() { return SERIALIZER.get(); }

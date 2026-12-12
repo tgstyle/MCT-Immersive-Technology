@@ -1,18 +1,19 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.MeltingRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -20,6 +21,7 @@ import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.IProcessContext;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -117,7 +119,8 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
 
         Level level = ctx.getLevel().getRawLevel();
         FluidStack fs = state.tanks.input().getFluid();
-        MeltingRecipe recipe = fs.getAmount() > 0 ? state.recipeGetter.apply(level, fs) : null;
+        RecipeHolder<MeltingRecipe> holder = fs.getAmount() > 0 ? state.miss.find(level, fs, state.recipeHolderGetter) : null;
+        MeltingRecipe recipe = holder != null ? holder.value() : null;
 
         if (state.activeRecipe == null && state.activeRecipeId != null) { state.activeRecipe = MeltingRecipe.RECIPES.getById(level, state.activeRecipeId); }
         MultiblockProcess<MeltingRecipe, ?> running = state.processor.getQueue().isEmpty() ? null : state.processor.getQueue().getFirst();
@@ -128,7 +131,6 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
         }
         else if (state.activeRecipe == null || !state.activeRecipe.matches(fs)) {
             state.activeRecipe = recipe;
-            RecipeHolder<MeltingRecipe> holder = MeltingRecipe.RECIPES.findHolder(level, r -> r == recipe, null);
             state.activeRecipeId = holder != null ? holder.id() : null;
         }
 
@@ -141,7 +143,7 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
         boolean canProcess = shouldRun && state.activeRecipe != null && state.heatLevel >= state.activeRecipe.requiredTemp;
         state.active = state.processor.tickServer(state, ctx.getLevel(), canProcess);
 
-        if (state.activeRecipe != null && recipe != null) { tryEnqueueProcess(state, level, fs); }
+        if (state.activeRecipe != null && recipe != null) { tryEnqueueProcess(state, level, holder); }
 
         FluidContainers.emptyBucket(state.tanks.input(), state.inventory, SLOT_INPUT_FILLED, SLOT_INPUT_EMPTY);
         ICFluidUtils.fillFluidContainer(state.tanks.output(), SLOT_OUTPUT_EMPTY, SLOT_OUTPUT_FILLED, state.inventory);
@@ -164,7 +166,7 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
         state.lastComparatorValue = newComparatorValue;
         boolean update = activeChanged || energyChanged || tanksChanged || percentChanged || comparatorChanged;
 
-        if (update) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, update);
     }
 
     private void heatLogic(IMultiblockContext<State> ctx, boolean heating, State state) {
@@ -185,10 +187,8 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
         return (1 / heatLost) * heatLossMultiplier();
     }
 
-    private void tryEnqueueProcess(State state, Level level, FluidStack currentInput) {
+    private void tryEnqueueProcess(State state, Level level, RecipeHolder<MeltingRecipe> recipeHolder) {
         if (state.processor.getQueueSize() >= state.processor.getMaxQueueSize()) { return; }
-        RecipeHolder<MeltingRecipe> recipeHolder = state.recipeHolderGetter.apply(level, currentInput);
-        if (recipeHolder == null) { return; }
         MeltingRecipe recipe = recipeHolder.value();
         if (state.heatLevel < recipe.requiredTemp) { return; }
         FluidStack inputFluid = state.tanks.input().getFluid();
@@ -222,7 +222,7 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"melting_crucible").getter; }
 
     public static class State implements IDisplaySyncState, IProcessContext.IProcessContextInMachine<MeltingRecipe>, IDataReloadAware {
-        public final BiFunction<Level, FluidStack, MeltingRecipe> recipeGetter = RecipeCache.cached(MeltingRecipe::findRecipe);
+        public final ITRecipeMiss miss = new ITRecipeMiss();
         public final BiFunction<Level, FluidStack, RecipeHolder<MeltingRecipe>> recipeHolderGetter = RecipeCache.cached(MeltingRecipe::findRecipeHolder);
         public final RedstoneControl.RSState rsState = RedstoneControl.RSState.enabledByDefault();
         public final TankPair tanks;
@@ -241,11 +241,11 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
         public boolean tanksDirty = false;
         public int processPercent = -1;
         public int lastComparatorValue = -1;
+        private final SyncFlag syncFlag = new SyncFlag();
 
         public State(IInitialMultiblockContext<State> ctx) {
             Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); this.tanksDirty = true; };
+            Runnable onChanged = () -> { syncFlag.mark(); this.tanksDirty = true; };
             this.tanks = new TankPair(v -> onChanged.run(), inputTankCapacity(), outputTankCapacity());
             this.tankArray = new IFluidTank[]{tanks.input(), tanks.output()};
             inventory = new ConstrainedItemHandler(
@@ -257,14 +257,14 @@ public class MeltingCrucibleLogic implements IMultiblockLogic<MeltingCrucibleLog
                     ),
                     onChanged
             );
-            this.inputCap = new MultiTankFluidHandler(tanks.input(), false, true, onChanged);
-            this.outputCap = new MultiTankFluidHandler(tanks.output(), true, false, onChanged);
+            this.inputCap = new MultiTankFluidHandler(tanks.input(), false, true, null);
+            this.outputCap = new MultiTankFluidHandler(tanks.output(), true, false, null);
             this.invCap = inventory;
             this.energy = new SyncEnergyStorage(energyCapacity(), energyMaxIo(), onChanged);
             this.processor = new MultiblockProcessor.InMachineProcessor<>(1, 0f, 1, markDirty, MeltingRecipe.RECIPES::getById);
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; miss.clear(); }
 
         public ConstrainedItemHandler getInventory() { return inventory; }
         public TankPair getTanks() { return tanks; }

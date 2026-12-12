@@ -100,7 +100,7 @@ public class SolarMelterLogic extends SolarReceiverLogic<MeltingRecipe, SolarMel
     }
 
     public static class State extends ReceiverState<MeltingRecipe> {
-        public State(IInitialMultiblockContext<State> ctx) { super(ctx, ServerConfig.solarMelterInputTankCapacity, ServerConfig.solarMelterOutputTankCapacity, MeltingRecipe::findRecipe, MeltingRecipe.RECIPES, LINK_POI, REFLECTOR_POI, SUN_POI); }
+        public State(IInitialMultiblockContext<State> ctx) { super(ctx, ServerConfig.solarMelterInputTankCapacity, ServerConfig.solarMelterOutputTankCapacity, MeltingRecipe::findRecipeHolder, MeltingRecipe.RECIPES, LINK_POI, REFLECTOR_POI, SUN_POI); }
 
         @Override protected double workingHeat() { return workingHeatLevel(); }
     }

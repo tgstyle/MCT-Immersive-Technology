@@ -1,16 +1,17 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.SteamTurbineRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.MechanicalLoad;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.TurbineProvider;
 
 import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.capability.MechanicalCapabilities;
 import com.immersiveconvergence.api.capability.RotationInertiaProcess;
 import com.immersiveconvergence.api.client.MachineSound;
@@ -19,6 +20,7 @@ import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -157,14 +159,14 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         int newComparatorValue = state.effectiveMaxSpeed > 0 ? (15 * state.speed) / state.effectiveMaxSpeed : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(REDSTONE_POI));
         state.lastComparatorValue = newComparatorValue;
-        if (previouslyActive != state.active || state.speed % 5 == 0 || previousSpeed != state.speed || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, previouslyActive != state.active || previousSpeed != state.speed || comparatorChanged);
     }
 
     private static float consume(State state, Level level) {
         state.currentTorque = 1.0f;
         FluidStack fluid = state.tanks.input().getFluid();
         if (fluid.getAmount() <= 0) { return 0f; }
-        SteamTurbineRecipe recipe = state.recipeGetter.apply(level, fluid);
+        SteamTurbineRecipe recipe = state.miss.find(level, fluid, state.recipeGetter);
         if (recipe == null) { return 0f; }
         state.currentTorque = recipe.torque();
         float fluidPerTick = (float) recipe.getInputAmount() / recipe.getTotalProcessTime();
@@ -190,7 +192,7 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         register.register(MechanicalCapabilities.MECHANICAL_PROVIDER, (state, position) -> MECHANICAL_OUTPUT_POI.equals(position) ? state.mechanicalProvider : null);
     }
 
-    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
+    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(); }
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"steam_turbine").getter; }
 
@@ -199,6 +201,7 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         public final TankPair tanks;
         public final IFluidHandler fluidInputHandler;
         public final IFluidHandler fluidOutputHandler;
+        private final ITRecipeMiss miss = new ITRecipeMiss();
         private final BiFunction<Level, FluidStack, SteamTurbineRecipe> recipeGetter = RecipeCache.cached(SteamTurbineRecipe::findRecipe);
         public int speed = 0;
         public float currentTorque = 1.0f;
@@ -222,16 +225,15 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         private RotationInertiaProcess inertia = new RotationInertiaProcess(baseMass(), driveTorque(), friction(), effectiveMaxSpeed);
         private final IMechanicalEnergyProvider mechanicalProvider = new TurbineProvider(() -> speed, () -> currentTorque, SteamTurbineLogic::maxSpeed, SteamTurbineLogic::baseMass, SteamTurbineLogic::driveTorque, SteamTurbineLogic::friction);
 
-        public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); };
-            this.tanks = new TankPair(v -> onChanged.run(), ServerConfig.steamTurbineInputTankCapacity, ServerConfig.steamTurbineOutputTankCapacity);
-            this.fluidInputHandler = new MultiTankFluidHandler(tanks.input(), false, true, onChanged);
-            this.fluidOutputHandler = new MultiTankFluidHandler(tanks.output(), true, false, onChanged);
+        private final SyncFlag syncFlag = new SyncFlag();
+
+        public State() {
+            this.tanks = new TankPair(syncFlag::mark, ServerConfig.steamTurbineInputTankCapacity, ServerConfig.steamTurbineOutputTankCapacity);
+            this.fluidInputHandler = new MultiTankFluidHandler(tanks.input(), false, true, null);
+            this.fluidOutputHandler = new MultiTankFluidHandler(tanks.output(), true, false, null);
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; miss.clear(); }
 
         @Override public void writeSaveNBT(CompoundTag nbt, HolderLookup.Provider provider) {
             rsState.writeSaveNBT(nbt, provider);

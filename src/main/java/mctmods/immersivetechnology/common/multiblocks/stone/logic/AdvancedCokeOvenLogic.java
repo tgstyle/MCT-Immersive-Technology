@@ -7,6 +7,7 @@ import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeO
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Particles;
 import mctmods.immersivetechnology.core.registration.Sounds;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
 
@@ -129,7 +130,7 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
         if (percentChanged) { state.processPercent = newPercent; }
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS);
         state.lastComparatorValue = newComparatorValue;
-        if (wasActive != state.active || prevTanksDirty != state.tanksDirty || percentChanged || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, wasActive != state.active || prevTanksDirty != state.tanksDirty || percentChanged || comparatorChanged);
     }
 
     @Override public List<BlockPos> getOutputPositions() { return List.of(OUTPUT_FLUID_POI.posInMultiblock()); }
@@ -184,20 +185,19 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
         public boolean tanksDirty = false;
         public int lastComparatorValue = -1;
         public int processPercent = -1;
+        private final SyncFlag syncFlag = new SyncFlag();
 
         public State(IInitialMultiblockContext<State> ctx) {
             Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
             Runnable onChanged = () -> {
-                markDirty.run();
-                sync.run();
+                syncFlag.mark();
                 this.tanksDirty = true;
             };
             this.tanks = new AdvancedCokeOvenTank(v -> onChanged.run());
             this.tankArray = new IFluidTank[]{tanks.output};
             this.inventory = new ConstrainedItemHandler(List.of(ConstrainedItemHandler.IOConstraint.input(i -> AdvancedCokeOvenRecipe.findRecipe(ctx.levelSupplier().get(), i, null) != null), ConstrainedItemHandler.IOConstraint.OUTPUT, ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT), onChanged);
             this.processor = new MultiblockProcessor.InMachineProcessor<>(1, 0f, 1, markDirty, AdvancedCokeOvenRecipe::getById);
-            this.fluidCap = new MultiTankFluidHandler(tanks.output, true, false, onChanged);
+            this.fluidCap = new MultiTankFluidHandler(tanks.output, true, false, null);
             this.itemOutputCap = new SlotRangeItemHandler(inventory, false, true, List.of(new SlotRangeItemHandler.IntRange(SLOT_OUTPUT, SLOT_OUTPUT + 1), new SlotRangeItemHandler.IntRange(SLOT_FILLED_CONTAINER, SLOT_FILLED_CONTAINER + 1)));
             this.itemInputCap = new SlotRangeItemHandler(inventory, true, false, List.of(new SlotRangeItemHandler.IntRange(SLOT_INPUT, SLOT_INPUT + 1)));
             bindOutputs(ctx);

@@ -1,16 +1,17 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.GasTurbineRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.MechanicalLoad;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.TurbineProvider;
 
 import com.immersiveconvergence.api.capability.ExhaustCapabilities;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.capability.IExhaustReceiver;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
 import com.immersiveconvergence.api.capability.MechanicalCapabilities;
@@ -21,6 +22,7 @@ import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -165,6 +167,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         state.canIgniteClient = canIgnite(state);
         boolean wasActive = state.active;
         boolean wasStall = state.stall;
+        int previousSpeed = state.speed;
         state.active = false;
         Level level = ctx.getLevel().getRawLevel();
         Direction outputFacing = ctx.getLevel().getOrientation().front();
@@ -232,12 +235,12 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         int newComparatorValue = state.effectiveMaxSpeed > 0 ? (15 * state.speed) / state.effectiveMaxSpeed : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS);
         state.lastComparatorValue = newComparatorValue;
-        if (wasActive != state.active || wasStall != state.stall || state.speed % 20 == 0 || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, wasActive != state.active || wasStall != state.stall || (previousSpeed != state.speed && (state.speed % 20 == 0 || state.speed == state.effectiveMaxSpeed)) || comparatorChanged);
     }
 
     private static boolean consumeFuel(State state, IMultiblockContext<State> ctx) {
         FluidStack fluid = state.tank.getFluid();
-        GasTurbineRecipe recipe = state.recipeGetter.apply(ctx.getLevel().getRawLevel(), fluid);
+        GasTurbineRecipe recipe = state.miss.find(ctx.getLevel().getRawLevel(), fluid, state.recipeGetter);
         if (recipe == null || fluid.getAmount() < recipe.getInputAmount()) { return false; }
         state.tank.drain(recipe.getInputAmount(), FluidAction.EXECUTE);
         IExhaustReceiver receiver = exhaustReceiver(ctx);
@@ -308,6 +311,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         public final ICEnergyStorageAveraging energyStorageHV;
         public final ICEnergyStorageAveraging energyStorageMV;
         public Supplier<IEnergyStorage> mvInput;
+        private final ITRecipeMiss miss = new ITRecipeMiss();
         private final BiFunction<Level, FluidStack, GasTurbineRecipe> recipeGetter;
         public int speed = 0;
         public float currentTorque = 1.0f;
@@ -341,12 +345,11 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         public int lastComparatorValue = -1;
         private final IMechanicalEnergyProvider mechanicalProvider = new TurbineProvider(() -> speed, () -> currentTorque, GasTurbineLogic::maxSpeed, GasTurbineLogic::baseMass, GasTurbineLogic::driveTorque, GasTurbineLogic::friction);
 
+        private final SyncFlag syncFlag = new SyncFlag();
+
         public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); };
-            this.tank = new MarkableFluidTank(ServerConfig.gasTurbineInputTankCapacity, v -> onChanged.run());
-            this.fluidInputHandler = new MultiTankFluidHandler(tank, false, true, onChanged);
+            this.tank = new MarkableFluidTank(ServerConfig.gasTurbineInputTankCapacity, syncFlag::mark);
+            this.fluidInputHandler = new MultiTankFluidHandler(tank, false, true, null);
             this.energyStorageHV = new ICEnergyStorageAveraging(ServerConfig.gasTurbineEnergyCapacityHV);
             this.energyStorageMV = new ICEnergyStorageAveraging(ServerConfig.gasTurbineEnergyCapacityMV);
             this.recipeGetter = RecipeCache.cached(GasTurbineRecipe::findRecipe);
@@ -354,7 +357,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
             this.inertia = new RotationInertiaProcess(baseMass(), driveTorque(), friction(), maxSpeed());
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; bindOutputs(context); }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; miss.clear(); bindOutputs(context); }
 
         private void bindOutputs(IInitialMultiblockContext<?> context) { this.mvInput = context.getCapabilityAt(Capabilities.EnergyStorage.BLOCK, MultiblockPOIHelper.opposing(ENERGY_INPUT_MV_FACING, ENERGY_INPUT_MV_POIS.getFirst())); }
 

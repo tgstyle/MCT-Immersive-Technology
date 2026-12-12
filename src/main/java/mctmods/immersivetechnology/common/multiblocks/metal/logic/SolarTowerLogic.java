@@ -63,7 +63,7 @@ public class SolarTowerLogic extends SolarReceiverLogic<SolarTowerRecipe, SolarT
     public static class State extends ReceiverState<SolarTowerRecipe> {
         public final RedstoneControl.RSState rsState = RedstoneControl.RSState.enabledByDefault();
 
-        public State(IInitialMultiblockContext<State> ctx) { super(ctx, ServerConfig.solarTowerInputTankCapacity, ServerConfig.solarTowerOutputTankCapacity, SolarTowerRecipe::findRecipe, SolarTowerRecipe.RECIPES, LINK_POI, REFLECTOR_POI, SUN_POI); }
+        public State(IInitialMultiblockContext<State> ctx) { super(ctx, ServerConfig.solarTowerInputTankCapacity, ServerConfig.solarTowerOutputTankCapacity, SolarTowerRecipe::findRecipeHolder, SolarTowerRecipe.RECIPES, LINK_POI, REFLECTOR_POI, SUN_POI); }
 
         @Override protected double workingHeat() { return workingHeatLevel(); }
 

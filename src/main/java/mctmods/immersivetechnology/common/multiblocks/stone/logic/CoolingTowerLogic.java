@@ -1,24 +1,26 @@
 package mctmods.immersivetechnology.common.multiblocks.stone.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.stone.recipe.CoolingTowerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Particles;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.Climate;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ProcessQueue;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -118,7 +120,7 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
         if (biomeMult > 0.0D && state.processQueue.size() < getProcessQueueMaxLength()) {
             FluidStack in0 = state.tanks.input0().getFluid();
             FluidStack in1 = state.tanks.input1().getFluid();
-            CoolingTowerRecipe recipe = CoolingTowerRecipe.findOriented(level, in0, in1, state.recipeGetter, state.recipeGetterSwapped);
+            CoolingTowerRecipe recipe = state.miss.find(level, in0, in1, state.orientedGetter);
             if (recipe != null && in0.getAmount() >= recipe.getInput0Amount() && in1.getAmount() >= recipe.getInput1Amount()) {
                 boolean canOutput = true;
                 FluidStack out0 = recipe.fluidOutput0();
@@ -146,7 +148,7 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
         int newComparatorValue = (15 * state.processQueue.size()) / getProcessQueueMaxLength();
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(COMPARATOR_POI));
         state.lastComparatorValue = newComparatorValue;
-        if (activeChanged || percentsChanged || tanksChanged || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, activeChanged || percentsChanged || tanksChanged || comparatorChanged);
     }
 
     private static int getProcessQueueMaxLength() { return 3; }
@@ -171,7 +173,7 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
         });
     }
 
-    @Override public CoolingTowerLogic.State createInitialState(IInitialMultiblockContext<CoolingTowerLogic.State> ctx) { return new State(ctx); }
+    @Override public CoolingTowerLogic.State createInitialState(IInitialMultiblockContext<CoolingTowerLogic.State> ctx) { return new State(); }
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"cooling_tower").getter; }
 
@@ -205,6 +207,8 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
     public static class State implements IDisplaySyncState, IDataReloadAware {
         public final RecipeCache.TriFunction<Level, FluidStack, FluidStack, CoolingTowerRecipe> recipeGetter = RecipeCache.cached3(CoolingTowerRecipe::findRecipe);
         public final RecipeCache.TriFunction<Level, FluidStack, FluidStack, CoolingTowerRecipe> recipeGetterSwapped = RecipeCache.cached3(CoolingTowerRecipe::findRecipe);
+        public final RecipeCache.TriFunction<Level, FluidStack, FluidStack, CoolingTowerRecipe> orientedGetter = (level, tank0, tank1) -> CoolingTowerRecipe.findOriented(level, tank0, tank1, recipeGetter, recipeGetterSwapped);
+        public final ITRecipeMiss miss = new ITRecipeMiss();
         public final CoolingTowerTanks tanks;
         public IFluidHandler inputCap;
         public IFluidHandler output0Cap;
@@ -217,19 +221,18 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
         public int[] processPercents = new int[]{-1, -1, -1};
         public int lastComparatorValue = -1;
         public boolean tanksDirty = false;
+        private final SyncFlag syncFlag = new SyncFlag();
 
-        public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); this.tanksDirty = true; };
+        public State() {
+            Runnable onChanged = () -> { syncFlag.mark(); this.tanksDirty = true; };
             this.tanks = new CoolingTowerTanks(v -> onChanged.run());
             this.inputCap = new CombinedInputFluidHandler(tanks.input0(), tanks.input1(), onChanged);
-            this.output0Cap = new MultiTankFluidHandler(tanks.output0(), true, false, onChanged);
-            this.output1Cap = new MultiTankFluidHandler(tanks.output1(), true, false, onChanged);
-            this.output2Cap = new MultiTankFluidHandler(tanks.output2(), true, false, onChanged);
+            this.output0Cap = new MultiTankFluidHandler(tanks.output0(), true, false, null);
+            this.output1Cap = new MultiTankFluidHandler(tanks.output1(), true, false, null);
+            this.output2Cap = new MultiTankFluidHandler(tanks.output2(), true, false, null);
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; miss.clear(); }
 
         @Override public void writeSaveNBT(CompoundTag nbt, HolderLookup.Provider provider) {
             nbt.put("tanks", tanks.toNBT(provider));

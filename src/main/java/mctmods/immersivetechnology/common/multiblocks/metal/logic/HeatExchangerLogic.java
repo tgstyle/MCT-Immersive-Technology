@@ -1,17 +1,18 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.HeatExchangerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -19,6 +20,7 @@ import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.IProcessContext;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -102,7 +104,7 @@ public class HeatExchangerLogic implements IMultiblockLogic<HeatExchangerLogic.S
         CompoundTag prevTanksNBT = state.tanks.toNBT(provider);
         boolean wasActive = state.active;
         state.active = state.processor.tickServer(state, ctx.getLevel(), state.rsState.isEnabled(ctx));
-        RecipeHolder<HeatExchangerRecipe> recipeHolder = state.recipeGetter.apply(level, state.tanks.input0.getFluid(), state.tanks.input1.getFluid());
+        RecipeHolder<HeatExchangerRecipe> recipeHolder = state.miss.find(level, state.tanks.input0.getFluid(), state.tanks.input1.getFluid(), state.recipeGetter);
         tryEnqueueProcess(state, level, recipeHolder);
         boolean progressChanged = false;
         if (!state.processor.getQueue().isEmpty()) {
@@ -128,7 +130,7 @@ public class HeatExchangerLogic implements IMultiblockLogic<HeatExchangerLogic.S
         int newComparatorValue = maxEnergy > 0 ? (15 * state.energy.getEnergyStored()) / maxEnergy : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS);
         state.lastComparatorValue = newComparatorValue;
-        if (wasActive != state.active || prevEnergy != state.energy.getEnergyStored() || !prevTanksNBT.equals(state.tanks.toNBT(provider)) || progressChanged || queueSizeChanged || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, wasActive != state.active || prevEnergy != state.energy.getEnergyStored() || !prevTanksNBT.equals(state.tanks.toNBT(provider)) || progressChanged || queueSizeChanged || comparatorChanged);
     }
 
     private static void tryEnqueueProcess(State state, Level level, RecipeHolder<HeatExchangerRecipe> recipeHolder) {
@@ -176,6 +178,7 @@ public class HeatExchangerLogic implements IMultiblockLogic<HeatExchangerLogic.S
     public static class State implements IDisplaySyncState, IProcessContext.IProcessContextInMachine<HeatExchangerRecipe>, IDataReloadAware {
         private static final IItemHandlerModifiable EMPTY_INVENTORY = new EmptyItemHandler();
         public final RecipeCache.TriFunction<Level, FluidStack, FluidStack, RecipeHolder<HeatExchangerRecipe>> recipeGetter = RecipeCache.cached3(HeatExchangerRecipe::findRecipe);
+        public final ITRecipeMiss miss = new ITRecipeMiss();
         public final HeatExchangerTanks tanks;
         public final IFluidHandler[] inputCap = new IFluidHandler[2];
         public final IFluidHandler[] outputCap = new IFluidHandler[2];
@@ -188,21 +191,21 @@ public class HeatExchangerLogic implements IMultiblockLogic<HeatExchangerLogic.S
         public int totalProcessTime = 0;
         public int queueSize = 0;
         public int lastComparatorValue = -1;
+        private final SyncFlag syncFlag = new SyncFlag();
 
         public State(IInitialMultiblockContext<State> ctx) {
             final Runnable markDirty = ctx.getMarkDirtyRunnable();
-            final Runnable sync = ctx.getSyncRunnable();
-            final Runnable onChanged = () -> { markDirty.run(); sync.run(); };
+            final Runnable onChanged = syncFlag::mark;
             tanks = new HeatExchangerTanks(onChanged);
             energy = new SyncEnergyStorage(energyCapacity(), energyMaxIo(), onChanged);
-            inputCap[0] = new MultiTankFluidHandler(tanks.input0, false, true, onChanged);
-            inputCap[1] = new MultiTankFluidHandler(tanks.input1, false, true, onChanged);
-            outputCap[0] = new MultiTankFluidHandler(tanks.output0, true, false, onChanged);
-            outputCap[1] = new MultiTankFluidHandler(tanks.output1, true, false, onChanged);
+            inputCap[0] = new MultiTankFluidHandler(tanks.input0, false, true, null);
+            inputCap[1] = new MultiTankFluidHandler(tanks.input1, false, true, null);
+            outputCap[0] = new MultiTankFluidHandler(tanks.output0, true, false, null);
+            outputCap[1] = new MultiTankFluidHandler(tanks.output1, true, false, null);
             processor = new MultiblockProcessor.InMachineProcessor<>(1, 0f, 1, markDirty, HeatExchangerRecipe.RECIPES::getById);
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; miss.clear(); }
 
         @Override public void writeSaveNBT(CompoundTag nbt, HolderLookup.Provider provider) {
             nbt.put("tanks", tanks.toNBT(provider));

@@ -1,19 +1,20 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ElectrolyticCrucibleBatteryRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.RedstoneInput;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -21,6 +22,7 @@ import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.IProcessContext;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -112,7 +114,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
         boolean prevTanksDirty = state.tanksDirty;
         boolean prevInventoryDirty = state.inventoryDirty;
         boolean wasActive = state.active;
-        RecipeHolder<ElectrolyticCrucibleBatteryRecipe> holder = state.recipeGetter.apply(ctx.getLevel().getRawLevel(), state.tanks.input.getFluid());
+        RecipeHolder<ElectrolyticCrucibleBatteryRecipe> holder = state.miss.find(ctx.getLevel().getRawLevel(), state.tanks.input.getFluid(), state.recipeGetter);
         state.active = state.processor.tickServer(state, ctx.getLevel(), RedstoneInput.unpowered(ctx, REDSTONE_POI));
         tryEnqueueProcess(state, ctx.getLevel().getRawLevel(), holder);
         pumpOutputs(ctx);
@@ -128,7 +130,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS);
         state.lastComparatorValue = newComparatorValue;
         boolean update = activeChanged || energyChanged || tanksChanged || inventoryChanged || percentsChanged || comparatorChanged;
-        if (update) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, update);
     }
 
     private boolean updateProcessPercents(State state, Level level) {
@@ -186,6 +188,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"electrolytic_crucible_battery").getter; }
 
     public static class State implements IDisplaySyncState, IProcessContext.IProcessContextInMachine<ElectrolyticCrucibleBatteryRecipe>, IDataReloadAware {
+        public final ITRecipeMiss miss = new ITRecipeMiss();
         public final BiFunction<Level, FluidStack, RecipeHolder<ElectrolyticCrucibleBatteryRecipe>> recipeGetter = RecipeCache.cached(ElectrolyticCrucibleBatteryRecipe::findRecipe);
         public final ElectrolyticCrucibleBatteryTanks tanks;
         public IFluidHandler inputCap;
@@ -205,18 +208,18 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
         public boolean inventoryDirty = false;
         public int[] processPercents = new int[]{-1, -1, -1};
         public int lastComparatorValue = -1;
+        private final SyncFlag syncFlag = new SyncFlag();
 
         public State(IInitialMultiblockContext<State> ctx) {
             Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); this.tanksDirty = true; this.inventoryDirty = true; };
+            Runnable onChanged = () -> { syncFlag.mark(); this.tanksDirty = true; this.inventoryDirty = true; };
             this.tanks = new ElectrolyticCrucibleBatteryTanks(v -> { onChanged.run(); this.tanksDirty = true; });
             this.tankArray = new IFluidTank[]{tanks.input, tanks.output0, tanks.output1, tanks.output2};
             inventory = new ConstrainedItemHandler(List.of(ConstrainedItemHandler.IOConstraint.OUTPUT), () -> { onChanged.run(); this.inventoryDirty = true; });
-            this.inputCap = new MultiTankFluidHandler(tanks.input, false, true, () -> { onChanged.run(); this.tanksDirty = true; });
-            this.outputCap0 = new MultiTankFluidHandler(tanks.output0, true, false, () -> { onChanged.run(); this.tanksDirty = true; });
-            this.outputCap1 = new MultiTankFluidHandler(tanks.output1, true, false, () -> { onChanged.run(); this.tanksDirty = true; });
-            this.outputCap2 = new MultiTankFluidHandler(tanks.output2, true, false, () -> { onChanged.run(); this.tanksDirty = true; });
+            this.inputCap = new MultiTankFluidHandler(tanks.input, false, true, null);
+            this.outputCap0 = new MultiTankFluidHandler(tanks.output0, true, false, null);
+            this.outputCap1 = new MultiTankFluidHandler(tanks.output1, true, false, null);
+            this.outputCap2 = new MultiTankFluidHandler(tanks.output2, true, false, null);
             this.invCap = inventory;
             this.itemOutputCap = inventory;
             this.energy = new SyncEnergyStorage(energyCapacity(), energyMaxIo(), onChanged);
@@ -224,7 +227,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
             bindOutputs(ctx);
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; bindOutputs(context); }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; miss.clear(); bindOutputs(context); }
 
         private void bindOutputs(IInitialMultiblockContext<?> context) { this.outputRef = context.getCapabilityAt(Capabilities.ItemHandler.BLOCK, ITEM_OUTPUT_POI); }
 

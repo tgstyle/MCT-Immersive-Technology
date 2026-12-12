@@ -1,15 +1,16 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerTankRecipe;
 import mctmods.immersivetechnology.core.config.CommonConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.capability.HeatCapabilities;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
 import com.immersiveconvergence.api.capability.IHeatProvider;
 import com.immersiveconvergence.api.integration.DisplayLines;
@@ -17,6 +18,7 @@ import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.env.IInitialMultiblockContext;
@@ -87,7 +89,7 @@ public class BoilerTankLogic implements IMultiblockLogic<BoilerTankLogic.State>,
         double displayMax = defaultWorkingHeatLevel();
         if (state.lastRecipe != null) { displayMax = Math.max(displayMax, state.lastRecipe.requiredHeat); }
         else if (state.tanks.input().getFluidAmount() > 0) {
-            BoilerTankRecipe potentialRecipe = state.recipeGetter.apply(level, state.tanks.input().getFluid());
+            BoilerTankRecipe potentialRecipe = state.miss.find(level, state.tanks.input().getFluid(), state.recipeGetter);
             if (potentialRecipe != null) { displayMax = Math.max(displayMax, potentialRecipe.requiredHeat); }
         }
         state.workingHeatLevel = Math.max(displayMax, heatLevel);
@@ -109,7 +111,7 @@ public class BoilerTankLogic implements IMultiblockLogic<BoilerTankLogic.State>,
         int newComparatorValue = state.workingHeatLevel > 0 ? (int) Math.min(15, (15 * state.heatLevel) / state.workingHeatLevel) : 0;
         if (ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS)) { update = true; }
         state.lastComparatorValue = newComparatorValue;
-        if (update) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, update);
     }
 
     private static boolean process(State state, Level level, double heatLevel) {
@@ -125,7 +127,7 @@ public class BoilerTankLogic implements IMultiblockLogic<BoilerTankLogic.State>,
             return true;
         }
         if (state.tanks.input().getFluidAmount() <= 0) { return false; }
-        state.lastRecipe = state.recipeGetter.apply(level, state.tanks.input().getFluid());
+        state.lastRecipe = state.miss.find(level, state.tanks.input().getFluid(), state.recipeGetter);
         BoilerTankRecipe recipe = state.lastRecipe;
         if (recipe == null || recipe.getInputAmount() > state.tanks.input().getFluidAmount() || recipe.output.getAmount() > state.tanks.output().getCapacity() - state.tanks.output().getFluidAmount() || heatLevel < recipe.requiredHeat) { return false; }
         int reqAmount = recipe.getInputAmount();
@@ -157,6 +159,7 @@ public class BoilerTankLogic implements IMultiblockLogic<BoilerTankLogic.State>,
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID,"boiler_tank").getter; }
 
     public static class State implements IDisplaySyncState, IDataReloadAware {
+        public final ITRecipeMiss miss = new ITRecipeMiss();
         public final BiFunction<Level, FluidStack, BoilerTankRecipe> recipeGetter = RecipeCache.cached(BoilerTankRecipe::findRecipe);
         public final TankPair tanks;
         public final IFluidHandler inputCap;
@@ -171,21 +174,21 @@ public class BoilerTankLogic implements IMultiblockLogic<BoilerTankLogic.State>,
         public double workingHeatLevel = defaultWorkingHeatLevel();
         public int lastComparatorValue = -1;
         public boolean active = false;
+        private final SyncFlag syncFlag = new SyncFlag();
 
         public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); };
-            tanks = new TankPair(v -> onChanged.run(), tankCapacity(), tankCapacity());
+            Runnable onChanged = syncFlag::mark;
+            tanks = new TankPair(syncFlag::mark, tankCapacity(), tankCapacity());
             inventory = new ConstrainedItemHandler(List.of(ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT, ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT), onChanged);
-            inputCap = new MultiTankFluidHandler(tanks.input(), false, true, onChanged);
-            outputCap = new MultiTankFluidHandler(tanks.output(), true, false, onChanged);
+            inputCap = new MultiTankFluidHandler(tanks.input(), false, true, null);
+            outputCap = new MultiTankFluidHandler(tanks.output(), true, false, null);
             boilerInputCap = tanks.input()::getFluidAmount;
             bindOutputs(ctx);
         }
 
         @Override public void onDataReload(IInitialMultiblockContext<?> context) {
             lastComparatorValue = -1;
+            miss.clear();
             bindOutputs(context);
         }
 

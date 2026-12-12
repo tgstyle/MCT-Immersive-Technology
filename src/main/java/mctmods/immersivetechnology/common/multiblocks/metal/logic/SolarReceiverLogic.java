@@ -1,18 +1,28 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ISolarRecipe;
+import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
 import mctmods.immersivetechnology.core.util.MultiblockLookup;
 import mctmods.immersivetechnology.core.util.SunTracking;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
-import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistryData;
 import static mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry.SOLAR_MAX_RANGE;
 import static mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry.SOLAR_MIN_RANGE;
+import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistryData;
 
+import com.google.common.collect.ImmutableList;
+import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.crafting.ICCachedRecipeList;
+import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
+import com.immersiveconvergence.api.integration.DisplayLines;
+import com.immersiveconvergence.api.multiblock.IDataReloadAware;
+import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.ShapeData;
+import com.immersiveconvergence.api.multiblock.blockimpl.InitialMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -23,14 +33,6 @@ import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockOrientation;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
-import com.immersiveconvergence.api.multiblock.blockimpl.InitialMultiblockContext;
-import com.google.common.collect.ImmutableList;
-import com.immersiveconvergence.api.client.MachineSound;
-import com.immersiveconvergence.api.crafting.ICCachedRecipeList;
-import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
-import com.immersiveconvergence.api.integration.DisplayLines;
-import com.immersiveconvergence.api.multiblock.IDataReloadAware;
-import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
@@ -38,6 +40,15 @@ import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
 import com.immersiveconvergence.api.util.RecipeCache;
 import com.immersiveconvergence.api.util.TankPair;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.BiFunction;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -55,15 +66,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.IFluidTank;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.function.BiFunction;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRecipe, S extends SolarReceiverLogic.ReceiverState<R>> implements IMultiblockLogic<S>, IServerTickableComponent<S>, IClientTickableComponent<S>, IFluidOutputPump<S> {
     public static final int SLOT_INPUT_FILLED = 0;
@@ -126,7 +128,10 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
             if (state.registered) { state.reflectorStrength = checkReflectorPositions(mlevel, state); }
             update = true;
         }
-        if (!state.registered) { return; }
+        if (!state.registered) {
+            state.syncFlag.flush(ctx, update);
+            return;
+        }
         boolean oldVisible = state.sunVisible;
         state.sunVisible = level.canSeeSky(state.sunPos);
         if (oldVisible != state.sunVisible) { update = true; }
@@ -149,7 +154,7 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         int newComparatorValue = workingLevel > 0 ? (int) Math.min(15, (15 * state.heatLevel) / workingLevel) : 0;
         if (ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(redstonePoi()))) { update = true; }
         state.lastComparatorValue = newComparatorValue;
-        if (update) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, update);
     }
 
     private static boolean emptyInputContainer(ReceiverState<?> state) {
@@ -253,8 +258,8 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         }
         if (state.activeRecipe == null && state.activeRecipeId != null) { state.activeRecipe = state.recipeList.getById(level, state.activeRecipeId); }
         if (state.activeRecipe == null || !state.activeRecipe.matches(fs)) {
-            state.activeRecipe = state.recipeGetter.apply(level, fs);
-            RecipeHolder<R> holder = state.recipeList.findHolder(level, r -> r == state.activeRecipe, null);
+            RecipeHolder<R> holder = state.holder(level, fs);
+            state.activeRecipe = holder != null ? holder.value() : null;
             state.activeRecipeId = holder != null ? holder.id() : null;
             state.processProgress = 0;
             state.totalProcessTime = 0;
@@ -327,8 +332,8 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         public int totalProcessTime = 0;
         public R activeRecipe = null;
         private ResourceLocation activeRecipeId;
-        private final RecipeCache.HintedGetter2<Level, FluidStack, R> recipeFinder;
-        private final BiFunction<Level, FluidStack, R> recipeGetter;
+        private final BiFunction<Level, FluidStack, RecipeHolder<R>> holderGetter;
+        private final ITRecipeMiss miss = new ITRecipeMiss();
         private final ICCachedRecipeList<R>recipeList;
         public boolean isLoaded = false;
         public boolean registered;
@@ -342,21 +347,16 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         private int loadTicks = 0;
         private boolean reCheckOnLoad = false;
         private transient boolean savedRegistered = false;
+        private final SyncFlag syncFlag = new SyncFlag();
 
-        protected ReceiverState(IInitialMultiblockContext<?> ctx, int inputCapacity, int outputCapacity, RecipeCache.HintedGetter2<Level, FluidStack, R> recipeFinder, ICCachedRecipeList<R>recipeList, BlockPos linkPoi, BlockPos reflectorPoi, BlockPos sunPoi) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> {
-                markDirty.run();
-                sync.run();
-            };
-            this.recipeFinder = recipeFinder;
-            this.recipeGetter = RecipeCache.cached(recipeFinder);
+        protected ReceiverState(IInitialMultiblockContext<?> ctx, int inputCapacity, int outputCapacity, RecipeCache.HintedGetter2<Level, FluidStack, RecipeHolder<R>> recipeFinder, ICCachedRecipeList<R>recipeList, BlockPos linkPoi, BlockPos reflectorPoi, BlockPos sunPoi) {
+            Runnable onChanged = syncFlag::mark;
+            this.holderGetter = RecipeCache.cached(recipeFinder);
             this.recipeList = recipeList;
-            tanks = new TankPair(v -> onChanged.run(), inputCapacity, outputCapacity);
+            tanks = new TankPair(syncFlag::mark, inputCapacity, outputCapacity);
             inventory = new ConstrainedItemHandler(List.of(ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT, ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT), onChanged);
-            inputCap = new MultiTankFluidHandler(tanks.input(), false, true, onChanged);
-            outputCap = new MultiTankFluidHandler(tanks.output(), true, false, onChanged);
+            inputCap = new MultiTankFluidHandler(tanks.input(), false, true, null);
+            outputCap = new MultiTankFluidHandler(tanks.output(), true, false, null);
             InitialMultiblockContext<?> initialContext = (InitialMultiblockContext<?>) ctx;
             MultiblockOrientation orientation = initialContext.orientation();
             BlockPos origin = initialContext.masterBE().getBlockPos().subtract(orientation.getAbsoluteOffset(initialContext.masterOffset()));
@@ -376,9 +376,11 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         protected abstract double workingHeat();
 
         private double maxHeat(Level level) {
-            R recipe = recipeGetter.apply(level, tanks.input().getFluid());
-            return recipe != null ? recipe.requiredTemp() : workingHeat();
+            RecipeHolder<R> holder = holder(level, tanks.input().getFluid());
+            return holder != null ? holder.value().requiredTemp() : workingHeat();
         }
+
+        private RecipeHolder<R> holder(Level level, FluidStack fluid) { return miss.find(level, fluid, holderGetter); }
 
         protected boolean isHeated(Level level) { return heatLevel >= maxHeat(level) && sunVisible && reflectorStrength > 0; }
 
@@ -397,7 +399,7 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
             }
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; miss.clear(); }
 
         @Override public double getHeatLevel() { return heatLevel; }
 
@@ -476,8 +478,8 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
 
         @Override public void addDisplayLines(Level level, DisplayLines lines) {
             FluidStack input = tanks.input().getFluid();
-            R recipe = input.isEmpty() ? null : recipeFinder.get(level, input, null);
-            lines.temperature(heatLevel, recipe != null ? recipe.requiredTemp() : workingHeat()).percent(totalProcessTime > 0 ? processProgress * 100 / totalProcessTime : 0);
+            RecipeHolder<R> holder = input.isEmpty() ? null : holder(level, input);
+            lines.temperature(heatLevel, holder != null ? holder.value().requiredTemp() : workingHeat()).percent(totalProcessTime > 0 ? processProgress * 100 / totalProcessTime : 0);
             if (input.isEmpty()) { lines.fuelEmpty(); }
         }
     }
