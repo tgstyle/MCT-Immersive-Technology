@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank;
 
 import mctmods.immersivetechnology.common.recipes.BoilerTankRecipe;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.conversion.BoilerLegacyConverter;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
@@ -51,6 +52,7 @@ public class TileEntityBoilerTankMaster extends TileEntityBoilerTankSlave implem
     public double workingHeatLevel = defaultWorkingHeatLevel();
     private boolean isRunning = false;
     public BoilerTankRecipe cachedRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private int oldComparatorOutput = 0;
     private int tickCountdown = 5;
     private NBTTagCompound legacyNbt = null;
@@ -164,7 +166,7 @@ public class TileEntityBoilerTankMaster extends TileEntityBoilerTankSlave implem
         if (te instanceof IHeatProvider) { heatLevel = ((IHeatProvider)te).getHeatLevel(); }
         double displayMax = defaultWorkingHeatLevel();
         BoilerTankRecipe recipe = cachedRecipe;
-        if (recipe == null && tanks[0].getFluidAmount() > 0) { recipe = BoilerTankRecipe.findRecipe(tanks[0].getFluid()); }
+        if (recipe == null && tanks[0].getFluidAmount() > 0) { recipe = recipeMiss.find(world, tanks[0].getFluid(), BoilerTankRecipe::findRecipe); }
         if (recipe != null) { displayMax = Math.max(displayMax, recipe.requiredHeat); }
         workingHeatLevel = Math.max(displayMax, heatLevel);
         return previousHeat != heatLevel || previousWorking != workingHeatLevel;
@@ -176,7 +178,7 @@ public class TileEntityBoilerTankMaster extends TileEntityBoilerTankSlave implem
         if (heatLevel >= required) {
             if (processTimeRemaining > 0) { if (gainProgress()) { update = true; } }
             else if (tanks[0].getFluidAmount() > 0) {
-                BoilerTankRecipe recipe = (cachedRecipe != null && Objects.requireNonNull(tanks[0].getFluid()).isFluidEqual(cachedRecipe.fluidInput)) ? cachedRecipe : BoilerTankRecipe.findRecipe(tanks[0].getFluid());
+                BoilerTankRecipe recipe = (cachedRecipe != null && Objects.requireNonNull(tanks[0].getFluid()).isFluidEqual(cachedRecipe.fluidInput)) ? cachedRecipe : recipeMiss.find(world, tanks[0].getFluid(), BoilerTankRecipe::findRecipe);
                 cachedRecipe = recipe;
                 if (recipe != null && heatLevel >= recipe.requiredHeat && recipe.fluidInput.amount <= tanks[0].getFluidAmount() && recipe.fluidOutput.amount == tanks[1].fillInternal(recipe.fluidOutput, false)) {
                     FluidStack drained = tanks[0].drain(recipe.fluidInput.amount, true);
@@ -275,8 +277,6 @@ public class TileEntityBoilerTankMaster extends TileEntityBoilerTankSlave implem
     @Override public boolean isStackValid(int slot, ItemStack stack) { return true; }
 
     @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public void doGraphicalUpdates(int slot) { markDirty(); markContainingBlockForUpdate(null); }
 
     @Override @Nonnull public NonNullList<ItemStack> getDroppedItems() { return inventory; }
 

@@ -6,6 +6,7 @@ import mctmods.immersivetechnology.common.multiblocks.stone.process.CoolingTower
 import mctmods.immersivetechnology.common.multiblocks.stone.types.BlockType_StoneMultiblock;
 import mctmods.immersivetechnology.common.recipes.CoolingTowerRecipe;
 import mctmods.immersivetechnology.common.util.ITParticleKind;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig;
@@ -60,6 +61,7 @@ public class TileEntityCoolingTowerMaster extends TileEntityCoolingTowerSlave im
     };
 
     private CoolingTowerRecipe cachedCoolingRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     public final List<CoolingTowerProcess> processQueue = new ArrayList<>();
     private float soundVolume = 0f;
     private int soundGracePeriod = 0;
@@ -203,10 +205,10 @@ public class TileEntityCoolingTowerMaster extends TileEntityCoolingTowerSlave im
         if (speed <= 0 || processQueue.size() >= getProcessQueueMaxLength()) { return update; }
         FluidStack in0 = tanks[0].getFluid();
         FluidStack in1 = tanks[1].getFluid();
-        cachedCoolingRecipe = CoolingTowerRecipe.findRecipe(in0, in1);
+        cachedCoolingRecipe = recipeMiss.find(world, in0, in1, CoolingTowerRecipe::findRecipe);
         boolean swapped = false;
         if (cachedCoolingRecipe == null) {
-            cachedCoolingRecipe = CoolingTowerRecipe.findRecipe(in1, in0);
+            cachedCoolingRecipe = recipeMiss.find(world, in1, in0, CoolingTowerRecipe::findRecipe);
             swapped = true;
         }
         if (cachedCoolingRecipe == null) { return update; }

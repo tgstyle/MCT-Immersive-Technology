@@ -79,6 +79,7 @@ public class TileEntityBoilerLiquidSlave extends TileEntityTemplateMultiblock<Ti
     @Override public int getSlotLimit(int slot) { return 64; }
 
     @Override public void doGraphicalUpdates(int slot) {
+        if (!isDummy()) { super.doGraphicalUpdates(slot); return; }
         TileEntityBoilerLiquidMaster m = master();
         if (m != null) { m.doGraphicalUpdates(slot); }
     }

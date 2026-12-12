@@ -3,6 +3,7 @@ package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.distil
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.DistillerRecipe;
 import mctmods.immersivetechnology.common.util.ITSounds;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
@@ -59,6 +60,7 @@ public class TileEntityDistillerMaster extends TileEntityDistillerSlave implemen
     private float soundVolume = 0f;
     private int soundGracePeriod = 0;
     public DistillerRecipe cachedDistillerRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     public boolean redstoneControlInverted = false;
     private int oldComparatorOutput;
     private int tickCountdown = 5;
@@ -133,7 +135,7 @@ public class TileEntityDistillerMaster extends TileEntityDistillerSlave implemen
             FluidStack input = tanks[0].getFluid();
             if (input != null && input.amount > 0) {
                 DistillerRecipe recipe = cachedDistillerRecipe;
-                if (recipe == null || recipe.fluidInput == null || !input.isFluidEqual(recipe.fluidInput)) { recipe = DistillerRecipe.findRecipe(input); }
+                if (recipe == null || recipe.fluidInput == null || !input.isFluidEqual(recipe.fluidInput)) { recipe = recipeMiss.find(world, input, DistillerRecipe::findRecipe); }
                 if (recipe != null && recipe.fluidInput != null && input.amount >= recipe.fluidInput.amount) {
                     boolean canOutput = recipe.fluidOutput == null || tanks[1].fill(recipe.fluidOutput, false) == recipe.fluidOutput.amount;
                     if (canOutput) {
@@ -319,11 +321,6 @@ public class TileEntityDistillerMaster extends TileEntityDistillerSlave implemen
     @Override public boolean isStackValid(int slot, ItemStack stack) { return true; }
 
     @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public void doGraphicalUpdates(int slot) {
-        efficientMarkDirty();
-        markContainingBlockForUpdate(null);
-    }
 
     @Override @Nonnull public NonNullList<ItemStack> getDroppedItems() { return inventory; }
 

@@ -3,6 +3,7 @@ package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.electr
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.ElectrolyticCrucibleBatteryRecipe;
 import mctmods.immersivetechnology.common.util.ITSounds;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
@@ -58,6 +59,7 @@ public class TileEntityElectrolyticCrucibleBatteryMaster extends TileEntityElect
             new ICFluidTank(outputTankSize(), this)
     };
 
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private float soundVolume = 0f;
     private int soundGracePeriod = 0;
     private boolean isRunning = false;
@@ -174,7 +176,7 @@ public class TileEntityElectrolyticCrucibleBatteryMaster extends TileEntityElect
         if (processQueue.size() < getProcessQueueMaxLength()) {
             FluidStack input = tanks[0].getFluid();
             if (input != null && input.amount > 0) {
-                ElectrolyticCrucibleBatteryRecipe recipe = ElectrolyticCrucibleBatteryRecipe.findRecipe(input);
+                ElectrolyticCrucibleBatteryRecipe recipe = recipeMiss.find(world, input, ElectrolyticCrucibleBatteryRecipe::findRecipe);
                 if (recipe != null) {
                     MultiblockProcess<ElectrolyticCrucibleBatteryRecipe> process = new ElectrolyticCrucibleBatteryProcess(recipe).setInputTanks(0);
                     if (addProcessToQueue(process, true)) {

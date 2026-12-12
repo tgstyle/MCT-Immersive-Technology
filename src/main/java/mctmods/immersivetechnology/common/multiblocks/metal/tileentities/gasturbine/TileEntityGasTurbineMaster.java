@@ -4,6 +4,7 @@ import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.GasTurbineRecipe;
 import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITSounds;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
@@ -100,6 +101,7 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
     private boolean isRunning = false;
     public GasTurbineRecipe lastRecipe;
     private GasTurbineRecipe cachedFuelRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private IMechanicalEnergyConsumer alternator;
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
@@ -312,7 +314,7 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
                 speedUp();
             }
             else if (canRun && tanks[0].getFluidAmount() > 0 && (ignited || canIgnite())) {
-                if (lastRecipe == null || !Objects.requireNonNull(tanks[0].getFluid()).isFluidEqual(lastRecipe.fluidInput)) { cachedFuelRecipe = GasTurbineRecipe.findFuel(tanks[0].getFluid()); }
+                if (lastRecipe == null || !Objects.requireNonNull(tanks[0].getFluid()).isFluidEqual(lastRecipe.fluidInput)) { cachedFuelRecipe = recipeMiss.find(world, tanks[0].getFluid(), GasTurbineRecipe::findFuel); }
                 GasTurbineRecipe recipe = lastRecipe = cachedFuelRecipe;
                 if (recipe != null && recipe.fluidInput.amount <= tanks[0].getFluidAmount()) {
                     currentTorque = recipe.torque;

@@ -90,6 +90,7 @@ public class TileEntityMeltingCrucibleSlave extends TileEntityTemplateMultiblock
     }
 
     @Override public void doGraphicalUpdates(int slot) {
+        if (!isDummy()) { super.doGraphicalUpdates(slot); return; }
         TileEntityMeltingCrucibleMaster m = master();
         if (m != null) { m.doGraphicalUpdates(slot); }
     }

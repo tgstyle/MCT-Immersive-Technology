@@ -3,6 +3,7 @@ package mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advanc
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityAdvancedCokeOvenBaseheater;
 import mctmods.immersivetechnology.common.util.ITParticleKind;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config;
@@ -58,6 +59,7 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
     public boolean active = false;
     private float soundVolume = 0;
     private ICCokeOvenRecipe cachedRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private int soundGracePeriod = 0;
     private int oldComparatorOutput = -1;
     private boolean isRunning = false;
@@ -278,7 +280,7 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
     }
 
     private ICCokeOvenRecipe getRecipe() {
-        ICCokeOvenRecipe recipe = ICCokeOvenRecipe.findRecipe(inventory.get(0));
+        ICCokeOvenRecipe recipe = recipeMiss.find(world, inventory.get(0), ICCokeOvenRecipe::findRecipe);
         if (recipe == null) { return null; }
         if (inventory.get(0).getCount() < recipe.inputSize) { return null; }
         if (inventory.get(1).isEmpty() || (OreDictionary.itemMatches(inventory.get(1), recipe.output, false) && inventory.get(1).getCount() + recipe.output.getCount() <= getSlotLimit(1)))
@@ -358,11 +360,6 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
     @Override public boolean isStackValid(int slot, ItemStack stack) { return true; }
 
     @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public void doGraphicalUpdates(int slot) {
-        efficientMarkDirty();
-        markContainingBlockForUpdate(null);
-    }
 
     @Override public boolean getIsActive() { return active; }
 

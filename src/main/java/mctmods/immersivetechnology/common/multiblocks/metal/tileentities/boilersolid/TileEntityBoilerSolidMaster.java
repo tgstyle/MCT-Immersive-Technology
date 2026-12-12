@@ -4,6 +4,7 @@ import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankMaster;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankSlave;
 import mctmods.immersivetechnology.common.util.ITParticleKind;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.common.recipes.BoilerSolidRecipe;
 import mctmods.immersivetechnology.common.util.ITSounds;
@@ -55,6 +56,7 @@ public class TileEntityBoilerSolidMaster extends TileEntityBoilerSolidSlave impl
 
     public static int slotCount = 1;
     public NonNullList<ItemStack> inventory = NonNullList.withSize(slotCount, ItemStack.EMPTY);
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     final IItemHandler inputHandler = new ICInventoryHandler(1, this, 0, new boolean[]{true}, new boolean[]{false});
 
     public double heatLevel = 0;
@@ -123,7 +125,7 @@ public class TileEntityBoilerSolidMaster extends TileEntityBoilerSolidSlave impl
         ItemStack single = stack.copy();
         single.setCount(1);
         int burnTime = ForgeEventFactory.getItemBurnTime(single);
-        if (burnTime <= 0 && BoilerSolidRecipe.findFuel(single) != null) { burnTime = 200; }
+        if (burnTime <= 0 && recipeMiss.find(world, single, BoilerSolidRecipe::findFuel) != null) { burnTime = 200; }
         return burnTime;
     }
 
@@ -241,7 +243,7 @@ public class TileEntityBoilerSolidMaster extends TileEntityBoilerSolidSlave impl
         else {
             totalBurnTime = 0;
             ItemStack fuelStack = inventory.get(0);
-            BoilerSolidRecipe recipe = fuelStack.isEmpty() ? null : BoilerSolidRecipe.findFuel(fuelStack);
+            BoilerSolidRecipe recipe = fuelStack.isEmpty() ? null : recipeMiss.find(world, fuelStack, BoilerSolidRecipe::findFuel);
             ItemStack single = fuelStack.copy();
             if (!single.isEmpty()) { single.setCount(1); }
             int burnTimePerItem = single.isEmpty() ? 0 : ForgeEventFactory.getItemBurnTime(single);
@@ -287,8 +289,6 @@ public class TileEntityBoilerSolidMaster extends TileEntityBoilerSolidSlave impl
     @Override public boolean isStackValid(int slot, ItemStack stack) { return findBurnTime(stack) > 0; }
 
     @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public void doGraphicalUpdates(int slot) { markDirty(); markContainingBlockForUpdate(null); }
 
     @Override @Nonnull public NonNullList<ItemStack> getDroppedItems() { return inventory; }
 

@@ -1,15 +1,13 @@
 package mctmods.immersivetechnology.common.recipes;
 
-import com.immersiveconvergence.api.crafting.ICRecipeBase;
+import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
+import mctmods.immersivetechnology.common.util.ITRecipeList;
 
+import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.google.common.collect.Lists;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.function.Predicate;
 
 public class HeatExchangerRecipe extends ICRecipeBase {
     public static float timeModifier = 1;
@@ -35,35 +33,26 @@ public class HeatExchangerRecipe extends ICRecipeBase {
         if (fluidOutput1 != null) { this.fluidOutputList.add(fluidOutput1); }
     }
 
-    public static ArrayList<HeatExchangerRecipe> recipeList = new ArrayList<>();
-    private static final Map<FluidPair, HeatExchangerRecipe> recipeMap = new HashMap<>();
+    public static final ITRecipeList<HeatExchangerRecipe> recipeList = new ITRecipeList<>();
+    private static final ITFluidRecipeIndex<HeatExchangerRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput0);
 
     public static HeatExchangerRecipe addRecipe(FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidInput0, FluidStack fluidInput1, int energy, int time) { return addRecipe(new HeatExchangerRecipe(fluidOutput0, fluidOutput1, fluidInput0, fluidInput1, energy, time)); }
 
     public static HeatExchangerRecipe addRecipe(HeatExchangerRecipe recipe) {
         recipeList.add(recipe);
-        Fluid f0 = recipe.fluidInput0 != null ? recipe.fluidInput0.getFluid() : null;
-        Fluid f1 = recipe.fluidInput1 != null ? recipe.fluidInput1.getFluid() : null;
-        recipeMap.put(new FluidPair(f0, f1), recipe);
         return recipe;
     }
 
     public static void removeRecipe(FluidStack fluidInput0, FluidStack fluidInput1) {
-        java.util.function.Predicate<HeatExchangerRecipe> matches = recipe -> recipe != null &&
+        Predicate<HeatExchangerRecipe> matches = recipe -> recipe != null &&
                 recipe.fluidInput0.isFluidEqual(fluidInput0) &&
                 (fluidInput1 == null || (recipe.fluidInput1 != null && recipe.fluidInput1.isFluidEqual(fluidInput1)));
         recipeList.removeIf(matches);
-        recipeMap.values().removeIf(matches);
     }
 
     public static HeatExchangerRecipe findRecipe(FluidStack fluidInput0, FluidStack fluidInput1) {
         if (fluidInput0 == null || fluidInput1 == null) { return null; }
-        HeatExchangerRecipe recipe = recipeMap.get(new FluidPair(fluidInput0.getFluid(), fluidInput1.getFluid()));
-        if (recipe != null && fluidInput0.containsFluid(recipe.fluidInput0) && fluidInput1.containsFluid(recipe.fluidInput1)) { return recipe; }
-        for (HeatExchangerRecipe r : recipeList) {
-            if (r.fluidInput0 != null && fluidInput0.containsFluid(r.fluidInput0) && r.fluidInput1 != null && fluidInput1.containsFluid(r.fluidInput1)) { return r; }
-        }
-        return null;
+        return index.find(fluidInput0, r -> fluidInput0.containsFluid(r.fluidInput0) && r.fluidInput1 != null && fluidInput1.containsFluid(r.fluidInput1));
     }
 
     @Override public int getMultipleProcessTicks() { return 0; }
@@ -78,24 +67,5 @@ public class HeatExchangerRecipe extends ICRecipeBase {
         FluidStack fluidInput0 = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("input0"));
         FluidStack fluidInput1 = FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("input1"));
         return findRecipe(fluidInput0, fluidInput1);
-    }
-
-    static class FluidPair {
-        private final Fluid fluid0;
-        private final Fluid fluid1;
-
-        FluidPair(Fluid f0, Fluid f1) {
-            fluid0 = f0;
-            fluid1 = f1;
-        }
-
-        @Override public boolean equals(Object o) {
-            if (this == o) { return true; }
-            if (o == null || getClass() != o.getClass()) { return false; }
-            FluidPair that = (FluidPair) o;
-            return Objects.equals(fluid0, that.fluid0) && Objects.equals(fluid1, that.fluid1);
-        }
-
-        @Override public int hashCode() { return Objects.hash(fluid0, fluid1); }
     }
 }

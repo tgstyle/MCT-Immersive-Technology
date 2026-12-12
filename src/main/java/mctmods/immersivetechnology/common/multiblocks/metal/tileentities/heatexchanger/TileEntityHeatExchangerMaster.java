@@ -3,6 +3,7 @@ package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.heatex
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.HeatExchangerRecipe;
 import mctmods.immersivetechnology.common.util.ITSounds;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
@@ -51,6 +52,7 @@ public class TileEntityHeatExchangerMaster extends TileEntityHeatExchangerSlave 
     public int processTimeRemaining;
     public int processTimeMax;
     public HeatExchangerRecipe cachedExchangeRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private float soundVolume = 0f;
     private int soundGracePeriod = 0;
     private boolean isRunning = false;
@@ -158,8 +160,8 @@ public class TileEntityHeatExchangerMaster extends TileEntityHeatExchangerSlave 
             FluidStack input1 = tanks[1].getFluid();
             HeatExchangerRecipe recipe = cachedExchangeRecipe;
             boolean stillValid = recipe != null && input0 != null && input0.isFluidEqual(recipe.fluidInput0) && (recipe.fluidInput1 == null || (input1 != null && input1.isFluidEqual(recipe.fluidInput1)));
-            if (!stillValid) { recipe = HeatExchangerRecipe.findRecipe(input0, input1); }
-            if (recipe != null) {
+            if (!stillValid) { recipe = recipeMiss.find(world, input0, input1, HeatExchangerRecipe::findRecipe); }
+            if (recipe != null && input0 != null) {
                 int avail0 = input0.amount;
                 int avail1 = input1 != null ? input1.amount : 0;
                 int needed0 = recipe.fluidInput0.amount;

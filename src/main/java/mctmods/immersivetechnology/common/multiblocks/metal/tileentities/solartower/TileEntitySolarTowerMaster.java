@@ -4,6 +4,7 @@ import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarreflector.TileEntitySolarReflectorMaster;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarreflector.TileEntitySolarReflectorSlave;
 import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
@@ -81,6 +82,7 @@ public class TileEntitySolarTowerMaster extends TileEntitySolarTowerSlave implem
     public double reflectorStrength = 0;
     public int solarIncidenceAngleSection = 0;
     public SolarTowerRecipe cachedSolarTowerRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private float soundVolume = 0f;
     private int soundGracePeriod = 0;
     private boolean isRunning = false;
@@ -366,7 +368,7 @@ public class TileEntitySolarTowerMaster extends TileEntitySolarTowerSlave implem
         }
         SolarTowerRecipe recipe = cachedSolarTowerRecipe;
         if (recipe == null || !current.isFluidEqual(recipe.fluidInput)) {
-            recipe = SolarTowerRecipe.findRecipe(current);
+            recipe = recipeMiss.find(world, current, SolarTowerRecipe::findRecipe);
             if (recipe != cachedSolarTowerRecipe) {
                 cachedSolarTowerRecipe = recipe;
                 update = true;
@@ -478,7 +480,7 @@ public class TileEntitySolarTowerMaster extends TileEntitySolarTowerSlave implem
     @Override public void TankContentsChanged() {
         if (processTimeRemaining == 0) {
             FluidStack input = tanks[0].getFluid();
-            cachedSolarTowerRecipe = input != null && input.amount > 0 ? SolarTowerRecipe.findRecipe(input) : null;
+            cachedSolarTowerRecipe = input != null && input.amount > 0 ? recipeMiss.find(world, input, SolarTowerRecipe::findRecipe) : null;
         }
         efficientMarkDirty();
         requestClientSync();
@@ -525,11 +527,6 @@ public class TileEntitySolarTowerMaster extends TileEntitySolarTowerSlave implem
     @Override public boolean isStackValid(int slot, ItemStack stack) { return true; }
 
     @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public void doGraphicalUpdates(int slot) {
-        efficientMarkDirty();
-        markContainingBlockForUpdate(null);
-    }
 
     @Override @Nonnull public NonNullList<ItemStack> getDroppedItems() { return getInventory(); }
 

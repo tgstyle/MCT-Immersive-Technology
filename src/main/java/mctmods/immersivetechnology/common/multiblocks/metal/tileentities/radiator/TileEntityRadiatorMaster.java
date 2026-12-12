@@ -4,6 +4,7 @@ import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.process.RadiatorProcess;
 import mctmods.immersivetechnology.common.recipes.RadiatorRecipe;
 import mctmods.immersivetechnology.common.util.ITSounds;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
@@ -57,6 +58,7 @@ public class TileEntityRadiatorMaster extends TileEntityRadiatorSlave implements
     private static final int MAX_PROCESSES = 2;
     private int oldComparatorOutput = -1;
     private RadiatorRecipe cachedRadiatorRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private float soundVolume = 0f;
     private int soundGracePeriod = 0;
     private boolean isRunning = false;
@@ -360,7 +362,7 @@ public class TileEntityRadiatorMaster extends TileEntityRadiatorSlave implements
             FluidStack input = tanks[0].getFluid();
             if (input != null && input.amount > 0) {
                 RadiatorRecipe recipe = cachedRadiatorRecipe;
-                if (recipe == null || !input.isFluidEqual(recipe.fluidInput)) { recipe = RadiatorRecipe.findRecipe(input); }
+                if (recipe == null || !input.isFluidEqual(recipe.fluidInput)) { recipe = recipeMiss.find(world, input, RadiatorRecipe::findRecipe); }
                 if (recipe != null) {
                     boolean inputOk = recipe.fluidInput.amount <= input.amount;
                     boolean outputOk = true;

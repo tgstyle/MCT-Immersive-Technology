@@ -1,18 +1,16 @@
 package mctmods.immersivetechnology.common.recipes;
 
+import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
+import mctmods.immersivetechnology.common.util.ITRecipeList;
+
 import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.immersiveconvergence.api.util.ICUtils;
-
 import com.google.common.collect.Lists;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.NonNullList;
-import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 
 public class DistillerRecipe extends ICRecipeBase {
     public static float energyModifier = 1;
@@ -34,30 +32,22 @@ public class DistillerRecipe extends ICRecipeBase {
         this.outputList = ICUtils.fromItems(this.itemOutput);
     }
 
-    public static ArrayList<DistillerRecipe> recipeList = new ArrayList<>();
-    private static final Map<Fluid, DistillerRecipe> recipeMap = new HashMap<>();
+    public static final ITRecipeList<DistillerRecipe> recipeList = new ITRecipeList<>();
+    private static final ITFluidRecipeIndex<DistillerRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
 
     public static DistillerRecipe addRecipe(FluidStack fluidOutput, FluidStack fluidInput, ItemStack itemOutput, int energy, int time, float chance) { return addRecipe(new DistillerRecipe(fluidOutput, fluidInput, itemOutput, energy, time, chance)); }
 
     public static DistillerRecipe addRecipe(DistillerRecipe recipe) {
         recipeList.add(recipe);
-        recipeMap.put(recipe.fluidInput.getFluid(), recipe);
         return recipe;
     }
 
     public static void removeRecipe(FluidStack fluidInput) {
         recipeList.removeIf(recipe -> recipe != null && recipe.fluidInput.isFluidEqual(fluidInput));
-        recipeMap.values().removeIf(recipe -> recipe != null && recipe.fluidInput.isFluidEqual(fluidInput));
     }
 
     public static DistillerRecipe findRecipe(FluidStack fluidInput) {
-        if (fluidInput == null) { return null; }
-        DistillerRecipe recipe = recipeMap.get(fluidInput.getFluid());
-        if (recipe != null && fluidInput.containsFluid(recipe.fluidInput)) { return recipe; }
-        for (DistillerRecipe r : recipeList) {
-            if (r.fluidInput != null && fluidInput.containsFluid(r.fluidInput)) { return r; }
-        }
-        return null;
+        return index.find(fluidInput, r -> fluidInput.containsFluid(r.fluidInput));
     }
 
     @Override public int getMultipleProcessTicks() { return 0; }

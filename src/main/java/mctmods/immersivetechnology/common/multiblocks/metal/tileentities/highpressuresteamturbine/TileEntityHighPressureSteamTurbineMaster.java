@@ -4,6 +4,7 @@ import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.HighPressureSteamTurbineRecipe;
 import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITSounds;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
@@ -87,6 +88,7 @@ public class TileEntityHighPressureSteamTurbineMaster extends TileEntityHighPres
     private float effectiveRatio = 0f;
     private double accumDelta = 0;
     public HighPressureSteamTurbineRecipe cachedTurbineRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private IMechanicalEnergyConsumer alternator;
 
     @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) {
@@ -217,7 +219,7 @@ public class TileEntityHighPressureSteamTurbineMaster extends TileEntityHighPres
             HighPressureSteamTurbineRecipe recipe;
             if (cachedTurbineRecipe != null && Objects.requireNonNull(fluid).isFluidEqual(cachedTurbineRecipe.fluidInput)) { recipe = cachedTurbineRecipe; }
             else {
-                recipe = HighPressureSteamTurbineRecipe.findFuel(fluid);
+                recipe = recipeMiss.find(world, fluid, HighPressureSteamTurbineRecipe::findFuel);
                 cachedTurbineRecipe = recipe;
             }
 

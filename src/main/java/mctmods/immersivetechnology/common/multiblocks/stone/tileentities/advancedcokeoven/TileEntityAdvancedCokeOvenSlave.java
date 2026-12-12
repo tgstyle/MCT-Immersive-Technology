@@ -72,6 +72,7 @@ public class TileEntityAdvancedCokeOvenSlave extends TileEntityTemplateMultibloc
     }
 
     @Override public void doGraphicalUpdates(int slot) {
+        if (!isDummy()) { super.doGraphicalUpdates(slot); return; }
         TileEntityAdvancedCokeOvenMaster m = master();
         if (m != null) { m.doGraphicalUpdates(slot); }
     }

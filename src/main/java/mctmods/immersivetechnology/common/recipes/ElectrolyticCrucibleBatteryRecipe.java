@@ -1,16 +1,14 @@
 package mctmods.immersivetechnology.common.recipes;
 
+import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
+import mctmods.immersivetechnology.common.util.ITRecipeList;
+
 import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.immersiveconvergence.api.util.ICUtils;
-
 import com.google.common.collect.Lists;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 
 public class ElectrolyticCrucibleBatteryRecipe extends ICRecipeBase {
     public static float timeModifier = 1;
@@ -36,30 +34,22 @@ public class ElectrolyticCrucibleBatteryRecipe extends ICRecipeBase {
         this.outputList = ICUtils.fromItems(itemOutput);
     }
 
-    public static ArrayList<ElectrolyticCrucibleBatteryRecipe> recipeList = new ArrayList<>();
-    private static final Map<Fluid, ElectrolyticCrucibleBatteryRecipe> recipeMap = new HashMap<>();
+    public static final ITRecipeList<ElectrolyticCrucibleBatteryRecipe> recipeList = new ITRecipeList<>();
+    private static final ITFluidRecipeIndex<ElectrolyticCrucibleBatteryRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput0);
 
     public static ElectrolyticCrucibleBatteryRecipe addRecipe(FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidOutput2, ItemStack itemOutput, FluidStack fluidInput0, int energy, int time) { return addRecipe(new ElectrolyticCrucibleBatteryRecipe(fluidOutput0, fluidOutput1, fluidOutput2, itemOutput, fluidInput0, energy, time)); }
 
     public static ElectrolyticCrucibleBatteryRecipe addRecipe(ElectrolyticCrucibleBatteryRecipe recipe) {
         recipeList.add(recipe);
-        recipeMap.put(recipe.fluidInput0.getFluid(), recipe);
         return recipe;
     }
 
     public static void removeRecipe(FluidStack fluidInput0) {
         recipeList.removeIf(recipe -> recipe != null && recipe.fluidInput0.isFluidEqual(fluidInput0));
-        recipeMap.values().removeIf(recipe -> recipe != null && recipe.fluidInput0.isFluidEqual(fluidInput0));
     }
 
     public static ElectrolyticCrucibleBatteryRecipe findRecipe(FluidStack fluidInput0) {
-        if (fluidInput0 == null || fluidInput0.getFluid() == null) { return null; }
-        ElectrolyticCrucibleBatteryRecipe recipe = recipeMap.get(fluidInput0.getFluid());
-        if (recipe != null && fluidInput0.containsFluid(recipe.fluidInput0)) { return recipe; }
-        for (ElectrolyticCrucibleBatteryRecipe r : recipeList) {
-            if (r.fluidInput0 != null && fluidInput0.containsFluid(r.fluidInput0)) { return r; }
-        }
-        return null;
+        return index.find(fluidInput0, r -> fluidInput0.containsFluid(r.fluidInput0));
     }
 
     @Override public int getMultipleProcessTicks() { return 0; }

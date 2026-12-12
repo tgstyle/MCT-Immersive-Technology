@@ -1,14 +1,12 @@
 package mctmods.immersivetechnology.common.recipes;
 
+import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
+import mctmods.immersivetechnology.common.util.ITRecipeList;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
 import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 public class GasTurbineRecipe extends ICRecipeBase {
@@ -31,8 +29,8 @@ public class GasTurbineRecipe extends ICRecipeBase {
 
     public static float defaultTorque() { return Multiblocks.gasTurbine.gasTurbine_torque; }
 
-    public static ArrayList<GasTurbineRecipe> recipeList = new ArrayList<>();
-    private static final Map<Fluid, GasTurbineRecipe> fuelMap = new HashMap<>();
+    public static final ITRecipeList<GasTurbineRecipe> recipeList = new ITRecipeList<>();
+    private static final ITFluidRecipeIndex<GasTurbineRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
 
     public static void addFuel(FluidStack fluidOutput, FluidStack fluidInput, int time) { addFuel(new GasTurbineRecipe(fluidOutput, fluidInput, time)); }
 
@@ -40,23 +38,15 @@ public class GasTurbineRecipe extends ICRecipeBase {
 
     public static GasTurbineRecipe addFuel(GasTurbineRecipe recipe) {
         recipeList.add(recipe);
-        fuelMap.put(recipe.fluidInput.getFluid(), recipe);
         return recipe;
     }
 
     public static void removeFuel(FluidStack fluidInput) {
         recipeList.removeIf(recipe -> recipe != null && recipe.fluidInput.isFluidEqual(fluidInput));
-        fuelMap.values().removeIf(recipe -> recipe != null && recipe.fluidInput.isFluidEqual(fluidInput));
     }
 
     public static GasTurbineRecipe findFuel(FluidStack fluidInput) {
-        if (fluidInput == null) { return null; }
-        GasTurbineRecipe recipe = fuelMap.get(fluidInput.getFluid());
-        if (recipe != null && fluidInput.containsFluid(recipe.fluidInput)) { return recipe; }
-        for (GasTurbineRecipe r : recipeList) {
-            if (r.fluidInput != null && fluidInput.containsFluid(r.fluidInput)) { return r; }
-        }
-        return null;
+        return index.find(fluidInput, r -> fluidInput.containsFluid(r.fluidInput));
     }
 
     @Override public int getMultipleProcessTicks() { return 0; }

@@ -1,14 +1,13 @@
 package mctmods.immersivetechnology.common.recipes;
 
+import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
+import mctmods.immersivetechnology.common.util.ITRecipeList;
+
 import com.google.common.collect.Lists;
 import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.immersiveconvergence.core.config.ICCommonConfig;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 
 public class BoilerTankRecipe extends ICRecipeBase {
     public static float timeModifier = 1;
@@ -25,30 +24,22 @@ public class BoilerTankRecipe extends ICRecipeBase {
         this.fluidOutputList = Lists.newArrayList(this.fluidOutput);
     }
 
-    public static ArrayList<BoilerTankRecipe> recipeList = new ArrayList<>();
-    private static final Map<Fluid, BoilerTankRecipe> recipeMap = new HashMap<>();
+    public static final ITRecipeList<BoilerTankRecipe> recipeList = new ITRecipeList<>();
+    private static final ITFluidRecipeIndex<BoilerTankRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
 
     public static BoilerTankRecipe addRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time, double requiredHeat) { return addRecipe(new BoilerTankRecipe(fluidOutput, fluidInput, time, requiredHeat)); }
 
     public static BoilerTankRecipe addRecipe(BoilerTankRecipe recipe) {
         recipeList.add(recipe);
-        recipeMap.put(recipe.fluidInput.getFluid(), recipe);
         return recipe;
     }
 
     public static void removeRecipe(FluidStack fluidInput) {
         recipeList.removeIf(recipe -> recipe != null && recipe.fluidInput.isFluidEqual(fluidInput));
-        recipeMap.values().removeIf(recipe -> recipe != null && recipe.fluidInput.isFluidEqual(fluidInput));
     }
 
     public static BoilerTankRecipe findRecipe(FluidStack fluidInput) {
-        if (fluidInput == null) { return null; }
-        BoilerTankRecipe recipe = recipeMap.get(fluidInput.getFluid());
-        if (recipe != null && recipe.fluidInput != null && fluidInput.containsFluid(recipe.fluidInput)) { return recipe; }
-        for (BoilerTankRecipe r : recipeList) {
-            if (r.fluidInput != null && fluidInput.containsFluid(r.fluidInput)) { return r; }
-        }
-        return null;
+        return index.find(fluidInput, r -> fluidInput.containsFluid(r.fluidInput));
     }
 
     @Override public int getMultipleProcessTicks() { return 0; }

@@ -2,6 +2,7 @@ package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.meltin
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
@@ -62,6 +63,7 @@ public class TileEntityMeltingCrucibleMaster extends TileEntityMeltingCrucibleSl
     public int processTimeMax = 0;
     public double heatLevel = 0;
     public MeltingCrucibleRecipe cachedMeltingRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private float soundVolume = 0f;
     private int soundGracePeriod = 0;
     private boolean isRunning = false;
@@ -222,7 +224,7 @@ public class TileEntityMeltingCrucibleMaster extends TileEntityMeltingCrucibleSl
         if (processTimeRemaining == 0 && shouldRun && heatLevel >= targetTemperature()) {
             ItemStack input = inventory.get(0);
             if (!input.isEmpty()) {
-                MeltingCrucibleRecipe recipe = MeltingCrucibleRecipe.findRecipe(input);
+                MeltingCrucibleRecipe recipe = recipeMiss.find(world, input, MeltingCrucibleRecipe::findRecipe);
                 if (recipe != null && input.getCount() >= recipe.itemInput.inputSize && tanks[0].fill(recipe.fluidOutput, false) == recipe.fluidOutput.amount) {
                     cachedMeltingRecipe = recipe;
                     input.shrink(recipe.itemInput.inputSize);
@@ -322,11 +324,6 @@ public class TileEntityMeltingCrucibleMaster extends TileEntityMeltingCrucibleSl
     @Override public boolean isStackValid(int slot, ItemStack stack) { return true; }
 
     @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public void doGraphicalUpdates(int slot) {
-        efficientMarkDirty();
-        markContainingBlockForUpdate(null);
-    }
 
     @Override @Nonnull public NonNullList<ItemStack> getDroppedItems() { return inventory; }
 

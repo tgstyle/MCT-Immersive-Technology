@@ -6,6 +6,7 @@ import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilert
 import mctmods.immersivetechnology.common.recipes.BoilerLiquidRecipe;
 import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITSounds;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
@@ -65,6 +66,7 @@ public class TileEntityBoilerLiquidMaster extends TileEntityBoilerLiquidSlave im
     private float soundVolume = 0f;
     private boolean wasPilotOnly = false;
     public BoilerLiquidRecipe cachedFuelRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private int oldComparatorOutput = 0;
     private int tickCountdown = 5;
 
@@ -224,7 +226,7 @@ public class TileEntityBoilerLiquidMaster extends TileEntityBoilerLiquidSlave im
             workingHeatLevel = defaultWorkingHeatLevel();
         }
         else {
-            cachedFuelRecipe = (cachedFuelRecipe != null && Objects.requireNonNull(tanks[0].getFluid()).isFluidEqual(cachedFuelRecipe.fluidInput)) ? cachedFuelRecipe : BoilerLiquidRecipe.findFuel(tanks[0].getFluid());
+            cachedFuelRecipe = (cachedFuelRecipe != null && Objects.requireNonNull(tanks[0].getFluid()).isFluidEqual(cachedFuelRecipe.fluidInput)) ? cachedFuelRecipe : recipeMiss.find(world, tanks[0].getFluid(), BoilerLiquidRecipe::findFuel);
             if (cachedFuelRecipe == null) {
                 pilotLit = false;
                 heatLevel = Math.max(heatLevel - heatLossPerTick(), 0);
@@ -291,8 +293,6 @@ public class TileEntityBoilerLiquidMaster extends TileEntityBoilerLiquidSlave im
     @Override public boolean isStackValid(int slot, ItemStack stack) { return true; }
 
     @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public void doGraphicalUpdates(int slot) { markDirty(); markContainingBlockForUpdate(null); }
 
     @Override @Nonnull public NonNullList<ItemStack> getDroppedItems() { return inventory; }
 

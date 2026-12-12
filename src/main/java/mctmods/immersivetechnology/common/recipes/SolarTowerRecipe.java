@@ -1,14 +1,12 @@
 package mctmods.immersivetechnology.common.recipes;
 
+import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
+import mctmods.immersivetechnology.common.util.ITRecipeList;
 import mctmods.immersivetechnology.core.config.Config;
 
 import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 public class SolarTowerRecipe extends ICRecipeBase {
@@ -30,8 +28,8 @@ public class SolarTowerRecipe extends ICRecipeBase {
 
     public static double defaultTemperature() { return Config.ITConfig.Multiblocks.solarTower.solarTower_heat_workingTemperature; }
 
-    public static ArrayList<SolarTowerRecipe> recipeList = new ArrayList<>();
-    private static final Map<Fluid, SolarTowerRecipe> recipeMap = new HashMap<>();
+    public static final ITRecipeList<SolarTowerRecipe> recipeList = new ITRecipeList<>();
+    private static final ITFluidRecipeIndex<SolarTowerRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
 
     public static SolarTowerRecipe addRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time) { return addRecipe(new SolarTowerRecipe(fluidOutput, fluidInput, time)); }
 
@@ -39,23 +37,15 @@ public class SolarTowerRecipe extends ICRecipeBase {
 
     public static SolarTowerRecipe addRecipe(SolarTowerRecipe recipe) {
         recipeList.add(recipe);
-        recipeMap.put(recipe.fluidInput.getFluid(), recipe);
         return recipe;
     }
 
     public static void removeRecipe(FluidStack fluidInput) {
         recipeList.removeIf(recipe -> recipe != null && recipe.fluidInput.isFluidEqual(fluidInput));
-        recipeMap.values().removeIf(recipe -> recipe != null && recipe.fluidInput.isFluidEqual(fluidInput));
     }
 
     public static SolarTowerRecipe findRecipe(FluidStack fluidInput) {
-        if (fluidInput == null) { return null; }
-        SolarTowerRecipe recipe = recipeMap.get(fluidInput.getFluid());
-        if (recipe != null && fluidInput.containsFluid(recipe.fluidInput)) { return recipe; }
-        for (SolarTowerRecipe r : recipeList) {
-            if (r.fluidInput != null && fluidInput.containsFluid(r.fluidInput)) { return r; }
-        }
-        return null;
+        return index.find(fluidInput, r -> fluidInput.containsFluid(r.fluidInput));
     }
 
     @Override public int getMultipleProcessTicks() { return 0; }

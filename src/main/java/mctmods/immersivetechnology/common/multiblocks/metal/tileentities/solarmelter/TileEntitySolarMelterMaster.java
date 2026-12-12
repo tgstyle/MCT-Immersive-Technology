@@ -5,6 +5,7 @@ import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarre
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarreflector.TileEntitySolarReflectorSlave;
 import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
 import mctmods.immersivetechnology.common.util.ITParticleKind;
+import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
@@ -75,6 +76,7 @@ public class TileEntitySolarMelterMaster extends TileEntitySolarMelterSlave impl
     public double reflectorStrength = 0;
     public int solarIncidenceAngleSection = 0;
     public MeltingCrucibleRecipe cachedSolarMelterRecipe;
+    private final ITRecipeMiss recipeMiss = new ITRecipeMiss();
     private float soundVolume = 0f;
     private int soundGracePeriod = 0;
     private boolean isRunning = false;
@@ -323,7 +325,7 @@ public class TileEntitySolarMelterMaster extends TileEntitySolarMelterSlave impl
         if (processTimeRemaining == 0 && shouldRun && heatLevel >= targetTemperature()) {
             ItemStack inputStack = inventory.get(0);
             if (!inputStack.isEmpty()) {
-                MeltingCrucibleRecipe recipe = MeltingCrucibleRecipe.findRecipe(inputStack);
+                MeltingCrucibleRecipe recipe = recipeMiss.find(world, inputStack, MeltingCrucibleRecipe::findRecipe);
                 if (recipe != null && inputStack.getCount() >= recipe.itemInput.inputSize && tanks[0].fill(recipe.fluidOutput, false) == recipe.fluidOutput.amount) {
                     cachedSolarMelterRecipe = recipe;
                     inputStack.shrink(recipe.itemInput.inputSize);
@@ -502,11 +504,6 @@ public class TileEntitySolarMelterMaster extends TileEntitySolarMelterSlave impl
     @Override public boolean isStackValid(int slot, ItemStack stack) { return true; }
 
     @Override public int getSlotLimit(int slot) { return 64; }
-
-    @Override public void doGraphicalUpdates(int slot) {
-        efficientMarkDirty();
-        markContainingBlockForUpdate(null);
-    }
 
     @Override @Nonnull public NonNullList<ItemStack> getDroppedItems() { return inventory; }
 
