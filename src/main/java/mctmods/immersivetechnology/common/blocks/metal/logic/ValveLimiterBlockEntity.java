@@ -41,7 +41,7 @@ public class ValveLimiterBlockEntity extends ValveCommonBlockEntity implements I
             IItemHandler src = be.getSource();
             if (src == null) { return ItemStack.EMPTY; }
             int canAccept = amount;
-            canAccept = be.timeLimit > 0 ? Math.min(Math.max(be.timeLimit - ValveCommonBlockEntity.longToInt(be.acceptedAmount), 0), canAccept) : canAccept;
+            canAccept = Math.min(be.timeAllowance(), canAccept);
             canAccept = be.packetLimit > 0 ? Math.min(canAccept, be.packetLimit) : canAccept;
             canAccept = be.scaleByRedstone(canAccept);
             if (canAccept == 0) { return ItemStack.EMPTY; }
@@ -128,7 +128,7 @@ public class ValveLimiterBlockEntity extends ValveCommonBlockEntity implements I
         IItemHandler dest = getDestination();
         if (dest == null) { return stack; }
         int canAccept = stack.getCount();
-        canAccept = timeLimit > 0 ? Math.min(Math.max(timeLimit - ValveCommonBlockEntity.longToInt(acceptedAmount), 0), canAccept) : canAccept;
+        canAccept = Math.min(timeAllowance(), canAccept);
         canAccept = keepSize > 0 ? Math.min(Math.max(keepSize - getInventoryFill(dest, stack), 0), canAccept) : canAccept;
         canAccept = packetLimit > 0 ? Math.min(canAccept, packetLimit) : canAccept;
         canAccept = scaleByRedstone(canAccept);

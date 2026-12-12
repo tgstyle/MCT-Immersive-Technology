@@ -125,7 +125,7 @@ public class ValveLoadBlockEntity extends ValveCommonBlockEntity implements ISer
 
     private int getTransferLimit(boolean outputWired, IEnergyStorage outputStorage) {
         int canAccept = Integer.MAX_VALUE;
-        canAccept = timeLimit > 0 ? Math.min(Math.max(timeLimit - longToInt(acceptedAmount), 0), canAccept) : canAccept;
+        canAccept = Math.min(timeAllowance(), canAccept);
         if (outputWired) {
             canAccept = keepSize > 0 ? Math.min(Math.max(keepSize - longToInt(bufferedEnergy), 0), canAccept) : canAccept;
             canAccept = Math.min(canAccept, getWireRate(false));
