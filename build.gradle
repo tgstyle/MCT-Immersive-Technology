@@ -18,7 +18,7 @@ class JarStamp {
             digest.update(root.toPath().relativize(file.toPath()).toString().getBytes('UTF-8'))
             digest.update(file.bytes)
         }
-        versionProps.collectMany { it.readLines() }.findAll { !it.startsWith('#') && !it.startsWith('build_number=') }.sort().each { digest.update(it.getBytes('UTF-8')) }
+        versionProps.collectMany { File f -> f.readLines() }.findAll { String line -> !line.startsWith('#') && !line.startsWith('build_number=') }.sort().each { String line -> digest.update(line.getBytes('UTF-8')) }
         digest.digest().encodeHex().toString()
     }
 

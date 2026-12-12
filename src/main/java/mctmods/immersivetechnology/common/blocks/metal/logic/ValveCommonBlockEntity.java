@@ -242,6 +242,12 @@ public abstract class ValveCommonBlockEntity extends ICConnectableBlockEntity im
 
     public static int longToInt(long value) { return value > Integer.MAX_VALUE ? Integer.MAX_VALUE : value < Integer.MIN_VALUE ? Integer.MIN_VALUE : (int) value; }
 
+    public int timeAllowance() {
+        if (timeLimit <= 0) { return Integer.MAX_VALUE; }
+        long allowed = (long)timeLimit * (Math.min(secondCounter, 19) + 1) / 20 - acceptedAmount;
+        return (int)Math.clamp(allowed, 0L, Integer.MAX_VALUE);
+    }
+
     public abstract AbstractContainerMenu createMenu(int id, @Nonnull Inventory playerInventory, @Nonnull Player player);
 
     @Nonnull public abstract Component getDisplayName();
