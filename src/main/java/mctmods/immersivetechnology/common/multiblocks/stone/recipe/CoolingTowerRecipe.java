@@ -22,6 +22,7 @@ public class CoolingTowerRecipe extends ICMultiblockRecipe {
     public final FluidStack fluidOutput2;
     public final ICFluidTagInput input0;
     public final ICFluidTagInput input1;
+    private CoolingTowerRecipe swappedView;
 
     public CoolingTowerRecipe(ResourceLocation id, FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidOutput2, ICFluidTagInput input0, ICFluidTagInput input1, int time) {
         super(RecipeTypes.COOLING_TOWER, id, time, 0);
@@ -47,7 +48,12 @@ public class CoolingTowerRecipe extends ICMultiblockRecipe {
         CoolingTowerRecipe recipe = direct.apply(level, tank0, tank1);
         if (recipe != null) { return recipe; }
         recipe = reversed.apply(level, tank1, tank0);
-        return recipe == null ? null : new CoolingTowerRecipe(recipe.getId(), recipe.fluidOutput0, recipe.fluidOutput1, recipe.fluidOutput2, recipe.input1, recipe.input0, recipe.getBaseTime());
+        return recipe == null ? null : recipe.swapped();
+    }
+
+    private CoolingTowerRecipe swapped() {
+        if (swappedView == null) { swappedView = new CoolingTowerRecipe(getId(), fluidOutput0, fluidOutput1, fluidOutput2, input1, input0, getBaseTime()); }
+        return swappedView;
     }
 
     @Override protected ICRecipeSerializer<?> getICSerializer() { return SERIALIZER.get(); }

@@ -7,9 +7,11 @@ import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.Climate;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ProcessQueue;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.RedstoneInput;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
@@ -111,7 +113,7 @@ public abstract class RadiatorBaseLogic implements IMultiblockLogic<RadiatorBase
         }
         if (enabled && speedMult > 0.0D && state.processQueue.size() < 2) {
             FluidStack input = state.tanks.input().getFluid();
-            RadiatorRecipe recipe = state.recipeGetter.apply(level, input);
+            RadiatorRecipe recipe = state.misses.find(level, input, fluid -> state.recipeGetter.apply(level, fluid));
             if (recipe != null && input.getAmount() >= recipe.input.getAmount() && state.tanks.output().fill(recipe.fluidOutput, FluidAction.SIMULATE) >= recipe.fluidOutput.getAmount()) { state.processQueue.add(new RadiatorProcess(recipe, input)); }
         }
         state.active = enabled && !state.processQueue.isEmpty();
@@ -141,7 +143,7 @@ public abstract class RadiatorBaseLogic implements IMultiblockLogic<RadiatorBase
         int newComparatorValue = state.totalProcessTime > 0 ? (15 * state.processProgress) / state.totalProcessTime : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, comparatorPositions());
         state.lastComparatorValue = newComparatorValue;
-        if (wasActive != state.active || progressChanged || percentsChanged || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, wasActive != state.active || progressChanged || percentsChanged || comparatorChanged);
     }
 
     @Override public void tickClient(IMultiblockContext<State> ctx) {
@@ -165,15 +167,17 @@ public abstract class RadiatorBaseLogic implements IMultiblockLogic<RadiatorBase
         return LazyOptional.empty();
     }
 
-    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
+    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(); }
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, shapeName()).getter; }
 
     public static class State implements IDisplaySyncState, IDataReloadAware {
         public final BiFunction<Level, FluidStack, RadiatorRecipe> recipeGetter = RecipeCache.cached(RadiatorRecipe::findRecipe);
+        public final ITRecipeMiss misses = new ITRecipeMiss();
         public final TankPair tanks;
         public final StoredCapability<IFluidHandler> inputCap;
         public final StoredCapability<IFluidHandler> outputCap;
+        private final SyncFlag syncFlag = new SyncFlag();
         public boolean active;
         public final ProcessQueue<RadiatorProcess> processQueue = new ProcessQueue<>(RadiatorProcess::toNBT, RadiatorProcess::fromNBT);
         public BooleanSupplier isSoundPlaying = () -> false;
@@ -183,16 +187,13 @@ public abstract class RadiatorBaseLogic implements IMultiblockLogic<RadiatorBase
         public int lastComparatorValue = -1;
         public double radiationEfficiency = 0.0D;
 
-        public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); };
-            this.tanks = new TankPair(v -> onChanged.run(), INPUT_TANK_CAPACITY, OUTPUT_TANK_CAPACITY);
-            this.inputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, onChanged));
-            this.outputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, onChanged));
+        public State() {
+            this.tanks = new TankPair(syncFlag::mark, INPUT_TANK_CAPACITY, OUTPUT_TANK_CAPACITY);
+            this.inputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, null));
+            this.outputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, null));
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; misses.clear(); }
 
         @Override public void writeSaveNBT(CompoundTag nbt) {
             nbt.put("tanks", tanks.toNBT());

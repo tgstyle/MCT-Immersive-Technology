@@ -32,7 +32,7 @@ public class HeatExchangerRecipe extends ICMultiblockRecipe {
 
     public static HeatExchangerRecipe findRecipe(Level level, FluidStack input0, FluidStack input1) { return findRecipe(level, input0, input1, null); }
 
-    public static HeatExchangerRecipe findRecipe(Level level, FluidStack input0, FluidStack input1, @Nullable HeatExchangerRecipe hint) { return RECIPES.find(level, recipe -> recipe.matches(input0, input1), hint); }
+    public static HeatExchangerRecipe findRecipe(Level level, FluidStack input0, FluidStack input1, @Nullable HeatExchangerRecipe hint) { return input0.isEmpty() ? null : RECIPES.find(level, recipe -> recipe.matches(input0, input1), hint); }
 
     @Override protected ICRecipeSerializer<?> getICSerializer() { return SERIALIZER.get(); }
 }

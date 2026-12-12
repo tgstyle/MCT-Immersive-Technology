@@ -6,7 +6,9 @@ import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.MechanicalLoad;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.TurbineProvider;
 
 import com.google.common.collect.ImmutableList;
@@ -187,6 +189,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         state.canIgniteClient = canIgnite(state);
         boolean wasActive = state.active;
         boolean wasStall = state.stall;
+        int previousSpeed = state.speed;
         state.active = false;
         Level level = ctx.getLevel().getRawLevel();
         Direction outputFacing = ctx.getLevel().getOrientation().front();
@@ -254,12 +257,12 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         int newComparatorValue = state.effectiveMaxSpeed > 0 ? (15 * state.speed) / state.effectiveMaxSpeed : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS);
         state.lastComparatorValue = newComparatorValue;
-        if (wasActive != state.active || wasStall != state.stall || state.speed % 20 == 0 || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, wasActive != state.active || wasStall != state.stall || (previousSpeed != state.speed && (state.speed % 20 == 0 || state.speed == state.effectiveMaxSpeed)) || comparatorChanged);
     }
 
     private static boolean consumeFuel(State state, Level level) {
         FluidStack fluid = state.tanks.input().getFluid();
-        GasTurbineRecipe recipe = state.recipeGetter.apply(level, fluid);
+        GasTurbineRecipe recipe = state.misses.find(level, fluid, input -> state.recipeGetter.apply(level, input));
         if (recipe == null || fluid.getAmount() < recipe.input.getAmount()) { return false; }
         state.tanks.input().drain(recipe.input.getAmount(), FluidAction.EXECUTE);
         state.currentTorque = recipe.torque;
@@ -321,6 +324,8 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         public final StoredCapability<IEnergyStorage> energyCapMV = new StoredCapability<>(energyStorageMV);
         public CapabilityReference<IEnergyStorage> mvInput;
         private final BiFunction<Level, FluidStack, GasTurbineRecipe> recipeGetter = RecipeCache.cached(GasTurbineRecipe::findRecipe);
+        private final ITRecipeMiss misses = new ITRecipeMiss();
+        private final SyncFlag syncFlag = new SyncFlag();
         public int speed = 0;
         public float currentTorque = 1.0f;
         public boolean active = false;
@@ -354,20 +359,15 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         private final IMechanicalEnergyProvider mechanicalProvider = new TurbineProvider(() -> speed, () -> currentTorque, GasTurbineLogic::maxSpeed, GasTurbineLogic::baseMass, GasTurbineLogic::driveTorque, GasTurbineLogic::friction);
 
         public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> {
-                markDirty.run();
-                sync.run();
-            };
-            this.tanks = new TankPair(v -> onChanged.run(), ServerConfig.gasTurbineInputTankCapacity, ServerConfig.gasTurbineOutputTankCapacity);
-            this.fluidCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, onChanged));
-            this.fluidCapExhaust = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, onChanged));
+            this.tanks = new TankPair(syncFlag::mark, ServerConfig.gasTurbineInputTankCapacity, ServerConfig.gasTurbineOutputTankCapacity);
+            this.fluidCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, null));
+            this.fluidCapExhaust = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, null));
             bindOutputs(ctx);
         }
 
         @Override public void onDataReload(IInitialMultiblockContext<?> context) {
             lastComparatorValue = -1;
+            misses.clear();
             bindOutputs(context);
         }
 

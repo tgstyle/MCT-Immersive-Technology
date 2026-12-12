@@ -33,7 +33,7 @@ public class DistillerRecipe extends ICMultiblockRecipe {
 
     public static DistillerRecipe findRecipe(Level level, FluidStack inputFluid) { return findRecipe(level, inputFluid, null); }
 
-    public static DistillerRecipe findRecipe(Level level, FluidStack inputFluid, @Nullable DistillerRecipe hint) { return RECIPES.find(level, recipe -> recipe.matches(inputFluid), hint); }
+    public static DistillerRecipe findRecipe(Level level, FluidStack inputFluid, @Nullable DistillerRecipe hint) { return inputFluid.isEmpty() ? null : RECIPES.find(level, recipe -> recipe.matches(inputFluid), hint); }
 
     @Override protected ICRecipeSerializer<?> getICSerializer() { return SERIALIZER.get(); }
 }

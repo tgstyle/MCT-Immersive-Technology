@@ -10,6 +10,7 @@ import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.HeatUtils;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.Ignition;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.immersiveconvergence.api.capability.HeatCapabilities;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
@@ -128,7 +129,7 @@ public class BoilerLiquidLogic implements IMultiblockLogic<BoilerLiquidLogic.Sta
         int newComparatorValue = state.workingHeatLevel > 0 ? (int) Math.min(15, (15 * state.heatLevel) / state.workingHeatLevel) : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS);
         state.lastComparatorValue = newComparatorValue;
-        if (prevHeatLevel != state.heatLevel || prevPilotLit != state.pilotLit || wasActive != state.active || prevTanksDirty != state.tanksDirty || prevInventoryDirty != state.inventoryDirty || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, prevHeatLevel != state.heatLevel || prevPilotLit != state.pilotLit || wasActive != state.active || prevTanksDirty != state.tanksDirty || prevInventoryDirty != state.inventoryDirty || comparatorChanged);
     }
 
     @Override public <T> LazyOptional<T> getCapability(IMultiblockContext<State> ctx, CapabilityPosition position, Capability<T> cap) {
@@ -162,16 +163,15 @@ public class BoilerLiquidLogic implements IMultiblockLogic<BoilerLiquidLogic.Sta
         public boolean active = false;
         public BooleanSupplier isSoundPlaying = () -> false;
         public BooleanSupplier isPilotSoundPlaying = () -> false;
+        private final SyncFlag syncFlag = new SyncFlag();
         public boolean tanksDirty = false;
         public boolean inventoryDirty = false;
 
         public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); this.tanksDirty = true; this.inventoryDirty = true; };
+            Runnable onChanged = () -> { syncFlag.mark(); this.tanksDirty = true; this.inventoryDirty = true; };
             tanks = new BoilerTank(onChanged);
             inventory = new ConstrainedItemHandler(List.of(ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT), onChanged);
-            inputFuelCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input1(), false, true, onChanged));
+            inputFuelCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input1(), false, true, null));
             bindOutputs(ctx);
         }
 

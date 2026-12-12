@@ -6,7 +6,9 @@ import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.MechanicalLoad;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.TurbineProvider;
 
 import com.google.common.collect.ImmutableList;
@@ -153,14 +155,14 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         int newComparatorValue = state.effectiveMaxSpeed > 0 ? (15 * state.speed) / state.effectiveMaxSpeed : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(REDSTONE_POI));
         state.lastComparatorValue = newComparatorValue;
-        if (previouslyActive != state.active || state.speed % 5 == 0 || previousSpeed != state.speed || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, previouslyActive != state.active || previousSpeed != state.speed || comparatorChanged);
     }
 
     private static float consume(State state, Level level) {
         state.currentTorque = 1.0f;
         FluidStack fluid = state.tanks.input().getFluid();
         if (fluid.getAmount() <= 0) { return 0f; }
-        SteamTurbineRecipe recipe = state.recipeGetter.apply(level, fluid);
+        SteamTurbineRecipe recipe = state.misses.find(level, fluid, input -> state.recipeGetter.apply(level, input));
         if (recipe == null) { return 0f; }
         state.currentTorque = recipe.torque;
         float fluidPerTick = (float) recipe.input.getAmount() / recipe.getTotalProcessTime();
@@ -191,7 +193,7 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         return LazyOptional.empty();
     }
 
-    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
+    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(); }
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, "steam_turbine").getter; }
 
@@ -201,6 +203,8 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         public final StoredCapability<IFluidHandler> fluidCap;
         public final StoredCapability<IFluidHandler> fluidCapExhaust;
         private final BiFunction<Level, FluidStack, SteamTurbineRecipe> recipeGetter = RecipeCache.cached(SteamTurbineRecipe::findRecipe);
+        private final ITRecipeMiss misses = new ITRecipeMiss();
+        private final SyncFlag syncFlag = new SyncFlag();
         public int speed = 0;
         public float currentTorque = 1.0f;
         public boolean active = false;
@@ -223,19 +227,13 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         private RotationInertiaProcess inertia = new RotationInertiaProcess(baseMass(), driveTorque(), friction(), effectiveMaxSpeed);
         private final IMechanicalEnergyProvider mechanicalProvider = new TurbineProvider(() -> speed, () -> currentTorque, SteamTurbineLogic::maxSpeed, SteamTurbineLogic::baseMass, SteamTurbineLogic::driveTorque, SteamTurbineLogic::friction);
 
-        public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> {
-                markDirty.run();
-                sync.run();
-            };
-            this.tanks = new TankPair(v -> onChanged.run(), ServerConfig.steamTurbineInputTankCapacity, ServerConfig.steamTurbineOutputTankCapacity);
-            this.fluidCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, onChanged));
-            this.fluidCapExhaust = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, onChanged));
+        public State() {
+            this.tanks = new TankPair(syncFlag::mark, ServerConfig.steamTurbineInputTankCapacity, ServerConfig.steamTurbineOutputTankCapacity);
+            this.fluidCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, null));
+            this.fluidCapExhaust = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, null));
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; misses.clear(); }
 
         @Override public void writeSaveNBT(CompoundTag nbt) {
             rsState.writeSaveNBT(nbt);

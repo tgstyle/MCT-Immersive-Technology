@@ -7,9 +7,11 @@ import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.FluidContainers;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
@@ -112,7 +114,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         boolean wasActive = state.active;
         DistillerRecipe recipe = state.lastRecipeCache;
         if (recipe == null || !recipe.input.testIgnoringAmount(state.tanks.input().getFluid())) {
-            recipe = state.recipeGetter.apply(ctx.getLevel().getRawLevel(), state.tanks.input().getFluid());
+            recipe = state.misses.find(ctx.getLevel().getRawLevel(), state.tanks.input().getFluid(), input -> state.recipeGetter.apply(ctx.getLevel().getRawLevel(), input));
             state.lastRecipeCache = recipe;
         }
         state.active = state.processor.tickServer(state, ctx.getLevel(), state.rsState.isEnabled(ctx));
@@ -133,7 +135,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         int newComparatorValue = maxEnergy > 0 ? (15 * state.energy.getEnergyStored()) / maxEnergy : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(REDSTONE_POI));
         state.lastComparatorValue = newComparatorValue;
-        if (wasActive != state.active || prevEnergy != state.energy.getEnergyStored() || prevTanksDirty != state.tanksDirty || prevInventoryDirty != state.inventoryDirty || percentChanged || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, wasActive != state.active || prevEnergy != state.energy.getEnergyStored() || prevTanksDirty != state.tanksDirty || prevInventoryDirty != state.inventoryDirty || percentChanged || comparatorChanged);
     }
 
     private static void tryEnqueueProcess(State state, Level level, DistillerRecipe recipe) {
@@ -170,6 +172,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
 
     public static class State implements IDisplaySyncState, IProcessContext.ProcessContextInMachine<DistillerRecipe>, IDataReloadAware {
         public final BiFunction<Level, FluidStack, DistillerRecipe> recipeGetter = RecipeCache.cached(DistillerRecipe::findRecipe);
+        public final ITRecipeMiss misses = new ITRecipeMiss();
         public final RedstoneControl.RSState rsState = RedstoneControl.RSState.enabledByDefault();
         public final TankPair tanks;
         public final StoredCapability<IEnergyStorage> energyCap;
@@ -184,6 +187,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         public final ICEnergyStorageAveraging energy;
         public boolean active;
         public BooleanSupplier isSoundPlaying = () -> false;
+        private final SyncFlag syncFlag = new SyncFlag();
         public boolean tanksDirty = false;
         public boolean inventoryDirty = false;
         public int processPercent = -1;
@@ -192,13 +196,12 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
 
         public State(IInitialMultiblockContext<State> ctx) {
             Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> { markDirty.run(); sync.run(); this.tanksDirty = true; this.inventoryDirty = true; };
+            Runnable onChanged = () -> { syncFlag.mark(); this.tanksDirty = true; this.inventoryDirty = true; };
             this.tanks = new TankPair(v -> onChanged.run(), inputTankCapacity(), outputTankCapacity());
             this.tankArray = new IFluidTank[]{tanks.input(), tanks.output()};
             inventory = new ConstrainedItemHandler(List.of(ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT, ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT, ConstrainedItemHandler.IOConstraint.OUTPUT), onChanged);
-            this.inputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, onChanged));
-            this.outputCapSteam = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, onChanged));
+            this.inputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, null));
+            this.outputCapSteam = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, null));
             this.invCap = new StoredCapability<>(inventory);
             this.energy = new SyncEnergyStorage(energyCapacity(), energyMaxIo(), onChanged);
             this.energyCap = new StoredCapability<>(this.energy);
@@ -209,6 +212,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
 
         @Override public void onDataReload(IInitialMultiblockContext<?> context) {
             lastComparatorValue = -1;
+            misses.clear();
             bindOutputs(context);
         }
 

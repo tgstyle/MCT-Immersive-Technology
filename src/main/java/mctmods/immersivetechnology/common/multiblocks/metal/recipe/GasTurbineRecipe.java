@@ -30,5 +30,5 @@ public class GasTurbineRecipe extends ICMultiblockRecipe {
 
     public boolean matches(FluidStack fluid) { return input.test(fluid); }
 
-    public static GasTurbineRecipe findRecipe(Level level, FluidStack fluid, @Nullable GasTurbineRecipe hint) { return RECIPES.find(level, recipe -> recipe.matches(fluid), hint); }
+    public static GasTurbineRecipe findRecipe(Level level, FluidStack fluid, @Nullable GasTurbineRecipe hint) { return fluid.isEmpty() ? null : RECIPES.find(level, recipe -> recipe.matches(fluid), hint); }
 }

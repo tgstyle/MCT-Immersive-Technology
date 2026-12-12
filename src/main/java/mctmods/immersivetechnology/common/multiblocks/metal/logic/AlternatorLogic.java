@@ -6,6 +6,7 @@ import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.immersiveconvergence.api.capability.IMechanicalEnergyConsumer;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
@@ -111,7 +112,7 @@ public class AlternatorLogic implements IMultiblockLogic<AlternatorLogic.State>,
         int newComparatorValue = maxEnergy > 0 ? (15 * currentEnergy) / maxEnergy : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS);
         state.lastComparatorValue = newComparatorValue;
-        if (wasActive != state.active || prevSpeed != state.speed || prevTorque != state.torqueMultiplier || prevEnergy != currentEnergy || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, wasActive != state.active || prevSpeed != state.speed || prevTorque != state.torqueMultiplier || prevEnergy != currentEnergy || comparatorChanged);
     }
 
     private static void generateAndPushEnergy(State state, IMultiblockContext<State> ctx, Level level) {
@@ -168,7 +169,7 @@ public class AlternatorLogic implements IMultiblockLogic<AlternatorLogic.State>,
 
     @Override public void dropExtraItems(State state, Consumer<ItemStack> drop) { }
 
-    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(ctx); }
+    @Override public State createInitialState(IInitialMultiblockContext<State> ctx) { return new State(); }
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, "alternator").getter; }
 
@@ -182,6 +183,7 @@ public class AlternatorLogic implements IMultiblockLogic<AlternatorLogic.State>,
 
     public static class State implements IDisplaySyncState, IDataReloadAware {
         public final ICEnergyStorageAveraging energy;
+        private final SyncFlag syncFlag = new SyncFlag();
         public boolean active = false;
         public int speed = 0;
         public int lastComparatorValue = -1;
@@ -190,10 +192,8 @@ public class AlternatorLogic implements IMultiblockLogic<AlternatorLogic.State>,
         public BooleanSupplier isSoundPlaying = () -> false;
         private final StoredCapability<IEnergyStorage> energyCap;
 
-        public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            this.energy = new SyncEnergyStorage(ServerConfig.alternatorEnergyCapacity, () -> { markDirty.run(); sync.run(); });
+        public State() {
+            this.energy = new SyncEnergyStorage(ServerConfig.alternatorEnergyCapacity, syncFlag::mark);
             this.energyCap = new StoredCapability<>(this.energy);
         }
 

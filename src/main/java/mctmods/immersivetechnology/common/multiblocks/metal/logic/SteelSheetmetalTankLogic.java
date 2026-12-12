@@ -4,6 +4,7 @@ import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.RedstoneInput;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.block.IMBOverlayText;
@@ -109,16 +110,13 @@ public class SteelSheetmetalTankLogic implements IMultiblockLogic<SteelSheetmeta
         private LayeredComparator<IMultiblockContext<State>> comparatorHelper;
         private final StoredCapability<IFluidHandler> inputHandler;
         private final StoredCapability<IFluidHandler> ioHandler;
+        private final SyncFlag syncFlag = new SyncFlag();
         public boolean active = false;
 
-        public State(IInitialMultiblockContext<State> capabilitySource) {
-            Runnable changedAndSync = () -> {
-                capabilitySource.getSyncRunnable().run();
-                capabilitySource.getMarkDirtyRunnable().run();
-            };
-            this.tank = new MarkableFluidTank(ServerConfig.steelSheetmetalTankCapacity, v -> changedAndSync.run());
-            this.inputHandler = new StoredCapability<>(new ConditionalFluidHandler(tank, true, false, changedAndSync, () -> false));
-            this.ioHandler = new StoredCapability<>(new ConditionalFluidHandler(tank, true, true, changedAndSync, () -> true));
+        public State() {
+            this.tank = new MarkableFluidTank(ServerConfig.steelSheetmetalTankCapacity, syncFlag::mark);
+            this.inputHandler = new StoredCapability<>(new ConditionalFluidHandler(tank, true, false, syncFlag::mark, () -> false));
+            this.ioHandler = new StoredCapability<>(new ConditionalFluidHandler(tank, true, true, syncFlag::mark, () -> true));
             this.comparatorHelper = newComparator();
         }
 
@@ -149,14 +147,13 @@ public class SteelSheetmetalTankLogic implements IMultiblockLogic<SteelSheetmeta
         State state = ctx.getState();
         state.comparatorHelper.update(ctx, state.tank.getFluidAmount());
         boolean isActive = shouldPumpOutputs(ctx);
-        if (state.active != isActive) {
-            state.active = isActive;
-            ctx.markDirtyAndSync();
-        }
+        boolean activeChanged = state.active != isActive;
+        state.active = isActive;
         pumpOutputs(ctx);
+        state.syncFlag.flush(ctx, activeChanged);
     }
 
-    @Override public State createInitialState(IInitialMultiblockContext<State> capabilitySource) { return new State(capabilitySource); }
+    @Override public State createInitialState(IInitialMultiblockContext<State> capabilitySource) { return new State(); }
 
     @Override public <T> LazyOptional<T> getCapability(IMultiblockContext<State> ctx, CapabilityPosition position, Capability<T> cap) {
         State state = ctx.getState();

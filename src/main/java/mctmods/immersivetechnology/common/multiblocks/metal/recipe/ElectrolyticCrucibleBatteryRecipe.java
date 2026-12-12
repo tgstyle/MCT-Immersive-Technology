@@ -35,7 +35,7 @@ public class ElectrolyticCrucibleBatteryRecipe extends ICMultiblockRecipe {
 
     public static ElectrolyticCrucibleBatteryRecipe findRecipe(Level level, FluidStack input) { return findRecipe(level, input, null); }
 
-    public static ElectrolyticCrucibleBatteryRecipe findRecipe(Level level, FluidStack input, @Nullable ElectrolyticCrucibleBatteryRecipe hint) { return RECIPES.find(level, recipe -> recipe.matches(input), hint); }
+    public static ElectrolyticCrucibleBatteryRecipe findRecipe(Level level, FluidStack input, @Nullable ElectrolyticCrucibleBatteryRecipe hint) { return input.isEmpty() ? null : RECIPES.find(level, recipe -> recipe.matches(input), hint); }
 
     @Override protected ICRecipeSerializer<?> getICSerializer() { return SERIALIZER.get(); }
 }

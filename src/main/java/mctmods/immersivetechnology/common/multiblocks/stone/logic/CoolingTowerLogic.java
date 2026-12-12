@@ -8,8 +8,10 @@ import mctmods.immersivetechnology.core.registration.Particles;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.Climate;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ProcessQueue;
 import mctmods.immersivetechnology.core.util.ProcessUtils;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.client.MachineSound;
@@ -114,7 +116,7 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
         if (biomeMult > 0.0D && state.processQueue.size() < getProcessQueueMaxLength()) {
             FluidStack in0 = state.tanks.input0.getFluid();
             FluidStack in1 = state.tanks.input1.getFluid();
-            CoolingTowerRecipe recipe = CoolingTowerRecipe.findOriented(level, in0, in1, state.recipeGetter, state.recipeGetterSwapped);
+            CoolingTowerRecipe recipe = state.misses.find(level, in0, in1, (first, second) -> CoolingTowerRecipe.findOriented(level, first, second, state.recipeGetter, state.recipeGetterSwapped));
             if (recipe != null && in0.getAmount() >= recipe.input0.getAmount() && in1.getAmount() >= recipe.input1.getAmount()) {
                 boolean canOutput = true;
                 if (!recipe.fluidOutput0.isEmpty()) { canOutput &= state.tanks.output0.fill(recipe.fluidOutput0, FluidAction.SIMULATE) >= recipe.fluidOutput0.getAmount(); }
@@ -142,7 +144,7 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
         int newComparatorValue = (15 * state.processQueue.size()) / getProcessQueueMaxLength();
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(COMPARATOR_POI));
         state.lastComparatorValue = newComparatorValue;
-        if (activeChanged || percentsChanged || tanksChanged || comparatorChanged) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, activeChanged || percentsChanged || tanksChanged || comparatorChanged);
     }
 
     private static int getProcessQueueMaxLength() { return 3; }
@@ -167,13 +169,14 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
         return LazyOptional.empty();
     }
 
-    @Override public CoolingTowerLogic.State createInitialState(IInitialMultiblockContext<CoolingTowerLogic.State> ctx) { return new State(ctx); }
+    @Override public CoolingTowerLogic.State createInitialState(IInitialMultiblockContext<CoolingTowerLogic.State> ctx) { return new State(); }
 
     @Override public Function<BlockPos, VoxelShape> shapeGetter(ShapeType shapeType) { return ShapeData.get(Reference.class, Reference.MODID, "cooling_tower").getter; }
 
     public static class State implements IDisplaySyncState, IDataReloadAware {
         public final RecipeCache.TriFunction<Level, FluidStack, FluidStack, CoolingTowerRecipe> recipeGetter = RecipeCache.cached3(CoolingTowerRecipe::findRecipe);
         public final RecipeCache.TriFunction<Level, FluidStack, FluidStack, CoolingTowerRecipe> recipeGetterSwapped = RecipeCache.cached3(CoolingTowerRecipe::findRecipe);
+        public final ITRecipeMiss misses = new ITRecipeMiss();
         public final CoolingTowerTanks tanks;
         public final StoredCapability<IFluidHandler> input0Cap;
         public final StoredCapability<IFluidHandler> input1Cap;
@@ -186,21 +189,20 @@ public class CoolingTowerLogic implements IMultiblockLogic<CoolingTowerLogic.Sta
         public BooleanSupplier isSoundPlaying = () -> false;
         public int[] processPercents = new int[]{-1, -1, -1};
         public int lastComparatorValue = -1;
+        private final SyncFlag syncFlag = new SyncFlag();
         public boolean tanksDirty = false;
 
-        public State(IInitialMultiblockContext<State> ctx) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Consumer<Void> onChanged = v -> { markDirty.run(); sync.run(); this.tanksDirty = true; };
+        public State() {
+            Consumer<Void> onChanged = v -> { syncFlag.mark(); this.tanksDirty = true; };
             this.tanks = new CoolingTowerTanks(onChanged);
-            this.input0Cap = new StoredCapability<>(MultiTankFluidHandler.fillOnly(tanks.input0, () -> onChanged.accept(null)));
-            this.input1Cap = new StoredCapability<>(MultiTankFluidHandler.fillOnly(tanks.input1, () -> onChanged.accept(null)));
-            this.output0Cap = new StoredCapability<>(MultiTankFluidHandler.drainOnly(tanks.output0, () -> onChanged.accept(null)));
-            this.output1Cap = new StoredCapability<>(MultiTankFluidHandler.drainOnly(tanks.output1, () -> onChanged.accept(null)));
-            this.output2Cap = new StoredCapability<>(MultiTankFluidHandler.drainOnly(tanks.output2, () -> onChanged.accept(null)));
+            this.input0Cap = new StoredCapability<>(MultiTankFluidHandler.fillOnly(tanks.input0, null));
+            this.input1Cap = new StoredCapability<>(MultiTankFluidHandler.fillOnly(tanks.input1, null));
+            this.output0Cap = new StoredCapability<>(MultiTankFluidHandler.drainOnly(tanks.output0, null));
+            this.output1Cap = new StoredCapability<>(MultiTankFluidHandler.drainOnly(tanks.output1, null));
+            this.output2Cap = new StoredCapability<>(MultiTankFluidHandler.drainOnly(tanks.output2, null));
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; misses.clear(); }
 
         @Override public void writeSaveNBT(CompoundTag nbt) {
             nbt.put("tanks", tanks.toNBT());

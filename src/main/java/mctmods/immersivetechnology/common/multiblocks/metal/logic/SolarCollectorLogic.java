@@ -4,7 +4,9 @@ import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ISolarRecipe;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.ITRecipeMiss;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
+import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistryData;
 import static mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry.SOLAR_MAX_RANGE;
@@ -127,7 +129,10 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
             if (state.registered) { state.reflectorStrength = checkReflectorPositions(mlevel, state); }
             update = true;
         }
-        if (!state.registered) { return; }
+        if (!state.registered) {
+            state.syncFlag.flush(ctx, update);
+            return;
+        }
         boolean oldVisible = state.sunVisible;
         state.sunVisible = level.canSeeSky(state.sunPos);
         if (oldVisible != state.sunVisible) { update = true; }
@@ -150,7 +155,7 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
         int newComparatorValue = workingLevel > 0 ? (int) Math.min(15, (15 * state.heatLevel) / workingLevel) : 0;
         if (ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, List.of(redstonePoi()))) { update = true; }
         state.lastComparatorValue = newComparatorValue;
-        if (update) { ctx.markDirtyAndSync(); }
+        state.syncFlag.flush(ctx, update);
     }
 
     private static boolean emptyInputContainer(CollectorState<?> state) {
@@ -262,7 +267,7 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
             state.activeRecipeId = null;
         }
         if (state.activeRecipe == null || !state.activeRecipe.input().testIgnoringAmount(fs)) {
-            state.activeRecipe = state.recipeGetter.apply(level, fs);
+            state.activeRecipe = state.misses.find(level, fs, input -> state.recipeGetter.apply(level, input));
             state.processProgress = 0;
             state.totalProcessTime = 0;
             if (state.activeRecipe == null) { return false; }
@@ -353,7 +358,9 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
         private ResourceLocation activeRecipeId;
         private final RecipeCache.HintedGetter2<Level, FluidStack, R> recipeFinder;
         private final BiFunction<Level, FluidStack, R> recipeGetter;
+        private final ITRecipeMiss misses = new ITRecipeMiss();
         private final ICCachedRecipeList<R> recipeList;
+        private final SyncFlag syncFlag = new SyncFlag();
         public boolean isLoaded = false;
         public boolean registered;
         public boolean failVertical = false;
@@ -368,19 +375,14 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
         private transient boolean savedRegistered = false;
 
         protected CollectorState(IInitialMultiblockContext<?> ctx, int inputCapacity, int outputCapacity, RecipeCache.HintedGetter2<Level, FluidStack, R> recipeFinder, ICCachedRecipeList<R> recipeList, BlockPos linkPoi, BlockPos reflectorPoi, BlockPos sunPoi) {
-            Runnable markDirty = ctx.getMarkDirtyRunnable();
-            Runnable sync = ctx.getSyncRunnable();
-            Runnable onChanged = () -> {
-                markDirty.run();
-                sync.run();
-            };
+            Runnable onChanged = syncFlag::mark;
             this.recipeFinder = recipeFinder;
             this.recipeGetter = RecipeCache.cached(recipeFinder);
             this.recipeList = recipeList;
-            tanks = new TankPair(v -> onChanged.run(), inputCapacity, outputCapacity);
+            tanks = new TankPair(syncFlag::mark, inputCapacity, outputCapacity);
             inventory = new ConstrainedItemHandler(List.of(ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT, ConstrainedItemHandler.IOConstraint.FLUID_INPUT, ConstrainedItemHandler.IOConstraint.OUTPUT), onChanged);
-            inputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, onChanged));
-            outputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, onChanged));
+            inputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.input(), false, true, null));
+            outputCap = new StoredCapability<>(new MultiTankFluidHandler(tanks.output(), true, false, null));
             InitialMultiblockContext<?> initialContext = (InitialMultiblockContext<?>) ctx;
             MultiblockOrientation orientation = initialContext.orientation();
             BlockPos origin = initialContext.masterBE().getBlockPos().subtract(orientation.getAbsoluteOffset(initialContext.masterOffset()));
@@ -422,7 +424,7 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
             }
         }
 
-        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; }
+        @Override public void onDataReload(IInitialMultiblockContext<?> context) { lastComparatorValue = -1; misses.clear(); }
 
         @Override public double getHeatLevel() { return heatLevel; }
 

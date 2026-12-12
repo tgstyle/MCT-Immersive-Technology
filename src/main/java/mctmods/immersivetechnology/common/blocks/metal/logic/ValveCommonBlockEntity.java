@@ -70,8 +70,8 @@ public abstract class ValveCommonBlockEntity extends ICConnectableBlockEntity im
 
     protected void updateBase() {
         if (level == null || level.isClientSide) { return; }
-        efficientSetChanged();
         if (++secondCounter < 20) { return; }
+        efficientSetChanged();
         if (average == 0 && acceptedAmount > 0) for (int i = 0; i < 60; i++) { averages[i] = acceptedAmount; }
         if (packetAverage == 0 && packets > 0) for (int i = 0; i < 60; i++) { packetTotals[i] = packets; }
         if (averages[minuteCounter] != acceptedAmount || packetTotals[minuteCounter] != packets) {
