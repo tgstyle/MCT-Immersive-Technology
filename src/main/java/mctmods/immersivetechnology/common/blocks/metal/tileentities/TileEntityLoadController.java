@@ -146,7 +146,7 @@ public class TileEntityLoadController extends TileEntityCommonValve implements I
 
 	private int transferLimit(IEnergyStorage outputStorage) {
 		int canAccept = Integer.MAX_VALUE;
-		if (timeLimit != -1) { canAccept = Math.min(Math.max(timeLimit - longToInt(acceptedAmount), 0), canAccept); }
+		canAccept = Math.min(timeAllowance(), canAccept);
 		if (outputStorage != null) { canAccept = keepSize != -1 ? Math.min(Math.max(keepSize - outputStorage.getEnergyStored(), 0), canAccept) : canAccept; }
 		else {
 			if (outputCable() == null) { return 0; }
@@ -300,7 +300,7 @@ public class TileEntityLoadController extends TileEntityCommonValve implements I
 		IEnergyStorage destination = getDestination();
 		if (destination == null) { return 0; }
 		int canAccept = maxReceive;
-		canAccept = timeLimit != -1 ? Math.min(Math.max(timeLimit - longToInt(acceptedAmount), 0), canAccept) : canAccept;
+		canAccept = Math.min(timeAllowance(), canAccept);
 		canAccept = keepSize != -1 ? Math.min(Math.max(keepSize - destination.getEnergyStored(), 0), canAccept) : canAccept;
 		canAccept = packetLimit != -1 ? Math.min(canAccept, packetLimit) : canAccept;
 		canAccept = scaleByRedstone(canAccept);

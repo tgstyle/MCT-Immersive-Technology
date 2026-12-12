@@ -68,7 +68,7 @@ public class TileEntityFluidValve extends TileEntityCommonValve implements IFlui
 		IFluidHandler destination = getDestination();
 		if (destination == null || resource == null) { return 0; }
 		int canAccept = resource.amount;
-		canAccept = timeLimit != -1 ? Math.min(Math.max(timeLimit - longToInt(acceptedAmount), 0), canAccept) : canAccept;
+		canAccept = Math.min(timeAllowance(), canAccept);
 		canAccept = keepSize != -1 ? Math.min(Math.max(keepSize - getTankFill(destination.getTankProperties(), resource), 0), canAccept) : canAccept;
 		canAccept = packetLimit != -1 ? Math.min(canAccept, packetLimit) : canAccept;
 		canAccept = scaleByRedstone(canAccept);

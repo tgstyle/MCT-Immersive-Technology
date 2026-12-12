@@ -329,6 +329,12 @@ public abstract class TileEntityCommonValve extends ICTileEntityConnectable impl
 		return power;
 	}
 
+	public int timeAllowance() {
+		if (timeLimit == -1) { return Integer.MAX_VALUE; }
+		long allowed = (long)timeLimit * (Math.min(secondCounter, 19) + 1) / 20 - acceptedAmount;
+		return (int)Math.max(0L, Math.min(allowed, Integer.MAX_VALUE));
+	}
+
 	public static int longToInt(long value) {
 		if (value > Integer.MAX_VALUE) { return Integer.MAX_VALUE; }
 		if (value < Integer.MIN_VALUE) { return Integer.MIN_VALUE; }
