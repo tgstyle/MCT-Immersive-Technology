@@ -11,6 +11,7 @@ import mctmods.immersivetechnology.core.util.MechanicalLoad;
 import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.TurbineProvider;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.ExhaustCapabilities;
 import com.immersiveconvergence.api.capability.IExhaustReceiver;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
@@ -113,9 +114,9 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         Vec3 arcPos = ctx.getLevel().toAbsolute(Vec3.atCenterOf(ARC_SOUND_POI));
         Vec3 sparkPos = ctx.getLevel().toAbsolute(Vec3.atCenterOf(SPARK_SOUND_POI));
         Vec3 ignitePos = ctx.getLevel().toAbsolute(Vec3.atCenterOf(IGNITE_SOUND_POI));
-        if (runningAudible(state) && ImmersiveTechnology.proxy.attenuated(runningPos, 32, 8 * (smoothedLevel - 0.2f)) > 0.01f && !state.runningSoundPlaying.getAsBoolean()) {
+        if (runningAudible(state) && ImmersiveConvergence.proxy.attenuated(runningPos, 32, 8 * (smoothedLevel - 0.2f)) > 0.01f && !state.runningSoundPlaying.getAsBoolean()) {
             int thisId = ++state.runningSoundId;
-            state.runningSoundPlaying = MachineSound.startSound(() -> runningAudible(state) && state.runningSoundId == thisId, ctx.isValid(), runningPos, Sounds.gasRunning, () -> ImmersiveTechnology.proxy.attenuated(runningPos, 32, 8 * (smoothedLevel - 0.2f)), () -> state.currentPitch);
+            state.runningSoundPlaying = MachineSound.startSound(() -> runningAudible(state) && state.runningSoundId == thisId, ctx.isValid(), runningPos, Sounds.gasRunning, () -> ImmersiveConvergence.proxy.attenuated(runningPos, 32, 8 * (smoothedLevel - 0.2f)), () -> state.currentPitch);
         }
         if (state.starterRunning) {
             if (starterVolume(starterPos, smoothedLevel) > 0.01f && !state.starterSoundPlaying.getAsBoolean()) {
@@ -139,7 +140,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         }
         if (state.starterRunning && state.speed >= state.effectiveMaxSpeed / 4 && level.random.nextInt(40) != 0) {
             Vec3 particlePos = ctx.getLevel().toAbsolute(Vec3.atCenterOf(SMOKE_POI0));
-            if (ImmersiveTechnology.proxy.particlesVisible(particlePos)) {
+            if (ImmersiveConvergence.proxy.particlesVisible(particlePos)) {
                 Vec3 origin = ctx.getLevel().toAbsolute(Vec3.ZERO);
                 Vec3 side = ctx.getLevel().toAbsolute(new Vec3(level.random.nextBoolean() ? 1 : -1, 0, 0)).subtract(origin);
                 double px = particlePos.x + side.x * 0.5;
@@ -151,15 +152,15 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         if (state.active && ctx.getLevel().shouldTickModulo(2) && exhaustReceiver(ctx) == null) {
             float normSpeed = state.effectiveMaxSpeed <= 100 ? 0f : Math.max(0f, ICMth.remapRange(100f, state.effectiveMaxSpeed, 0f, 1f, state.speed));
             Vec3 exhaustPos = ctx.getLevel().toAbsolute(new Vec3(SMOKE_POI1.getX() + 0.5, SMOKE_POI1.getY() + 0.1, SMOKE_POI1.getZ() + 1.0));
-            ImmersiveTechnology.proxy.exhaust(level, exhaustPos, ctx.getLevel().getOrientation().front().getOpposite(), normSpeed, FluidStack.EMPTY, 3.5, 2.0F);
+            ImmersiveConvergence.proxy.exhaust(level, exhaustPos, ctx.getLevel().getOrientation().front().getOpposite(), normSpeed, FluidStack.EMPTY, 3.5, 2.0F);
         }
     }
 
     private static boolean runningAudible(State state) { return state.speed > 0 && ((state.everIgnited && !state.starterRunning) || (state.stall && state.ignited)); }
 
-    private static float starterVolume(Vec3 pos, float smoothedLevel) { return Math.min(ImmersiveTechnology.proxy.attenuated(pos, 64, smoothedLevel), 0.4f); }
+    private static float starterVolume(Vec3 pos, float smoothedLevel) { return Math.min(ImmersiveConvergence.proxy.attenuated(pos, 64, smoothedLevel), 0.4f); }
 
-    private static void playLocal(Level level, Vec3 pos, Supplier<SoundEvent> sound) { level.playLocalSound(pos.x, pos.y, pos.z, sound.get(), SoundSource.BLOCKS, ImmersiveTechnology.proxy.attenuated(pos, 64, 1), 1, false); }
+    private static void playLocal(Level level, Vec3 pos, Supplier<SoundEvent> sound) { level.playLocalSound(pos.x, pos.y, pos.z, sound.get(), SoundSource.BLOCKS, ImmersiveConvergence.proxy.attenuated(pos, 64, 1), 1, false); }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {
         State state = ctx.getState();

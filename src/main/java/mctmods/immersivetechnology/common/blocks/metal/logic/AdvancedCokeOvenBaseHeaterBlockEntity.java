@@ -1,12 +1,12 @@
 package mctmods.immersivetechnology.common.blocks.metal.logic;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.core.config.ClientConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.BlockEntities;
 import mctmods.immersivetechnology.core.registration.ModBlocks;
 import mctmods.immersivetechnology.core.registration.Sounds;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.block.BaseBlockEntity;
 import com.immersiveconvergence.api.block.BlockInterfaces;
 import com.immersiveconvergence.api.block.FacingLimitation;
@@ -152,7 +152,7 @@ public class AdvancedCokeOvenBaseHeaterBlockEntity extends BaseBlockEntity imple
         soundVolume = fanSpeed / maxFanSpeed();
         soundPitch = 0.7f + 0.3f * soundVolume;
 
-        if ((active || fanSpeed > 0.01f) && ImmersiveTechnology.proxy.attenuated(soundPosCache, 8, Math.max(5f * soundVolume, 0.01f)) > 0.01f && !soundHandle.getAsBoolean()) { soundHandle = MachineSound.startSound(() -> active || fanSpeed > 0.01f, () -> level != null && !isRemoved(), soundPosCache, Sounds.advancedCokeOvenFan, () -> ImmersiveTechnology.proxy.attenuated(soundPosCache, 8, Math.max(5f * soundVolume, 0.01f)), () -> soundPitch); }
+        if ((active || fanSpeed > 0.01f) && ImmersiveConvergence.proxy.attenuated(soundPosCache, 8, Math.max(5f * soundVolume, 0.01f)) > 0.01f && !soundHandle.getAsBoolean()) { soundHandle = MachineSound.startSound(() -> active || fanSpeed > 0.01f, () -> level != null && !isRemoved(), soundPosCache, Sounds.advancedCokeOvenFan, () -> ImmersiveConvergence.proxy.attenuated(soundPosCache, 8, Math.max(5f * soundVolume, 0.01f)), () -> soundPitch); }
     }
 
     public float getFanRotation(float partialTicks) { return prevFanRotation + (fanRotation - prevFanRotation) * partialTicks; }

@@ -1,6 +1,5 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerTankRecipe;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.StyleNOXRecipe;
@@ -12,6 +11,7 @@ import mctmods.immersivetechnology.core.util.ItemOutputs;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 
 import com.google.common.collect.ImmutableList;
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
@@ -246,7 +246,7 @@ public class StyleNOXLogic implements IMultiblockLogic<StyleNOXLogic.State>, ISe
         state.animation_fuelPrev = state.animation_fuelPosition;
         state.animation_fuelPosition = approach(state.animation_fuelPosition, state.fuelDown ? 1f : 0f, 0.00625f);
         Vec3 soundPos = ctx.getLevel().toAbsolute(Vec3.atCenterOf(SOUND_POI));
-        if (state.reactorState == ReactorState.CRITICAL && ImmersiveTechnology.proxy.attenuated(soundPos, 32, 1) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.reactorState == ReactorState.CRITICAL, ctx.isValid(), soundPos, Sounds.stylenox, () -> ImmersiveTechnology.proxy.attenuated(soundPos, 32, 1), () -> 1f); }
+        if (state.reactorState == ReactorState.CRITICAL && ImmersiveConvergence.proxy.attenuated(soundPos, 32, 1) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.reactorState == ReactorState.CRITICAL, ctx.isValid(), soundPos, Sounds.stylenox, () -> ImmersiveConvergence.proxy.attenuated(soundPos, 32, 1), () -> 1f); }
     }
 
     private static float approach(float current, float target, float down) { return current < target ? Math.min(target, current + 0.00625f) : Math.max(target, current - down); }

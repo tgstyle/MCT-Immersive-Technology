@@ -14,6 +14,7 @@ import mctmods.immersivetechnology.core.util.RedstoneInput;
 import mctmods.immersivetechnology.core.util.SyncFlag;
 
 import com.google.common.collect.ImmutableList;
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
@@ -157,7 +158,7 @@ public abstract class RadiatorBaseLogic implements IMultiblockLogic<RadiatorBase
             return;
         }
         Vec3 soundVec = ctx.getLevel().toAbsolute(Vec3.atCenterOf(soundPoi()));
-        if (ImmersiveTechnology.proxy.attenuated(soundVec, 16, 1) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active, ctx.isValid(), soundVec, Sounds.solarTower, () -> ImmersiveTechnology.proxy.linearFalloff(soundVec, 16), () -> 1f); }
+        if (ImmersiveConvergence.proxy.attenuated(soundVec, 16, 1) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active, ctx.isValid(), soundVec, Sounds.solarTower, () -> ImmersiveConvergence.proxy.linearFalloff(soundVec, 16), () -> 1f); }
     }
 
     @Override public void registerCapabilities(IMultiblockComponent.CapabilityRegistrar<State> register) {

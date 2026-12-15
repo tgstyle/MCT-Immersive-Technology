@@ -1,6 +1,5 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ISolarRecipe;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
@@ -15,6 +14,7 @@ import static mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry.
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistryData;
 
 import com.google.common.collect.ImmutableList;
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
 import com.immersiveconvergence.api.crafting.ICCachedRecipeList;
 import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
@@ -108,7 +108,7 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         }
     }
 
-    private float soundVolume(ReceiverState<R> state, Level level, Vec3 pos) { return ImmersiveTechnology.proxy.attenuated(pos, soundFalloff(), 2 * (float) (state.heatLevel / state.maxHeat(level))); }
+    private float soundVolume(ReceiverState<R> state, Level level, Vec3 pos) { return ImmersiveConvergence.proxy.attenuated(pos, soundFalloff(), 2 * (float) (state.heatLevel / state.maxHeat(level))); }
 
     @Override public void tickServer(IMultiblockContext<S> ctx) {
         ReceiverState<R> state = ctx.getState();

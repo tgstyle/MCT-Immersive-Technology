@@ -40,7 +40,6 @@ import java.util.List;
             generator.addProvider(event.includeClient(), new ComplexItemModel(out, helper));
             generator.addProvider(event.includeClient(), new DynamicModelProvider(out, helper));
             generator.addProvider(event.includeClient(), new ItemModel(generator, helper));
-            generator.addProvider(event.includeClient(), new ModParticle(out));
             generator.addProvider(event.includeClient(), new SoundDefinitions(out, helper));
         }
     }

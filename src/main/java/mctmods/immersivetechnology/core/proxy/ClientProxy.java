@@ -11,7 +11,6 @@ import mctmods.immersivetechnology.client.models.multiblock.SolarReflectorModels
 import mctmods.immersivetechnology.client.models.multiblock.StyleNOXModels;
 import mctmods.immersivetechnology.client.renderer.*;
 import mctmods.immersivetechnology.client.renderer.AdvancedCokeOvenBaseheaterRenderer;
-import mctmods.immersivetechnology.client.util.ClientUtils;
 import mctmods.immersivetechnology.common.multiblocks.metal.Alternator;
 import mctmods.immersivetechnology.common.multiblocks.metal.BoilerLiquid;
 import mctmods.immersivetechnology.common.multiblocks.metal.BoilerSolid;
@@ -43,7 +42,6 @@ import mctmods.immersivetechnology.core.registration.ModBlocks;
 import mctmods.immersivetechnology.core.registration.ModFluids;
 import mctmods.immersivetechnology.core.registration.ModItems;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
-import mctmods.immersivetechnology.core.registration.Particles;
 import mctmods.immersivetechnology.core.config.ClientConfig;
 
 import com.immersiveconvergence.api.ICMods;
@@ -59,9 +57,6 @@ import com.immersiveconvergence.api.manual.ICManual;
 import com.immersiveconvergence.api.manual.ICManualTokens;
 import com.immersiveconvergence.api.multiblock.MachineTemplateMultiblock;
 import com.immersiveconvergence.api.multiblock.TemplateMultiblock;
-import com.immersiveconvergence.api.particles.CampfireSmokeProvider;
-import com.immersiveconvergence.api.particles.ColoredSmokeProvider;
-import com.immersiveconvergence.api.particles.SmokeCustomProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -75,7 +70,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -84,10 +78,6 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import com.immersiveconvergence.api.particles.ColoredSmoke;
-import com.immersiveconvergence.api.particles.ParticleSettings;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -99,10 +89,6 @@ import java.util.function.Supplier;
 
     @SubscribeEvent public static void onClientSetup(FMLClientSetupEvent event) {
         BaseBlockEntityRenderer.viewDistanceModifier = () -> ClientConfig.multiblockSpecialRenderDistanceModifier;
-        ParticleSettings.particleCollide = () -> ClientConfig.particleCollide;
-        ParticleSettings.coloredSmokeHeight = () -> ClientConfig.coloredSmokeHeight;
-        ParticleSettings.customSmokeHeight = () -> ClientConfig.customSmokeHeight;
-        ColoredSmoke.typeSupplier = Particles.COLORED_SMOKE::get;
         event.enqueueWork(() -> {
             FluidEntry.registerRenderLayers(ModFluids.ALL_ENTRIES);
 
@@ -177,12 +163,6 @@ import java.util.function.Supplier;
         }
     }
 
-    @SubscribeEvent public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(Particles.COLORED_SMOKE.get(), ColoredSmokeProvider::new);
-        event.registerSpriteSet(Particles.SMOKE_CUSTOM.get(), SmokeCustomProvider::new);
-        event.registerSpriteSet(Particles.CAMPFIRE_SMOKE.get(), CampfireSmokeProvider::new);
-    }
-
     @SubscribeEvent public static void onItemColor(RegisterColorHandlersEvent.Item event) {
         for (Supplier<? extends Item> holder : ModItems.getItemRegistryMap().values()) {
             Item i = holder.get();
@@ -210,18 +190,6 @@ import java.util.function.Supplier;
     @Override public boolean isShiftDown() { return Screen.hasShiftDown(); }
 
     @Override public void addChatMessage(Component message) { Minecraft.getInstance().gui.getChat().addMessage(message); }
-
-    @Override public boolean particlesVisible(Vec3 pos) { return ClientUtils.particlesVisible(pos); }
-
-    @Override public float attenuated(Vec3 pos, double falloff, float volume) { return ClientUtils.attenuated(pos, falloff, volume); }
-
-    @Override public float linearFalloff(Vec3 pos, double range) { return ClientUtils.linearFalloff(pos, range); }
-
-    @Override public void exhaust(Level level, BlockPos pos, Direction facing, float normSpeed, FluidStack fluid) { ClientUtils.exhaust(level, pos, facing, normSpeed, fluid); }
-
-    @Override public void exhaust(Level level, Vec3 smokePos, Direction facing, float normSpeed, FluidStack fluid, double speedScale, float sizeScale) { ClientUtils.exhaust(level, smokePos, facing, normSpeed, fluid, speedScale, sizeScale); }
-
-    @Override public void boilerExhaust(Level level, BlockPos exhaust, boolean smoking) { ClientUtils.boilerExhaust(level, exhaust, smoking); }
 
     @SubscribeEvent public static void registerModelLoaders(ModelEvent.RegisterGeometryLoaders ev) {
         ev.register(Reference.rl("mirror"), MirrorModelLoader.INSTANCE);

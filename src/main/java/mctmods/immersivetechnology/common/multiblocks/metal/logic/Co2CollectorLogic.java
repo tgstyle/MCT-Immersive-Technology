@@ -1,11 +1,11 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.ModFluids;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.ExhaustCapabilities;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.capability.IExhaustReceiver;
@@ -67,7 +67,7 @@ public class Co2CollectorLogic implements IMultiblockLogic<Co2CollectorLogic.Sta
     private void vent(IMultiblockContext<State> ctx, int index, boolean venting, MarkableFluidTank tank) {
         if (!venting || isOutputConnected(ctx, index)) { return; }
         Direction facing = ctx.getLevel().toAbsolute(OUTPUT_FACINGS.get(index));
-        if (facing != null) { ImmersiveTechnology.proxy.exhaust(ctx.getLevel().getRawLevel(), ctx.getLevel().toAbsolute(OUTPUT_POSITIONS.get(index)), facing, 1.0f, tank.getFluid()); }
+        if (facing != null) { ImmersiveConvergence.proxy.exhaust(ctx.getLevel().getRawLevel(), ctx.getLevel().toAbsolute(OUTPUT_POSITIONS.get(index)), facing, 1.0f, tank.getFluid()); }
     }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {

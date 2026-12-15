@@ -1,18 +1,18 @@
 package mctmods.immersivetechnology.common.multiblocks.stone.logic;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseHeaterBlockEntity;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeOvenRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.registration.Particles;
 import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.ItemOutputs;
 
 import com.google.common.collect.ImmutableList;
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.core.registration.ICParticles;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.crafting.ICCokeOvenRecipe;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
@@ -102,9 +102,9 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
             return;
         }
         Vec3 particlePos = level.toAbsolute(new Vec3(SMOKE_POI.getX() + 0.5, SMOKE_POI.getY() + 0.9, SMOKE_POI.getZ() + 0.5));
-        if (ImmersiveTechnology.proxy.particlesVisible(particlePos)) { level.getRawLevel().addAlwaysVisibleParticle(Particles.CAMPFIRE_SMOKE.get(), particlePos.x, particlePos.y, particlePos.z, ICUtils.RANDOM.nextDouble(-0.00625, 0.00625), 0.05, ICUtils.RANDOM.nextDouble(-0.00625, 0.00625)); }
+        if (ImmersiveConvergence.proxy.particlesVisible(particlePos)) { level.getRawLevel().addAlwaysVisibleParticle(ICParticles.CAMPFIRE_SMOKE.get(), particlePos.x, particlePos.y, particlePos.z, ICUtils.RANDOM.nextDouble(-0.00625, 0.00625), 0.05, ICUtils.RANDOM.nextDouble(-0.00625, 0.00625)); }
         Vec3 soundPos = level.toAbsolute(Vec3.atCenterOf(SOUND_POI));
-        if (ImmersiveTechnology.proxy.attenuated(soundPos, 8, 1) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active, ctx.isValid(), soundPos, Sounds.advancedCokeOven, () -> ImmersiveTechnology.proxy.attenuated(soundPos, 8, 1), () -> 1f); }
+        if (ImmersiveConvergence.proxy.attenuated(soundPos, 8, 1) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active, ctx.isValid(), soundPos, Sounds.advancedCokeOven, () -> ImmersiveConvergence.proxy.attenuated(soundPos, 8, 1), () -> 1f); }
     }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {
