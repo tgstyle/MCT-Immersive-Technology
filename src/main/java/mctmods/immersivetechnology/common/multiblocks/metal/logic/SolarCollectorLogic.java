@@ -1,6 +1,5 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ISolarRecipe;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
@@ -12,6 +11,7 @@ import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistryData;
 import static mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry.SOLAR_MAX_RANGE;
 import static mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry.SOLAR_MIN_RANGE;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -109,7 +109,7 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
         }
     }
 
-    private float soundVolume(CollectorState<R> state, Level level, Vec3 pos) { return ImmersiveTechnology.proxy.attenuated(pos, soundFalloff(), 2 * (float) (state.heatLevel / state.maxHeat(level))); }
+    private float soundVolume(CollectorState<R> state, Level level, Vec3 pos) { return ImmersiveConvergence.proxy.attenuated(pos, soundFalloff(), 2 * (float) (state.heatLevel / state.maxHeat(level))); }
 
     @Override public void tickServer(IMultiblockContext<S> ctx) {
         CollectorState<R> state = ctx.getState();

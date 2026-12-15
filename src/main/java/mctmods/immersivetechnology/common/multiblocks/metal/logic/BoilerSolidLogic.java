@@ -11,6 +11,7 @@ import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.Ignition;
 
 import com.google.common.collect.ImmutableList;
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.capability.HeatCapabilities;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
@@ -89,8 +90,8 @@ public class BoilerSolidLogic implements IMultiblockLogic<BoilerSolidLogic.State
         State state = ctx.getState();
         if (ImmersiveTechnology.proxy.getClientPlayer() == null) { return; }
         Vec3 soundPos = Vec3.atCenterOf(ctx.getLevel().toAbsolute(SOUND_POI));
-        if (state.heatLevel > 0 && ImmersiveTechnology.proxy.attenuated(soundPos, 8, 2 * (float) (state.heatLevel / state.workingHeatLevel)) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.heatLevel > 0, ctx.isValid(), soundPos, Sounds.boiler_solid, () -> ImmersiveTechnology.proxy.attenuated(soundPos, 8, 2 * (float) (state.heatLevel / state.workingHeatLevel)), () -> (float) (state.heatLevel / state.workingHeatLevel)); }
-        if (state.pilotLit) { ImmersiveTechnology.proxy.boilerExhaust(ctx.getLevel().getRawLevel(), ctx.getLevel().toAbsolute(EXHAUST_POIS.get(0)), state.heatLevel > pilotHeat() && state.rsState.isEnabled(ctx) && HeatUtils.hasWater(state.boilerInput)); }
+        if (state.heatLevel > 0 && ImmersiveConvergence.proxy.attenuated(soundPos, 8, 2 * (float) (state.heatLevel / state.workingHeatLevel)) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.heatLevel > 0, ctx.isValid(), soundPos, Sounds.boiler_solid, () -> ImmersiveConvergence.proxy.attenuated(soundPos, 8, 2 * (float) (state.heatLevel / state.workingHeatLevel)), () -> (float) (state.heatLevel / state.workingHeatLevel)); }
+        if (state.pilotLit) { ImmersiveConvergence.proxy.boilerExhaust(ctx.getLevel().getRawLevel(), ctx.getLevel().toAbsolute(EXHAUST_POIS.get(0)), state.heatLevel > pilotHeat() && state.rsState.isEnabled(ctx) && HeatUtils.hasWater(state.boilerInput)); }
     }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {

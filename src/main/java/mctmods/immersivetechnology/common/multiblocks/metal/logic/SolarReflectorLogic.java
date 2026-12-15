@@ -7,6 +7,7 @@ import mctmods.immersivetechnology.core.registration.Sounds;
 import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
@@ -184,7 +185,7 @@ public class SolarReflectorLogic implements IMultiblockLogic<SolarReflectorLogic
             f = Mth.clamp(cdp / 3f, 0, 1);
             if (state.animationPhase == -3) { f *= Mth.clamp(1 - (cdp - dd), 0, 1); }
         }
-        return ImmersiveTechnology.proxy.attenuated(soundPos, 32, 0.05f + f * 0.45f);
+        return ImmersiveConvergence.proxy.attenuated(soundPos, 32, 0.05f + f * 0.45f);
     }
 
     private static void spawnBeamParticle(IMultiblockContext<State> ctx, State state) {

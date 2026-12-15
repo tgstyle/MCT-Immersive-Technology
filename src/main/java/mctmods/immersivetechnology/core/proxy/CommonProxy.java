@@ -9,18 +9,13 @@ import mctmods.immersivetechnology.core.registration.ModFluids;
 import mctmods.immersivetechnology.core.registration.ModItems;
 import mctmods.immersivetechnology.core.registration.MenuTypes;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
-import mctmods.immersivetechnology.core.registration.Particles;
 import mctmods.immersivetechnology.core.registration.RecipeTypes;
 import mctmods.immersivetechnology.core.registration.Sounds;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fluids.FluidStack;
 
 @SuppressWarnings("unused") public class CommonProxy {
     public static void modConstruction(IEventBus event) {
@@ -30,7 +25,6 @@ import net.minecraftforge.fluids.FluidStack;
         MenuTypes.init(event);
         RecipeTypes.init(event);
         Sounds.init(event);
-        Particles.REGISTER.register(event);
         BlockEntities.init(event);
         ModBlocks.init(event);
         ModItems.init(event);
@@ -48,14 +42,4 @@ import net.minecraftforge.fluids.FluidStack;
     public boolean isShiftDown() { return false; }
 
     public void addChatMessage(Component message) {}
-
-    public boolean particlesVisible(Vec3 pos) { return false; }
-
-    public float attenuated(Vec3 pos, double falloff, float volume) { return 0f; }
-
-    public float linearFalloff(Vec3 pos, double range) { return 0f; }
-
-    public void exhaust(Level level, BlockPos pos, Direction facing, float normSpeed, FluidStack fluid) {}
-
-    public void boilerExhaust(Level level, BlockPos exhaust, boolean smoking) {}
 }

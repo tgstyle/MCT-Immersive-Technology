@@ -1,6 +1,5 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.recipe.SteamTurbineRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.lib.Reference;
@@ -12,6 +11,7 @@ import mctmods.immersivetechnology.core.util.SyncFlag;
 import mctmods.immersivetechnology.core.util.TurbineProvider;
 
 import com.google.common.collect.ImmutableList;
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
 import com.immersiveconvergence.api.capability.MechanicalCapabilities;
 import com.immersiveconvergence.api.capability.RotationInertiaProcess;
@@ -112,10 +112,10 @@ public class SteamTurbineLogic implements IMultiblockLogic<SteamTurbineLogic.Sta
         state.animation_fanRotation %= 360;
         Vec3 soundPos = ctx.getLevel().toAbsolute(Vec3.atCenterOf(RUNNING_SOUND_POI));
         boolean targetActive = state.active || state.speed > 0;
-        if (targetActive && ImmersiveTechnology.proxy.attenuated(soundPos, 32, 11 * (state.currentLevel - 0.5f)) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active || state.speed > 0, ctx.isValid(), soundPos, Sounds.steamTurbine, () -> ImmersiveTechnology.proxy.attenuated(soundPos, 32, 11 * (state.currentLevel - 0.5f)), () -> state.currentPitch); }
+        if (targetActive && ImmersiveConvergence.proxy.attenuated(soundPos, 32, 11 * (state.currentLevel - 0.5f)) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active || state.speed > 0, ctx.isValid(), soundPos, Sounds.steamTurbine, () -> ImmersiveConvergence.proxy.attenuated(soundPos, 32, 11 * (state.currentLevel - 0.5f)), () -> state.currentPitch); }
         if (state.active && ctx.getLevel().shouldTickModulo(2) && !isOutputConnected(ctx, 0)) {
             float normSpeed = state.effectiveMaxSpeed <= 100 ? 0f : Math.max(0f, ICMth.remapRange(100f, state.effectiveMaxSpeed, 0f, 1f, state.speed));
-            ImmersiveTechnology.proxy.exhaust(ctx.getLevel().getRawLevel(), ctx.getLevel().toAbsolute(SMOKE_POI), ctx.getLevel().getOrientation().front(), normSpeed, state.tanks.output().getFluid());
+            ImmersiveConvergence.proxy.exhaust(ctx.getLevel().getRawLevel(), ctx.getLevel().toAbsolute(SMOKE_POI), ctx.getLevel().getOrientation().front(), normSpeed, state.tanks.output().getFluid());
         }
     }
 

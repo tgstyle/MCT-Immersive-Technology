@@ -37,7 +37,6 @@ import java.util.List;
             generator.addProvider(true, new ModFluidTags(out, lookup, helper));
             generator.addProvider(true, new ItemModel(generator, helper));
             generator.addProvider(true, new ModItemTags(out, lookup, blockTags.contentsGetter(), helper));
-            generator.addProvider(true, new ModParticle(out));
             generator.addProvider(true, new Recipes(out));
             generator.addProvider(true, new LootTableProvider(out, Collections.emptySet(), List.of(new LootTableProvider.SubProviderEntry(BlockLoot::new, LootContextParamSets.BLOCK))));
         }

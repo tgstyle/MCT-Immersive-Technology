@@ -1,6 +1,5 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
@@ -8,6 +7,7 @@ import mctmods.immersivetechnology.core.util.IDisplaySyncState;
 import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
 import mctmods.immersivetechnology.core.util.SyncFlag;
 
+import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyConsumer;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
 import com.immersiveconvergence.api.capability.MechanicalCapabilities;
@@ -66,7 +66,7 @@ public class AlternatorLogic implements IMultiblockLogic<AlternatorLogic.State>,
     @Override public void tickClient(IMultiblockContext<State> ctx) {
         State state = ctx.getState();
         Vec3 soundPos = ctx.getLevel().toAbsolute(Vec3.atCenterOf(RUNNING_SOUND_POI));
-        if (state.active && ImmersiveTechnology.proxy.attenuated(soundPos, 32, 11f) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active, ctx.isValid(), soundPos, Sounds.alternator, () -> ImmersiveTechnology.proxy.attenuated(soundPos, 32, 11f), () -> ICMth.remapRange(0, state.effectiveMaxSpeed, 0.5f, 1.25f, state.speed)); }
+        if (state.active && ImmersiveConvergence.proxy.attenuated(soundPos, 32, 11f) > 0.01f && !state.isSoundPlaying.getAsBoolean()) { state.isSoundPlaying = MachineSound.startSound(() -> state.active, ctx.isValid(), soundPos, Sounds.alternator, () -> ImmersiveConvergence.proxy.attenuated(soundPos, 32, 11f), () -> ICMth.remapRange(0, state.effectiveMaxSpeed, 0.5f, 1.25f, state.speed)); }
     }
 
     @Override public void tickServer(IMultiblockContext<State> ctx) {

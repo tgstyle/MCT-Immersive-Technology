@@ -1,12 +1,12 @@
 package mctmods.immersivetechnology.client.gui;
 
-import mctmods.immersivetechnology.client.util.ClientUtils;
 import mctmods.immersivetechnology.common.blocks.connectors.logic.ConnectorTimerBlockEntity;
 import mctmods.immersivetechnology.common.gui.TimerMenu;
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.network.PacketHandler;
 
 import com.immersiveconvergence.api.client.gui.BooleanButton;
+import com.immersiveconvergence.client.util.ICClientEffects;
 import com.immersiveconvergence.api.client.gui.StateButton;
 import com.immersiveconvergence.api.network.MessageTileSync;
 import com.immersiveconvergence.api.block.Enums.IOSideConfig;
@@ -116,7 +116,7 @@ public class TimerScreen extends AbstractContainerScreen<TimerMenu> {
                 super.render(graphics, mouseX, mouseY, partialTicks);
                 if (this.visible) {
                     int col = color.getTextColor();
-                    if (!this.getState()) { col = ClientUtils.getDarkenedTextColour(col); }
+                    if (!this.getState()) { col = ICClientEffects.getDarkenedTextColor(col); }
                     col = 0xFF000000 | col;
                     graphics.fillGradient(this.getX() + 3, this.getY() + 3, this.getX() + 9, this.getY() + 9, col, col);
                 }
