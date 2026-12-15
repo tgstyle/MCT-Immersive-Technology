@@ -4,7 +4,6 @@ import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarreflector.TileEntitySolarReflectorMaster;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarreflector.TileEntitySolarReflectorSlave;
 import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
-import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
@@ -14,6 +13,7 @@ import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRoc
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.particles.ICParticleKind;
 import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IComparatorOverride;
 import com.immersiveconvergence.api.network.BinaryTileSyncMessage;
@@ -206,7 +206,7 @@ public class TileEntitySolarMelterMaster extends TileEntitySolarMelterSlave impl
                 double py = particlePos.getY() + 1;
                 for (int i = 0; i < 3; i++) {
                     float g = rand.nextFloat();
-                    ImmersiveTechnology.proxy.addParticle(ITParticleKind.COLORED_SMOKE, world,
+                    ImmersiveConvergence.proxy.addParticle(ICParticleKind.COLORED_SMOKE, world,
                             baseX + rand.nextGaussian() * 0.1, py, baseZ + rand.nextGaussian() * 0.1, 0, 0.21, 0, 1F, g, 0F);
                 }
             }

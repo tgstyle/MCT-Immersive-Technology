@@ -11,7 +11,6 @@ import mctmods.immersivetechnology.client.renderer.multiblock.TileRenderSolarMel
 import mctmods.immersivetechnology.client.renderer.multiblock.withanimation.TileRenderGasTurbine;
 import mctmods.immersivetechnology.client.renderer.multiblock.withanimation.TileRenderHighPressureSteamTurbine;
 import mctmods.immersivetechnology.client.renderer.multiblock.withanimation.TileRenderSteamTurbine;
-import mctmods.immersivetechnology.client.util.ITParticles;
 import mctmods.immersivetechnology.common.ITContent;
 import mctmods.immersivetechnology.common.blocks.BlockValve.BlockType_Valve;
 import mctmods.immersivetechnology.common.blocks.connectors.tileentities.TileEntityTimer;
@@ -58,8 +57,6 @@ import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advance
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityITMultiblockPartAdvancedCokeOven;
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.coolingtower.TileEntityITMultiblockPartCoolingTower;
 import mctmods.immersivetechnology.common.tileentities.TileEntityCommonValve;
-import mctmods.immersivetechnology.common.util.ITParticleKind;
-import mctmods.immersivetechnology.core.config.Config.ITConfig;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
 import com.immersiveconvergence.api.ICIntegration;
@@ -74,7 +71,6 @@ import com.immersiveconvergence.api.manual.ICManual;
 import com.immersiveconvergence.api.manual.ICManualTokens;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IGuiTile;
 import com.immersiveconvergence.api.multiblock.ICTickingRegistry;
-import com.immersiveconvergence.api.particles.ParticleSettings;
 import com.immersiveconvergence.client.ICModelSupport;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -106,7 +102,6 @@ import net.minecraftforge.fml.relauncher.Side;
 
     @Override public void preInit() {
         ICClientUtils.mc().getFramebuffer().enableStencil();
-        ParticleSettings.particleCollide = () -> ITConfig.Client.particles.collide;
         ICModels.registerOBJLoader();
         OBJLoader.INSTANCE.addDomain(ImmersiveTechnology.MODID);
         ICModels.addOBJDomain(ImmersiveTechnology.MODID);
@@ -242,16 +237,6 @@ import net.minecraftforge.fml.relauncher.Side;
     }
 
     @Override public void renderFormedRadiatorPart(IBlockState masterState, int x, int y, int z) { RadiatorHorizontalRenderer.render(masterState, x, y, z); }
-
-    @Override public void addParticle(ITParticleKind kind, World world, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b) {
-        switch (kind) {
-            case COLORED_SMOKE: ITParticles.coloredSmoke(world, x, y, z, vx, vy, vz, r, g, b); break;
-            case FLAME_CUSTOM: ITParticles.flameCustom(world, x, y, z, vx, vy, vz); break;
-            case CAMPFIRE_SMOKE: ITParticles.campfireSmoke(world, x, y, z, vx, vy, vz); break;
-            case SMOKE_CUSTOM: ITParticles.smokeCustom(world, x, y, z, vx, vy, vz, r, g, b); break;
-            case SMOKE_NORMAL: ITParticles.smokeNormal(world, x, y, z, vx, vy, vz); break;
-        }
-    }
 
     @Override public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
         TileEntity tile = world.getTileEntity(new BlockPos(x, y, z));

@@ -2,15 +2,15 @@ package mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advanc
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityAdvancedCokeOvenBaseheater;
-import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
-import mctmods.immersivetechnology.core.config.Config;
-import mctmods.immersivetechnology.core.config.Config.ITConfig;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.particles.ICParticleKind;
+import com.immersiveconvergence.api.particles.ParticleSettings;
+import com.immersiveconvergence.core.config.ICClientConfig;
 import com.immersiveconvergence.api.ICIntegration;
 import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.crafting.ICCokeOvenRecipe;
@@ -94,9 +94,9 @@ public class TileEntityAdvancedCokeOvenMaster extends TileEntityAdvancedCokeOven
         if (!isRunning) { return; }
         Random rand = world.rand;
         if (ImmersiveConvergence.proxy.skipParticles(rand, smokePos, 64)) { return; }
-        ImmersiveTechnology.proxy.addParticle(ITParticleKind.CAMPFIRE_SMOKE, world,
+        ImmersiveConvergence.proxy.addParticle(ICParticleKind.CAMPFIRE_SMOKE, world,
                 smokePos.getX() + 0.5, smokePos.getY() + 0.9, smokePos.getZ() + 0.5,
-                (rand.nextDouble() - 0.5) * 0.0125, 0.05 * ITConfig.Client.particles.colored_smoke_height / Config.SMOKE_HEIGHT_DEFAULT, (rand.nextDouble() - 0.5) * 0.0125, 0F, 0F, 0F);
+                (rand.nextDouble() - 0.5) * 0.0125, 0.05 * ICClientConfig.particles.colored_smoke_height / ParticleSettings.COLORED_SMOKE_HEIGHT_DEFAULT, (rand.nextDouble() - 0.5) * 0.0125, 0F, 0F, 0F);
     }
 
     @SideOnly(Side.CLIENT) public void handleSounds() {

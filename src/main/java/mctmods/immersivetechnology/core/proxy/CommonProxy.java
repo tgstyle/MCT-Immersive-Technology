@@ -16,7 +16,6 @@ import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarme
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solartower.TileEntitySolarTowerMaster;
 import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenMaster;
 import mctmods.immersivetechnology.common.tileentities.TileEntityCommonValve;
-import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.core.config.Config;
 
 import com.immersiveconvergence.api.ICJEICatalysts;
@@ -78,6 +77,4 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 	public void showValveGui(TileEntityCommonValve tile) {}
 
 	public void renderFormedRadiatorPart(IBlockState masterState, int x, int y, int z) {}
-
-	public void addParticle(ITParticleKind kind, World world, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b) {}
 }

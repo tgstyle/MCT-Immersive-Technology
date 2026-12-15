@@ -3,7 +3,6 @@ package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boiler
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankMaster;
 import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankSlave;
-import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.common.recipes.BoilerSolidRecipe;
@@ -13,6 +12,7 @@ import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRocketryHelper;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.particles.ICParticleKind;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
 import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IComparatorOverride;
@@ -169,8 +169,8 @@ public class TileEntityBoilerSolidMaster extends TileEntityBoilerSolidSlave impl
         BlockPos exhaustPos = poiWorldPos("exhaust0");
         Random rand = world.rand;
         if (ImmersiveConvergence.proxy.skipParticles(rand, exhaustPos, 64)) { return; }
-        if (pilotLit) { ImmersiveTechnology.proxy.addParticle(ITParticleKind.FLAME_CUSTOM, world, exhaustPos.getX() + 0.5, exhaustPos.getY() + 0.1, exhaustPos.getZ() + 0.5, rand.nextFloat() * 0.0625f - 0.03125f, 0.0625f, rand.nextFloat() * 0.0625f - 0.03125f, 0, 0, 0); }
-        if (pilotLit && heatLevel > pilotHeat() && !isRSDisabled() && consumerHasWater()) { ImmersiveTechnology.proxy.addParticle(ITParticleKind.COLORED_SMOKE, world, exhaustPos.getX() + 0.5, exhaustPos.getY() + 1.25, exhaustPos.getZ() + 0.5, 0, 0.125, 0, 0.2f, 0.2f, 0.2f); }
+        if (pilotLit) { ImmersiveConvergence.proxy.addParticle(ICParticleKind.FLAME_CUSTOM, world, exhaustPos.getX() + 0.5, exhaustPos.getY() + 0.1, exhaustPos.getZ() + 0.5, rand.nextFloat() * 0.0625f - 0.03125f, 0.0625f, rand.nextFloat() * 0.0625f - 0.03125f, 0, 0, 0); }
+        if (pilotLit && heatLevel > pilotHeat() && !isRSDisabled() && consumerHasWater()) { ImmersiveConvergence.proxy.addParticle(ICParticleKind.COLORED_SMOKE, world, exhaustPos.getX() + 0.5, exhaustPos.getY() + 1.25, exhaustPos.getZ() + 0.5, 0, 0.125, 0, 0.2f, 0.2f, 0.2f); }
     }
 
     @SideOnly(Side.CLIENT) private boolean consumerHasWater() {

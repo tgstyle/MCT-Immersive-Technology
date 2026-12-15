@@ -5,16 +5,16 @@ import mctmods.immersivetechnology.common.ITContent;
 import mctmods.immersivetechnology.common.multiblocks.stone.process.CoolingTowerProcess;
 import mctmods.immersivetechnology.common.multiblocks.stone.types.BlockType_StoneMultiblock;
 import mctmods.immersivetechnology.common.recipes.CoolingTowerRecipe;
-import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITUtils;
-import mctmods.immersivetechnology.core.config.Config.ITConfig;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRocketryHelper;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.particles.ICParticleKind;
+import com.immersiveconvergence.core.config.ICClientConfig;
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICSoundHandler;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces.IComparatorOverride;
@@ -105,8 +105,8 @@ public class TileEntityCoolingTowerMaster extends TileEntityCoolingTowerSlave im
         if (!isRunning) { return; }
         Random rand = world.rand;
         if (ImmersiveConvergence.proxy.skipParticles(rand, particlePos, 64)) { return; }
-        double height = ITConfig.Client.particles.custom_smoke_height;
-        for (int i = 0; i < 3; i++) { ImmersiveTechnology.proxy.addParticle(ITParticleKind.SMOKE_CUSTOM, world, particlePos.getX() + .5 + (rand.nextFloat() * 4f - 2f), particlePos.getY() + .5 + rand.nextFloat() * 2f, particlePos.getZ() + .5 + (rand.nextFloat() * 4f - 2f), (rand.nextFloat() - 0.5) * 0.02, (0.01 + rand.nextFloat() * 0.02) * height, (rand.nextFloat() - 0.5) * 0.02, 1F, 1F, 1F); }
+        double height = ICClientConfig.particles.custom_smoke_height;
+        for (int i = 0; i < 3; i++) { ImmersiveConvergence.proxy.addParticle(ICParticleKind.SMOKE_CUSTOM, world, particlePos.getX() + .5 + (rand.nextFloat() * 4f - 2f), particlePos.getY() + .5 + rand.nextFloat() * 2f, particlePos.getZ() + .5 + (rand.nextFloat() * 4f - 2f), (rand.nextFloat() - 0.5) * 0.02, (0.01 + rand.nextFloat() * 0.02) * height, (rand.nextFloat() - 0.5) * 0.02, 1F, 1F, 1F); }
     }
 
     @SideOnly(Side.CLIENT) public void handleSounds() {

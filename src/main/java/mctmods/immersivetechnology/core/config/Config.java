@@ -7,8 +7,6 @@ import net.minecraftforge.common.config.Config.Comment;
 import net.minecraftforge.common.config.Config.RangeDouble;
 
 @SuppressWarnings("unused") public class Config {
-    public static final double SMOKE_HEIGHT_DEFAULT = 0.7;
-
     @net.minecraftforge.common.config.Config(modid=ImmersiveTechnology.MODID, name="mct_immersivetechnology") public static class ITConfig {
         public static Client client;
         public static Multiblocks multiBlocks;
@@ -198,14 +196,8 @@ import net.minecraftforge.common.config.Config.RangeDouble;
             }
         }
         public static class Client {
-            public static Particles particles = new Particles();
             public static Render render = new Render();
 
-            public static class Particles {
-                @Comment({"Should smoke particles collide with blocks instead of drifting through them [Default=false]"}) public boolean collide = false;
-                @Comment({"How strongly the tinted smoke from the boilers, turbines, coke oven and solar melter rises [Default=0.7]"}) public double colored_smoke_height = 0.7;
-                @Comment({"Height scale for the cooling tower's smoke. 1.0 is the shipped height [Default=1.0]"}) public double custom_smoke_height = 1.0;
-            }
             public static class Render {
                 @Comment({"Disables the lighting code for models rendered dynamically (TESR). May improve FPS [Default=false]"}) public boolean disableFancyTESR = false;
                 @Comment({"Should the animations and special client rendering apply to the Gas Turbine [Default=true]"}) public boolean gas_turbine_renderer = true;

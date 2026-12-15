@@ -2,13 +2,13 @@ package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.highpr
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.HighPressureSteamTurbineRecipe;
-import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.particles.ICParticleKind;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyConsumer;
 import com.immersiveconvergence.api.capability.RotationInertiaProcess;
 import com.immersiveconvergence.api.client.ICSoundHandler;
@@ -138,7 +138,7 @@ public class TileEntityHighPressureSteamTurbineMaster extends TileEntityHighPres
             g = ((tint >> 8) & 0xFF) / 255f;
             b = (tint & 0xFF) / 255f;
         }
-        ImmersiveTechnology.proxy.addParticle(ITParticleKind.COLORED_SMOKE, world,
+        ImmersiveConvergence.proxy.addParticle(ICParticleKind.COLORED_SMOKE, world,
                 smokePos.getX() + 0.5, smokePos.getY() + 0.5, smokePos.getZ() + 0.5, velX, velY, velZ, r, g, b);
     }
 

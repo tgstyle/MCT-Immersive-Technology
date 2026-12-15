@@ -2,7 +2,6 @@ package mctmods.immersivetechnology.common.multiblocks.metal.tileentities.gastur
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.GasTurbineRecipe;
-import mctmods.immersivetechnology.common.util.ITParticleKind;
 import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.common.util.ITRecipeMiss;
 import mctmods.immersivetechnology.common.util.ITUtils;
@@ -11,6 +10,7 @@ import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRocketryHelper;
 
 import com.immersiveconvergence.ImmersiveConvergence;
+import com.immersiveconvergence.api.particles.ICParticleKind;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyConsumer;
 import com.immersiveconvergence.api.capability.RotationInertiaProcess;
 import com.immersiveconvergence.api.client.ICSoundHandler;
@@ -150,7 +150,7 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
         Random rand = world.rand;
         if (rand.nextInt(40) == 0) { return; }
         if (ImmersiveConvergence.proxy.skipParticles(rand, particlePos, 64)) { return; }
-        ImmersiveTechnology.proxy.addParticle(ITParticleKind.SMOKE_NORMAL, world,
+        ImmersiveConvergence.proxy.addParticle(ICParticleKind.SMOKE_NORMAL, world,
                 particlePos.getX() + 2 - rand.nextFloat() * 3,
                 particlePos.getY() + 0.5f,
                 particlePos.getZ() + 2 - rand.nextFloat() * 3,
@@ -178,7 +178,7 @@ public class TileEntityGasTurbineMaster extends TileEntityGasTurbineSlave implem
             g = ((tint >> 8) & 0xFF) / 255f;
             b = (tint & 0xFF) / 255f;
         }
-        ImmersiveTechnology.proxy.addParticle(ITParticleKind.COLORED_SMOKE, world,
+        ImmersiveConvergence.proxy.addParticle(ICParticleKind.COLORED_SMOKE, world,
                 smokePos.getX() + 0.5, smokePos.getY() + 0.5, smokePos.getZ() + 0.5, velX, velY, velZ, r, g, b);
     }
 
