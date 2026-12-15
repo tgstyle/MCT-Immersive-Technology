@@ -21,37 +21,23 @@ import mctmods.immersivetechnology.common.multiblocks.stone.recipe.CoolingTowerR
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 
+import com.immersiveconvergence.api.integration.jei.JeiGuiHandlers;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
-import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
-import mezz.jei.api.gui.handlers.IGuiContainerHandler;
-import mezz.jei.api.ingredients.ITypedIngredient;
-import mezz.jei.api.neoforge.NeoForgeTypes;
-import mezz.jei.api.recipe.IFocusFactory;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
-import mezz.jei.api.runtime.IClickableIngredient;
 import mezz.jei.api.runtime.IIngredientManager;
 import mezz.jei.api.runtime.IJeiRuntime;
-import mezz.jei.api.runtime.IRecipesGui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.IFluidTank;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
-import static com.immersiveconvergence.api.client.gui.GuiFluidArea.fillTooltip;
 import javax.annotation.Nonnull;
 
 @SuppressWarnings({"unused"}) @JeiPlugin public class JEIIntegration implements IModPlugin {
@@ -115,292 +101,38 @@ import javax.annotation.Nonnull;
     }
 
     @Override public void registerGuiHandlers(@Nonnull IGuiHandlerRegistration registration) {
-        registration.addGuiContainerHandler(AdvancedCokeOvenScreen.class, new IGuiContainerHandler<>() {
-            @Override @SuppressWarnings("removal") @Nonnull public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(@Nonnull AdvancedCokeOvenScreen gui, double mouseX, double mouseY) { return Optional.empty(); }
-
-            @Override @Nonnull public Collection<IGuiClickableArea> getGuiClickableAreas(@Nonnull AdvancedCokeOvenScreen gui, double mouseX, double mouseY) {
-                List<IGuiClickableArea> areas = new ArrayList<>();
-                areas.add(createAdvancedCokeOvenClickableArea());
-                return areas;
-            }
-        });
-
-        registration.addGuiContainerHandler(BoilerLiquidScreen.class, new IGuiContainerHandler<>() {
-            @Override @SuppressWarnings("removal") @Nonnull public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(@Nonnull BoilerLiquidScreen gui, double mouseX, double mouseY) {
-                int relX = (int) (mouseX - gui.getLeftPos());
-                int relY = (int) (mouseY - gui.getTopPos());
-                if (relX >= 80 && relX < 96 && relY >= 20 && relY < 67) {
-                    FluidStack fs = gui.getMenu().tanks.input1().getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 80, gui.getTopPos() + 20, 16, 47);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                return Optional.empty();
-            }
-
-            @Override @Nonnull public Collection<IGuiClickableArea> getGuiClickableAreas(@Nonnull BoilerLiquidScreen gui, double mouseX, double mouseY) {
-                List<IGuiClickableArea> areas = new ArrayList<>();
-                areas.add(createBoilerLiquidClickableArea(gui.getMenu().tanks.input1()));
-                return areas;
-            }
-        });
-
-        registration.addGuiContainerHandler(BoilerSolidScreen.class, new IGuiContainerHandler<>() {
-            @Override @SuppressWarnings("removal") @Nonnull public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(@Nonnull BoilerSolidScreen gui, double mouseX, double mouseY) {
-                int relX = (int) (mouseX - gui.getLeftPos());
-                int relY = (int) (mouseY - gui.getTopPos());
-                if (relX >= 80 && relX < 98 && relY >= 53 && relY < 71) {
-                    ItemStack is = gui.getMenu().getSlot(0).getItem();
-                    if (!is.isEmpty()) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 80, gui.getTopPos() + 53, 18, 18);
-                        return ingredientManager.createTypedIngredient(VanillaTypes.ITEM_STACK, is, false)
-                                .map(typed -> new IClickableIngredient<ItemStack>() {
-                                    @Override @Nonnull public ITypedIngredient<ItemStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                return Optional.empty();
-            }
-
-            @Override @Nonnull public Collection<IGuiClickableArea> getGuiClickableAreas(@Nonnull BoilerSolidScreen gui, double mouseX, double mouseY) {
-                List<IGuiClickableArea> areas = new ArrayList<>();
-                areas.add(createBoilerSolidClickableArea());
-                return areas;
-            }
-        });
-
-        registration.addGuiContainerHandler(DistillerScreen.class, new IGuiContainerHandler<>() {
-            @Override @SuppressWarnings("removal") @Nonnull public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(@Nonnull DistillerScreen gui, double mouseX, double mouseY) {
-                int relX = (int) (mouseX - gui.getLeftPos());
-                int relY = (int) (mouseY - gui.getTopPos());
-                if (relX >= 56 && relX < 76 && relY >= 19 && relY < 70) {
-                    FluidStack fs = gui.getMenu().tanks.input().getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 56, gui.getTopPos() + 19, 20, 51);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                else if (relX >= 112 && relX < 132 && relY >= 19 && relY < 70) {
-                    FluidStack fs = gui.getMenu().tanks.output().getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 112, gui.getTopPos() + 19, 20, 51);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                return Optional.empty();
-            }
-
-            @Override @Nonnull public Collection<IGuiClickableArea> getGuiClickableAreas(@Nonnull DistillerScreen gui, double mouseX, double mouseY) {
-                List<IGuiClickableArea> areas = new ArrayList<>();
-                areas.add(createDistillerClickableArea(56, gui.getMenu().tanks.input()));
-                areas.add(createDistillerClickableArea(112, gui.getMenu().tanks.output()));
-                return areas;
-            }
-        });
-
-        registration.addGuiContainerHandler(BoilerTankScreen.class, new IGuiContainerHandler<>() {
-            @Override @SuppressWarnings("removal") @Nonnull public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(@Nonnull BoilerTankScreen gui, double mouseX, double mouseY) {
-                int relX = (int) (mouseX - gui.getLeftPos());
-                int relY = (int) (mouseY - gui.getTopPos());
-                if (relX >= 65 && relX < 85 && relY >= 18 && relY < 69) {
-                    FluidStack fs = gui.getMenu().tanks.input().getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 65, gui.getTopPos() + 18, 20, 51);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                else if (relX >= 90 && relX < 110 && relY >= 18 && relY < 69) {
-                    FluidStack fs = gui.getMenu().tanks.output().getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 90, gui.getTopPos() + 18, 20, 51);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                return Optional.empty();
-            }
-
-            @Override @Nonnull public Collection<IGuiClickableArea> getGuiClickableAreas(@Nonnull BoilerTankScreen gui, double mouseX, double mouseY) {
-                List<IGuiClickableArea> areas = new ArrayList<>();
-                areas.add(createBoilerClickableArea(65, gui.getMenu().tanks.input()));
-                areas.add(createBoilerClickableArea(90, gui.getMenu().tanks.output()));
-                return areas;
-            }
-        });
-
-        registration.addGuiContainerHandler(SolarScreen.class, new IGuiContainerHandler<>() {
-            @Override @SuppressWarnings("removal") @Nonnull public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(@Nonnull SolarScreen gui, double mouseX, double mouseY) {
-                int relX = (int) (mouseX - gui.getLeftPos());
-                int relY = (int) (mouseY - gui.getTopPos());
-                if (relX >= 102 && relX < 118 && relY >= 21 && relY < 68) {
-                    FluidStack fs = gui.getMenu().inputTank.getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 102, gui.getTopPos() + 21, 16, 47);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                else if (relX >= 126 && relX < 142 && relY >= 21 && relY < 68) {
-                    FluidStack fs = gui.getMenu().outputTank.getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 126, gui.getTopPos() + 21, 16, 47);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                return Optional.empty();
-            }
-
-            @Override @Nonnull public Collection<IGuiClickableArea> getGuiClickableAreas(@Nonnull SolarScreen gui, double mouseX, double mouseY) {
-                List<IGuiClickableArea> areas = new ArrayList<>();
-                areas.add(createSolarClickableArea(102, gui.getMenu().inputTank, gui));
-                areas.add(createSolarClickableArea(126, gui.getMenu().outputTank, gui));
-                return areas;
-            }
-        });
-
-        registration.addGuiContainerHandler(MeltingCrucibleScreen.class, new IGuiContainerHandler<>() {
-            @Override @SuppressWarnings("removal") @Nonnull public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(@Nonnull MeltingCrucibleScreen gui, double mouseX, double mouseY) {
-                int relX = (int) (mouseX - gui.getLeftPos());
-                int relY = (int) (mouseY - gui.getTopPos());
-                if (relX >= 102 && relX < 118 && relY >= 21 && relY < 68) {
-                    FluidStack fs = gui.getMenu().inputTank.getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 102, gui.getTopPos() + 21, 16, 47);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                else if (relX >= 126 && relX < 142 && relY >= 21 && relY < 68) {
-                    FluidStack fs = gui.getMenu().outputTank.getFluid();
-                    if (fs.getAmount() > 0) {
-                        Rect2i area = new Rect2i(gui.getLeftPos() + 126, gui.getTopPos() + 21, 16, 47);
-                        return ingredientManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, fs, false)
-                                .map(typed -> new IClickableIngredient<FluidStack>() {
-                                    @Override @Nonnull public ITypedIngredient<FluidStack> getTypedIngredient() { return typed; }
-                                    @Override @Nonnull public Rect2i getArea() { return area; }
-                                });
-                    }
-                }
-                return Optional.empty();
-            }
-
-            @Override @Nonnull public Collection<IGuiClickableArea> getGuiClickableAreas(@Nonnull MeltingCrucibleScreen gui, double mouseX, double mouseY) {
-                List<IGuiClickableArea> areas = new ArrayList<>();
-                areas.add(createMeltingClickableArea(102, gui.getMenu().inputTank));
-                areas.add(createMeltingClickableArea(126, gui.getMenu().outputTank));
-                return areas;
-            }
-        });
+        JeiGuiHandlers.register(registration, AdvancedCokeOvenScreen.class, gui -> List.of(createAdvancedCokeOvenClickableArea()));
+        JeiGuiHandlers.register(registration, BoilerLiquidScreen.class, gui -> List.of(createBoilerLiquidClickableArea(gui.getMenu().tanks.input1())),
+                (gui, mouseX, mouseY) -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(80, 20, 16, 47), gui.getMenu().tanks.input1().getFluid()));
+        JeiGuiHandlers.register(registration, BoilerSolidScreen.class, gui -> List.of(createBoilerSolidClickableArea()),
+                (gui, mouseX, mouseY) -> JeiGuiHandlers.itemUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(80, 53, 18, 18), gui.getMenu().getSlot(0).getItem()));
+        JeiGuiHandlers.register(registration, DistillerScreen.class, gui -> List.of(createDistillerClickableArea(56, gui.getMenu().tanks.input()), createDistillerClickableArea(112, gui.getMenu().tanks.output())),
+                (gui, mouseX, mouseY) -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(56, 19, 20, 51), gui.getMenu().tanks.input().getFluid())
+                        .or(() -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(112, 19, 20, 51), gui.getMenu().tanks.output().getFluid())));
+        JeiGuiHandlers.register(registration, BoilerTankScreen.class, gui -> List.of(createBoilerClickableArea(65, gui.getMenu().tanks.input()), createBoilerClickableArea(90, gui.getMenu().tanks.output())),
+                (gui, mouseX, mouseY) -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(65, 18, 20, 51), gui.getMenu().tanks.input().getFluid())
+                        .or(() -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(90, 18, 20, 51), gui.getMenu().tanks.output().getFluid())));
+        JeiGuiHandlers.register(registration, SolarScreen.class, gui -> List.of(createSolarClickableArea(102, gui.getMenu().inputTank, gui), createSolarClickableArea(126, gui.getMenu().outputTank, gui)),
+                (gui, mouseX, mouseY) -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(102, 21, 16, 47), gui.getMenu().inputTank.getFluid())
+                        .or(() -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(126, 21, 16, 47), gui.getMenu().outputTank.getFluid())));
+        JeiGuiHandlers.register(registration, MeltingCrucibleScreen.class, gui -> List.of(createMeltingClickableArea(102, gui.getMenu().inputTank), createMeltingClickableArea(126, gui.getMenu().outputTank)),
+                (gui, mouseX, mouseY) -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(102, 21, 16, 47), gui.getMenu().inputTank.getFluid())
+                        .or(() -> JeiGuiHandlers.fluidUnderMouse(ingredientManager, gui, mouseX, mouseY, new Rect2i(126, 21, 16, 47), gui.getMenu().outputTank.getFluid())));
     }
 
-    private static IGuiClickableArea createAdvancedCokeOvenClickableArea() {
-        Rect2i area = new Rect2i(58, 36, 11, 13);
-        return new IGuiClickableArea() {
-            @Override @Nonnull public Rect2i getArea() { return area; }
-            @Override public void getTooltip(@Nonnull ITooltipBuilder tooltip) { tooltip.add(Component.translatable("jei.tooltip.show.recipes")); }
-            @Override public void onClick(@Nonnull IFocusFactory focusFactory, @Nonnull IRecipesGui recipesGui) { recipesGui.showTypes(JEIRecipeTypes.advancedCokeOvenTypes()); }
-        };
-    }
+    private static IGuiClickableArea createAdvancedCokeOvenClickableArea() { return JeiGuiHandlers.clickableArea(new Rect2i(58, 36, 11, 13), JEIRecipeTypes.advancedCokeOvenTypes().toArray(RecipeType<?>[]::new)); }
 
-    private static IGuiClickableArea createBoilerLiquidClickableArea(IFluidTank tank) {
-        Rect2i area = new Rect2i(80, 20, 16, 47);
-        return new IGuiClickableArea() {
-            @Override @Nonnull public Rect2i getArea() { return area; }
-            @Override public void getTooltip(@Nonnull ITooltipBuilder tooltip) {
-                fillTooltip(tank.getFluid(), tank.getCapacity(), tooltip::add);
-                tooltip.add(Component.translatable("jei.tooltip.show.recipes"));
-            }
-            @Override public void onClick(@Nonnull IFocusFactory focusFactory, @Nonnull IRecipesGui recipesGui) { recipesGui.showTypes(List.of(JEIRecipeTypes.BOILER_LIQUID)); }
-        };
-    }
+    private static IGuiClickableArea createBoilerLiquidClickableArea(IFluidTank tank) { return JeiGuiHandlers.tankClickableArea(new Rect2i(80, 20, 16, 47), tank, JEIRecipeTypes.BOILER_LIQUID); }
 
-    private static IGuiClickableArea createBoilerSolidClickableArea() {
-        Rect2i area = new Rect2i(81, 35, 14, 14);
-        return new IGuiClickableArea() {
-            @Override @Nonnull public Rect2i getArea() { return area; }
-            @Override public void getTooltip(@Nonnull ITooltipBuilder tooltip) { tooltip.add(Component.translatable("jei.tooltip.show.recipes")); }
-            @Override public void onClick(@Nonnull IFocusFactory focusFactory, @Nonnull IRecipesGui recipesGui) { recipesGui.showTypes(List.of(JEIRecipeTypes.BOILER_SOLID)); }
-        };
-    }
+    private static IGuiClickableArea createBoilerSolidClickableArea() { return JeiGuiHandlers.clickableArea(new Rect2i(81, 35, 14, 14), JEIRecipeTypes.BOILER_SOLID); }
 
-    private static IGuiClickableArea createBoilerClickableArea(int x, IFluidTank tank) {
-        Rect2i area = new Rect2i(x, 18, 20, 51);
-        return new IGuiClickableArea() {
-            @Override @Nonnull public Rect2i getArea() { return area; }
-            @Override public void getTooltip(@Nonnull ITooltipBuilder tooltip) {
-                fillTooltip(tank.getFluid(), tank.getCapacity(), tooltip::add);
-                tooltip.add(Component.translatable("jei.tooltip.show.recipes"));
-            }
-            @Override public void onClick(@Nonnull IFocusFactory focusFactory, @Nonnull IRecipesGui recipesGui) { recipesGui.showTypes(List.of(JEIRecipeTypes.BOILER_TANK)); }
-        };
-    }
+    private static IGuiClickableArea createBoilerClickableArea(int x, IFluidTank tank) { return JeiGuiHandlers.tankClickableArea(new Rect2i(x, 18, 20, 51), tank, JEIRecipeTypes.BOILER_TANK); }
 
-    private static IGuiClickableArea createDistillerClickableArea(int x, IFluidTank tank) {
-        Rect2i area = new Rect2i(x, 19, 20, 51);
-        return new IGuiClickableArea() {
-            @Override @Nonnull public Rect2i getArea() { return area; }
-            @Override public void getTooltip(@Nonnull ITooltipBuilder tooltip) {
-                fillTooltip(tank.getFluid(), tank.getCapacity(), tooltip::add);
-                tooltip.add(Component.translatable("jei.tooltip.show.recipes"));
-            }
-            @Override public void onClick(@Nonnull IFocusFactory focusFactory, @Nonnull IRecipesGui recipesGui) { recipesGui.showTypes(List.of(JEIRecipeTypes.DISTILLER)); }
-        };
-    }
+    private static IGuiClickableArea createDistillerClickableArea(int x, IFluidTank tank) { return JeiGuiHandlers.tankClickableArea(new Rect2i(x, 19, 20, 51), tank, JEIRecipeTypes.DISTILLER); }
 
-    private static IGuiClickableArea createSolarClickableArea(int x, IFluidTank tank, SolarScreen gui) {
-        Rect2i area = new Rect2i(x, 21, 16, 47);
-        return new IGuiClickableArea() {
-            @Override @Nonnull public Rect2i getArea() { return area; }
-            @Override public void getTooltip(@Nonnull ITooltipBuilder tooltip) {
-                fillTooltip(tank.getFluid(), tank.getCapacity(), tooltip::add);
-                tooltip.add(Component.translatable("jei.tooltip.show.recipes"));
-            }
-            @Override public void onClick(@Nonnull IFocusFactory focusFactory, @Nonnull IRecipesGui recipesGui) { recipesGui.showTypes(List.of(gui.isMelter ? JEIRecipeTypes.MELTING : JEIRecipeTypes.SOLAR_TOWER)); }
-        };
-    }
+    private static IGuiClickableArea createSolarClickableArea(int x, IFluidTank tank, SolarScreen gui) { return JeiGuiHandlers.tankClickableArea(new Rect2i(x, 21, 16, 47), tank, gui.isMelter ? JEIRecipeTypes.MELTING : JEIRecipeTypes.SOLAR_TOWER); }
 
-    private static IGuiClickableArea createMeltingClickableArea(int x, IFluidTank tank) {
-        Rect2i area = new Rect2i(x, 21, 16, 47);
-        return new IGuiClickableArea() {
-            @Override @Nonnull public Rect2i getArea() { return area; }
-            @Override public void getTooltip(@Nonnull ITooltipBuilder tooltip) {
-                fillTooltip(tank.getFluid(), tank.getCapacity(), tooltip::add);
-                tooltip.add(Component.translatable("jei.tooltip.show.recipes"));
-            }
-            @Override public void onClick(@Nonnull IFocusFactory focusFactory, @Nonnull IRecipesGui recipesGui) { recipesGui.showTypes(List.of(JEIRecipeTypes.MELTING)); }
-        };
-    }
+    private static IGuiClickableArea createMeltingClickableArea(int x, IFluidTank tank) { return JeiGuiHandlers.tankClickableArea(new Rect2i(x, 21, 16, 47), tank, JEIRecipeTypes.MELTING); }
 
     @Override public void onRuntimeAvailable(@Nonnull IJeiRuntime jeiRuntime) { ingredientManager = jeiRuntime.getIngredientManager(); }
 

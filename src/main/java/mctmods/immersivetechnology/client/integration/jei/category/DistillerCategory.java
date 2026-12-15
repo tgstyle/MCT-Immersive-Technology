@@ -6,14 +6,13 @@ import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 import mctmods.immersivetechnology.core.util.TranslationKey;
 
-import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
+import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
@@ -49,22 +48,10 @@ public class DistillerCategory extends BaseRecipeCategory<DistillerRecipe> {
                         .toList())
                 .orElse(List.of());
 
-        var inputSlot = builder.addSlot(RecipeIngredientRole.INPUT, 58, 21)
-                .addIngredients(NeoForgeTypes.FLUID_STACK, inputs)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        inputSlot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.amount(), tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 58, 21, inputs, tankCapacity, recipe.amount(), 16, 47);
 
         FluidStack fluidOut = (recipe.fluidOutput != null && !recipe.fluidOutput.isEmpty()) ? recipe.fluidOutput : FluidStack.EMPTY;
-        var outputSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 112, 21)
-                .addIngredient(NeoForgeTypes.FLUID_STACK, fluidOut)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        outputSlot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.fluidOutput != null ? recipe.fluidOutput.getAmount() : 0, tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 112, 21, List.of(fluidOut), tankCapacity, recipe.fluidOutput != null ? recipe.fluidOutput.getAmount() : 0, 16, 47);
 
         var itemSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 80, 35)
                 .addItemStack(recipe.itemOutput.isEmpty() ? net.minecraft.world.item.ItemStack.EMPTY : recipe.itemOutput);

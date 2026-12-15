@@ -5,14 +5,13 @@ import mctmods.immersivetechnology.common.multiblocks.stone.recipe.CoolingTowerR
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 
-import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
+import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,13 +55,7 @@ public class CoolingTowerCategory extends BaseRecipeCategory<CoolingTowerRecipe>
                         .toList())
                 .orElse(List.of());
 
-        var input0Slot = builder.addSlot(RecipeIngredientRole.INPUT, 11, 11)
-                .addIngredients(NeoForgeTypes.FLUID_STACK, inputs0)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        input0Slot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.amount0(), tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 11, 11, inputs0, tankCapacity, recipe.amount0(), 16, 47);
 
         List<FluidStack> inputs1 = BuiltInRegistries.FLUID.getTag(recipe.inputTag1())
                 .map(holders -> holders.stream()
@@ -71,40 +64,16 @@ public class CoolingTowerCategory extends BaseRecipeCategory<CoolingTowerRecipe>
                         .toList())
                 .orElse(List.of());
 
-        var input1Slot = builder.addSlot(RecipeIngredientRole.INPUT, 34, 11)
-                .addIngredients(NeoForgeTypes.FLUID_STACK, inputs1)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        input1Slot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.amount1(), tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 34, 11, inputs1, tankCapacity, recipe.amount1(), 16, 47);
 
         FluidStack out0 = (recipe.fluidOutput0 != null && !recipe.fluidOutput0.isEmpty()) ? recipe.fluidOutput0 : FluidStack.EMPTY;
-        var output0Slot = builder.addSlot(RecipeIngredientRole.OUTPUT, 86, 11)
-                .addIngredient(NeoForgeTypes.FLUID_STACK, out0)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        output0Slot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.fluidOutput0 != null ? recipe.fluidOutput0.getAmount() : 0, tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 86, 11, List.of(out0), tankCapacity, recipe.fluidOutput0 != null ? recipe.fluidOutput0.getAmount() : 0, 16, 47);
 
         FluidStack out1 = (recipe.fluidOutput1 != null && !recipe.fluidOutput1.isEmpty()) ? recipe.fluidOutput1 : FluidStack.EMPTY;
-        var output1Slot = builder.addSlot(RecipeIngredientRole.OUTPUT, 109, 11)
-                .addIngredient(NeoForgeTypes.FLUID_STACK, out1)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        output1Slot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.fluidOutput1 != null ? recipe.fluidOutput1.getAmount() : 0, tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 109, 11, List.of(out1), tankCapacity, recipe.fluidOutput1 != null ? recipe.fluidOutput1.getAmount() : 0, 16, 47);
 
         FluidStack out2 = (recipe.fluidOutput2 != null && !recipe.fluidOutput2.isEmpty()) ? recipe.fluidOutput2 : FluidStack.EMPTY;
-        var output2Slot = builder.addSlot(RecipeIngredientRole.OUTPUT, 132, 11)
-                .addIngredient(NeoForgeTypes.FLUID_STACK, out2)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        output2Slot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.fluidOutput2 != null ? recipe.fluidOutput2.getAmount() : 0, tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 132, 11, List.of(out2), tankCapacity, recipe.fluidOutput2 != null ? recipe.fluidOutput2.getAmount() : 0, 16, 47);
     }
 
     private int getTankCapacity(@Nonnull CoolingTowerRecipe recipe) {

@@ -5,13 +5,12 @@ import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerLiquidR
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 
-import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
+import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
@@ -61,13 +60,7 @@ public class BoilerLiquidCategory extends BaseRecipeCategory<BoilerLiquidRecipe>
             inputs = List.of(dummy);
         }
 
-        var inputSlot = builder.addSlot(RecipeIngredientRole.INPUT, 80, 20)
-                .addIngredients(NeoForgeTypes.FLUID_STACK, inputs)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        inputSlot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, tankCapacity, tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 80, 20, inputs, tankCapacity, tankCapacity, 16, 47);
     }
 
     private int getTankCapacity(@Nonnull BoilerLiquidRecipe recipe) { return recipe.amount(); }

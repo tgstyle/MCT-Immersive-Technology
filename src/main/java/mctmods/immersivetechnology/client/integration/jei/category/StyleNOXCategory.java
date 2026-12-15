@@ -8,13 +8,12 @@ import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 import mctmods.immersivetechnology.core.util.TranslationKey;
 
-import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
+import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
@@ -49,26 +48,9 @@ public class StyleNOXCategory extends BaseRecipeCategory<StyleNOXRecipe> {
         int fuelCount = Math.min(recipe.input().getCount(), StyleNOXLogic.FUEL_SLOTS);
         for (int slot = 0; slot < fuelCount; slot++) { builder.addSlot(RecipeIngredientRole.INPUT, StyleNOXMenu.fuelSlotX(slot), StyleNOXMenu.fuelSlotY(slot)).addItemStacks(fuel); }
 
-        builder.addSlot(RecipeIngredientRole.INPUT, 8, 21)
-                .addIngredients(NeoForgeTypes.FLUID_STACK, tagStacks(recipe.waterTag(), recipe.waterAmount()))
-                .setFluidRenderer(Math.max(1, recipe.waterAmount()), false, 16, 47)
-                .addRichTooltipCallback((slotView, tooltip) ->
-                        slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                                GuiFluidArea.fillTooltip(fs, recipe.waterAmount(), tooltip::add)));
-
-        builder.addSlot(RecipeIngredientRole.INPUT, 27, 21)
-                .addIngredients(NeoForgeTypes.FLUID_STACK, tagStacks(recipe.co2Tag(), recipe.co2Amount()))
-                .setFluidRenderer(Math.max(1, recipe.co2Amount()), false, 16, 47)
-                .addRichTooltipCallback((slotView, tooltip) ->
-                        slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                                GuiFluidArea.fillTooltip(fs, recipe.co2Amount(), tooltip::add)));
-
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 46, 21)
-                .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.steamOutput())
-                .setFluidRenderer(Math.max(1, recipe.steamOutput().getAmount()), false, 16, 47)
-                .addRichTooltipCallback((slotView, tooltip) ->
-                        slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                                GuiFluidArea.fillTooltip(fs, recipe.steamOutput().getAmount(), tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 8, 21, tagStacks(recipe.waterTag(), recipe.waterAmount()), Math.max(1, recipe.waterAmount()), recipe.waterAmount(), 16, 47);
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 27, 21, tagStacks(recipe.co2Tag(), recipe.co2Amount()), Math.max(1, recipe.co2Amount()), recipe.co2Amount(), 16, 47);
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 46, 21, List.of(recipe.steamOutput()), Math.max(1, recipe.steamOutput().getAmount()), recipe.steamOutput().getAmount(), 16, 47);
 
         builder.addSlot(RecipeIngredientRole.OUTPUT, StyleNOXMenu.SPENT_X, StyleNOXMenu.SPENT_Y)
                 .addItemStack(recipe.output().get());

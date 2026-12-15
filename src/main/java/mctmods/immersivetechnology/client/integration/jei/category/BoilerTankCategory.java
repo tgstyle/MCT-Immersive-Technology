@@ -5,13 +5,12 @@ import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerTankRec
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 
-import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
+import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
@@ -50,21 +49,8 @@ public class BoilerTankCategory extends BaseRecipeCategory<BoilerTankRecipe> {
                         .toList())
                 .orElse(List.of());
 
-        var inputSlot = builder.addSlot(RecipeIngredientRole.INPUT, 67, 20)
-                .addIngredients(NeoForgeTypes.FLUID_STACK, inputs)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        inputSlot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.amount(), tooltip::add)));
-
-        var outputSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 92, 20)
-                .addIngredient(NeoForgeTypes.FLUID_STACK, recipe.output)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        outputSlot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(NeoForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.output.getAmount(), tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 67, 20, inputs, tankCapacity, recipe.amount(), 16, 47);
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 92, 20, List.of(recipe.output), tankCapacity, recipe.output.getAmount(), 16, 47);
     }
 
     private int getTankCapacity(@Nonnull BoilerTankRecipe recipe) { return Math.max(recipe.amount(), recipe.output.getAmount()); }
