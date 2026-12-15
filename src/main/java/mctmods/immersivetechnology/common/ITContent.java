@@ -197,8 +197,8 @@ import java.util.ArrayList;
 
         /*STONE*/
         blockStoneDecoration = new BlockStoneDecoration();
-        blockStoneDecorationSlabs = new ICSlabFamily<>(blockStoneDecoration, BlockType_StoneDecoration.class, "stone_decoration_slab");
-        for (ICBlockBase<?> slab : new ICBlockBase<?>[] {blockStoneDecorationSlabs.bottom, blockStoneDecorationSlabs.top, blockStoneDecorationSlabs.doubleSlab}) { slab.setMetaExplosionResistance(BlockType_StoneDecoration.COKEBRICK_REINFORCED.getMeta(), 180).setHardness(2.0F).setResistance(10.0F); }
+        blockStoneDecorationSlabs = new ICSlabFamily<>(blockStoneDecoration, BlockType_StoneDecoration.class, "stone_decoration_slab", TileEntityITSlab::new);
+        blockStoneDecorationSlabs.slab.setMetaExplosionResistance(BlockType_StoneDecoration.COKEBRICK_REINFORCED.getMeta(), 180).setHardness(2.0F).setResistance(10.0F);
 
         /*WOODEN*/
         blockWoodenCrate = new BlockWoodenCrate();
