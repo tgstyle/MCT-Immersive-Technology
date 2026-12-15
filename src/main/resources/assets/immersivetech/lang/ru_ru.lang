@@ -134,8 +134,6 @@ overlay.immersivetech.redstone_inverted=Режим редстоуна инвер
 #GUI
 gui.immersivetech.empty=Пусто
 gui.immersivetech.fuel_empty=Топливо: Пусто
-gui.immersivetech.ticks=%sт
-gui.immersivetech.seconds=%sс
 gui.immersivetech.if_per_tick=%s IF/т
 gui.immersivetech.boiler.heat_per_tick=%1$s тепла за тик
 gui.immersivetech.boiler.total_heat=%s общего тепла

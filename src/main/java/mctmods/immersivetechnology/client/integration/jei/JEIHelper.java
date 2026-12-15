@@ -32,6 +32,7 @@ import mctmods.immersivetechnology.core.integration.ITCompatModule;
 
 import com.immersiveconvergence.api.ICIntegration;
 import com.immersiveconvergence.api.ICMods;
+import com.immersiveconvergence.client.integration.jei.ICFluidTooltipCallback;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.IJeiHelpers;
 import mezz.jei.api.IJeiRuntime;
@@ -54,7 +55,7 @@ import javax.annotation.Nonnull;
     public static IJeiHelpers jeiHelpers;
     public static IModRegistry modRegistry;
     public static IDrawable slotDrawable;
-    public static ITooltipCallback<FluidStack> fluidTooltipCallback = new ITFluidTooltipCallback();
+    public static ITooltipCallback<FluidStack> fluidTooltipCallback = new ICFluidTooltipCallback();
     @SuppressWarnings("rawtypes") Map<Class, ITRecipeCategory> categories = new LinkedHashMap<>();
 
     @Override public void registerCategories(@Nonnull IRecipeCategoryRegistration registry) {
