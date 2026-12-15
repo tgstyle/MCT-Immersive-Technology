@@ -5,10 +5,9 @@ import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeO
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 
-import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.crafting.ICCokeOvenRecipe;
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
-import mezz.jei.api.forge.ForgeTypes;
+import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
@@ -21,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 import java.util.Arrays;
+import java.util.List;
 import javax.annotation.Nonnull;
 
 public class AdvancedCokeOvenCategory extends BaseRecipeCategory<AdvancedCokeOvenRecipe> {
@@ -51,13 +51,7 @@ public class AdvancedCokeOvenCategory extends BaseRecipeCategory<AdvancedCokeOve
         FluidStack fluidOut = (recipe.creosoteOutput > 0) ? new FluidStack(ICCokeOvenRecipe.creosote(), recipe.creosoteOutput) : FluidStack.EMPTY;
         int tankCapacity = Math.max(1000, recipe.creosoteOutput);
 
-        var fluidSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 103, 4)
-                .addIngredient(ForgeTypes.FLUID_STACK, fluidOut)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        fluidSlot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(ForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.creosoteOutput, tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 103, 4, List.of(fluidOut), tankCapacity, recipe.creosoteOutput, 16, 47);
     }
 
     @Override public void draw(@Nonnull AdvancedCokeOvenRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics guiGraphics, double mouseX, double mouseY) {

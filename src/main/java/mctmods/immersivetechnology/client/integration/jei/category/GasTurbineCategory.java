@@ -5,9 +5,8 @@ import mctmods.immersivetechnology.common.multiblocks.metal.recipe.GasTurbineRec
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 
-import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
-import mezz.jei.api.forge.ForgeTypes;
+import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
@@ -48,18 +47,10 @@ public class GasTurbineCategory extends BaseRecipeCategory<GasTurbineRecipe> {
                 })
                 .toList();
 
-        var inputSlot = builder.addSlot(RecipeIngredientRole.INPUT, 11, 11)
-                .addIngredients(ForgeTypes.FLUID_STACK, inputs)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-        inputSlot.addRichTooltipCallback((slotView, tooltip) -> slotView.getDisplayedIngredient(ForgeTypes.FLUID_STACK).ifPresent(fs ->
-                GuiFluidArea.fillTooltip(fs, recipe.input.getAmount(), tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 11, 11, inputs, tankCapacity, recipe.input.getAmount(), 16, 47);
 
         FluidStack fluidOut = (recipe.fluidOutput != null && !recipe.fluidOutput.isEmpty()) ? recipe.fluidOutput : FluidStack.EMPTY;
-        var outputSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 89, 11)
-                .addIngredient(ForgeTypes.FLUID_STACK, fluidOut)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-        outputSlot.addRichTooltipCallback((slotView, tooltip) -> slotView.getDisplayedIngredient(ForgeTypes.FLUID_STACK).ifPresent(fs ->
-                GuiFluidArea.fillTooltip(fs, recipe.fluidOutput != null ? recipe.fluidOutput.getAmount() : 0, tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 89, 11, List.of(fluidOut), tankCapacity, recipe.fluidOutput != null ? recipe.fluidOutput.getAmount() : 0, 16, 47);
     }
 
     private int getTankCapacity(@Nonnull GasTurbineRecipe recipe) {

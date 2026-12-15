@@ -5,9 +5,8 @@ import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerTankRec
 import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 
-import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
-import mezz.jei.api.forge.ForgeTypes;
+import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -49,21 +48,8 @@ public class BoilerTankCategory extends BaseRecipeCategory<BoilerTankRecipe> {
                 })
                 .toList();
 
-        var inputSlot = builder.addSlot(RecipeIngredientRole.INPUT, 67, 20)
-                .addIngredients(ForgeTypes.FLUID_STACK, inputs)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        inputSlot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(ForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.input.getAmount(), tooltip::add)));
-
-        var outputSlot = builder.addSlot(RecipeIngredientRole.OUTPUT, 92, 20)
-                .addIngredient(ForgeTypes.FLUID_STACK, recipe.output)
-                .setFluidRenderer(tankCapacity, false, 16, 47);
-
-        outputSlot.addRichTooltipCallback((slotView, tooltip) ->
-                slotView.getDisplayedIngredient(ForgeTypes.FLUID_STACK).ifPresent(fs ->
-                        GuiFluidArea.fillTooltip(fs, recipe.output.getAmount(), tooltip::add)));
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 67, 20, inputs, tankCapacity, recipe.input.getAmount(), 16, 47);
+        JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.OUTPUT, 92, 20, List.of(recipe.output), tankCapacity, recipe.output.getAmount(), 16, 47);
     }
 
     private int getTankCapacity(@Nonnull BoilerTankRecipe recipe) { return Math.max(recipe.input.getAmount(), recipe.output.getAmount()); }
