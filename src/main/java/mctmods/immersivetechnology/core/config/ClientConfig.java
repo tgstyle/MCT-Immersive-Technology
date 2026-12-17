@@ -1,12 +1,12 @@
 package mctmods.immersivetechnology.core.config;
 
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 @EventBusSubscriber(modid = Reference.MODID, value = Dist.CLIENT) public class ClientConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();

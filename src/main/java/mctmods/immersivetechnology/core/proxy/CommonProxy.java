@@ -1,16 +1,16 @@
 package mctmods.immersivetechnology.core.proxy;
 
 import mctmods.immersivetechnology.core.integration.computer.ComputerIntegration;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.BlockEntities;
-import mctmods.immersivetechnology.core.registration.ModBlocks;
 import mctmods.immersivetechnology.core.registration.CreativeTab;
+import mctmods.immersivetechnology.core.registration.MenuTypes;
+import mctmods.immersivetechnology.core.registration.ModBlocks;
 import mctmods.immersivetechnology.core.registration.ModFluids;
 import mctmods.immersivetechnology.core.registration.ModItems;
-import mctmods.immersivetechnology.core.registration.MenuTypes;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 import mctmods.immersivetechnology.core.registration.RecipeTypes;
 import mctmods.immersivetechnology.core.registration.Sounds;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;

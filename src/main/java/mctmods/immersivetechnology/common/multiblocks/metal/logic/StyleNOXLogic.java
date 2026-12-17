@@ -1,25 +1,22 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.core.lib.Reference;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerTankRecipe;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.StyleNOXRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerTankRecipe;
+import mctmods.immersivetechnology.common.recipes.StyleNOXRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.SyncFlag;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.ItemOutputs;
-import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
+import com.immersiveconvergence.api.energy.SyncEnergyStorage;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -30,7 +27,10 @@ import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
+import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
@@ -166,7 +166,7 @@ public class StyleNOXLogic implements IMultiblockLogic<StyleNOXLogic.State>, ISe
         StyleNOXRecipe recipe = recipeHolder.value();
         int burnTotal = recipe.getTotalProcessTime() * FULL_CHANNELS;
         if (state.burnProgress >= burnTotal) {
-            if (!ItemOutputs.merge(state.inventory, SLOT_SPENT, recipe.output.get().copy())) { return; }
+            if (!ICItemUtils.merge(state.inventory, SLOT_SPENT, recipe.output.get().copy())) { return; }
             state.loadedFuel = ItemStack.EMPTY;
             state.burnProgress = 0;
             if (!tryLoad(state, level)) {

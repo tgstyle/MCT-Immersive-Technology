@@ -34,15 +34,15 @@ import mctmods.immersivetechnology.common.multiblocks.metal.logic.SolarCollector
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.SteelSheetmetalTankLogic;
 import mctmods.immersivetechnology.common.multiblocks.stone.AdvancedCokeOven;
 import mctmods.immersivetechnology.common.multiblocks.stone.CoolingTower;
+import mctmods.immersivetechnology.core.config.ClientConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.BlockEntities;
 import mctmods.immersivetechnology.core.registration.MenuTypes;
 import mctmods.immersivetechnology.core.registration.ModBlocks;
 import mctmods.immersivetechnology.core.registration.ModFluids;
 import mctmods.immersivetechnology.core.registration.ModItems;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
-import mctmods.immersivetechnology.core.config.ClientConfig;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.block.IFlagItem;
@@ -57,6 +57,8 @@ import com.immersiveconvergence.api.manual.ICManual;
 import com.immersiveconvergence.api.manual.ICManualTokens;
 import com.immersiveconvergence.api.multiblock.MachineTemplateMultiblock;
 import com.immersiveconvergence.api.multiblock.TemplateMultiblock;
+import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -78,8 +80,6 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import java.util.List;
-import java.util.function.Supplier;
 
 @EventBusSubscriber(modid = Reference.MODID, value = Dist.CLIENT) public class ClientProxy extends CommonProxy {
     private static final String CAT_IT = "it";

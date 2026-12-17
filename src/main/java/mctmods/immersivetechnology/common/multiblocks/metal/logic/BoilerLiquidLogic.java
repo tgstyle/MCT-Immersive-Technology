@@ -1,27 +1,24 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerLiquidRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerLiquidRecipe;
+import mctmods.immersivetechnology.common.util.Ignition;
 import mctmods.immersivetechnology.core.config.CommonConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.SyncFlag;
-import mctmods.immersivetechnology.core.util.FluidContainers;
-import mctmods.immersivetechnology.core.util.HeatUtils;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.Ignition;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.HeatCapabilities;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
 import com.immersiveconvergence.api.capability.IHeatProvider;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.energy.HeatUtils;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -31,7 +28,10 @@ import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
+import com.immersiveconvergence.api.util.ICFluidUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
@@ -122,7 +122,7 @@ public class BoilerLiquidLogic implements IMultiblockLogic<BoilerLiquidLogic.Sta
             }
         }
         else { state.heatLevel = Math.max(state.heatLevel - delta, 0); }
-        FluidContainers.emptyBucket(fuel, state.inventory, INPUT_FUEL_SLOT_FILLED, INPUT_FUEL_SLOT_EMPTY);
+        ICFluidUtils.emptyBucket(fuel, state.inventory, INPUT_FUEL_SLOT_FILLED, INPUT_FUEL_SLOT_EMPTY);
         state.active = state.pilotLit && fullMode && state.heatLevel >= state.workingHeatLevel;
         int newComparatorValue = state.workingHeatLevel > 0 ? (int) Math.min(15, (15 * state.heatLevel) / state.workingHeatLevel) : 0;
         boolean comparatorChanged = ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS);

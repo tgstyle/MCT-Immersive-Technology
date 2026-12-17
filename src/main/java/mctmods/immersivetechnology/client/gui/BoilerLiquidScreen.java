@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.client.gui;
 
 import mctmods.immersivetechnology.common.gui.BoilerLiquidMenu;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.core.util.Reference;
 import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.google.common.collect.ImmutableList;
@@ -10,6 +10,7 @@ import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.client.gui.GuiInfoArea;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import java.util.List;
+import javax.annotation.Nonnull;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
@@ -17,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
-import javax.annotation.Nonnull;
 
 public class BoilerLiquidScreen extends BaseContainerScreen<BoilerLiquidMenu> {
     private static final ResourceLocation TEXTURE = Reference.makeTextureLocation("boiler_liquid");

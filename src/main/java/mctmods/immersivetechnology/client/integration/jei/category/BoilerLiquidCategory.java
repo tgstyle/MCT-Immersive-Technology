@@ -1,12 +1,14 @@
 package mctmods.immersivetechnology.client.integration.jei.category;
 
 import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerLiquidRecipe;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.recipes.BoilerLiquidRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import java.util.List;
+import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -19,8 +21,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import java.util.List;
-import javax.annotation.Nonnull;
 
 public class BoilerLiquidCategory extends BaseRecipeCategory<BoilerLiquidRecipe> {
 
@@ -51,13 +51,7 @@ public class BoilerLiquidCategory extends BaseRecipeCategory<BoilerLiquidRecipe>
                 .orElse(List.of());
 
         if (inputs.isEmpty()) {
-            ResourceLocation biodieselRl = ResourceLocation.fromNamespaceAndPath("immersiveengineering", "biodiesel");
-            var biodieselFluid = BuiltInRegistries.FLUID.get(biodieselRl);
-            FluidStack dummy = new FluidStack(
-                    biodieselFluid != Fluids.EMPTY ? biodieselFluid : Fluids.LAVA,
-                    tankCapacity
-            );
-            inputs = List.of(dummy);
+            inputs = List.of(new FluidStack(Fluids.LAVA, tankCapacity));
         }
 
         JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 80, 20, inputs, tankCapacity, tankCapacity, 16, 47);

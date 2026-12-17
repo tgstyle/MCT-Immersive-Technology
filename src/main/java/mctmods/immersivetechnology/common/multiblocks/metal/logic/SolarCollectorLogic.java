@@ -1,16 +1,15 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.util.MirrorAnimation;
+import mctmods.immersivetechnology.common.util.SunTracking;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.util.EnergyPush;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.MirrorAnimation;
-import mctmods.immersivetechnology.core.util.SunTracking;
+import mctmods.immersivetechnology.core.util.Reference;
 
+import com.immersiveconvergence.api.energy.EnergyPush;
 import com.immersiveconvergence.api.energy.ICEnergyStorage;
-import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import com.immersiveconvergence.api.multiblock.blocks.component.IClientTickableComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IMultiblockComponent;
 import com.immersiveconvergence.api.multiblock.blocks.component.IServerTickableComponent;
@@ -20,6 +19,7 @@ import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockLevel;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;

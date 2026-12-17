@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import javax.annotation.Nullable;
 
-public class TrashEnergyBlockEntity extends OSDCommonBlockEntity implements IEnergyStorage {
+public class TrashEnergyBlockEntity extends CommonOSDBlockEntity implements IEnergyStorage {
     public TrashEnergyBlockEntity(BlockPos pos, BlockState state) { super(BlockEntities.TRASH_ENERGY.get(), pos, state); }
 
     @SuppressWarnings("unused") public IEnergyStorage getEnergyHandler(@Nullable Direction side) { return this; }

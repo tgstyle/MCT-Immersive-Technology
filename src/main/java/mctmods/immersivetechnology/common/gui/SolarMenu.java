@@ -1,13 +1,16 @@
 package mctmods.immersivetechnology.common.gui;
 
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.ISolarMultiblockState;
-import mctmods.immersivetechnology.core.util.SunTracking;
+import mctmods.immersivetechnology.common.util.SunTracking;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.gui.MenuSyncData;
 import com.immersiveconvergence.api.gui.ModSlot;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.TankPair;
+import java.util.List;
+import java.util.function.Supplier;
+import javax.annotation.Nonnull;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
@@ -17,9 +20,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
-import javax.annotation.Nonnull;
-import java.util.List;
-import java.util.function.Supplier;
 
 public class SolarMenu extends BaseContainerMenu {
     public final SimpleContainerData state;

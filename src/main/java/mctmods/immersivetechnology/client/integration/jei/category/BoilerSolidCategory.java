@@ -1,11 +1,14 @@
 package mctmods.immersivetechnology.client.integration.jei.category;
 
 import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerSolidRecipe;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.recipes.BoilerSolidRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
+import java.util.Arrays;
+import java.util.List;
+import javax.annotation.Nonnull;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
@@ -16,9 +19,6 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import java.util.Arrays;
-import java.util.List;
-import javax.annotation.Nonnull;
 
 public class BoilerSolidCategory extends BaseRecipeCategory<BoilerSolidRecipe> {
 

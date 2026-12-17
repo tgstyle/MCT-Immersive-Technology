@@ -1,0 +1,21 @@
+package mctmods.immersivetechnology.data.models;
+
+import com.google.gson.JsonObject;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.model.generators.ModelBuilder;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
+import javax.annotation.Nonnull;
+
+public class TRSRModelBuilder extends ModelBuilder<TRSRModelBuilder> {
+    private final TransformationMap transforms = new TransformationMap();
+
+    public TRSRModelBuilder(ResourceLocation outputLocation, ExistingFileHelper existingFileHelper) { super(outputLocation, existingFileHelper); }
+
+    @Override @Nonnull public JsonObject toJson() {
+        JsonObject ret = super.toJson();
+        JsonObject transformJson = transforms.toJson();
+        if (!transformJson.entrySet().isEmpty()) { ret.add("transform", transformJson); }
+        return ret;
+    }
+}

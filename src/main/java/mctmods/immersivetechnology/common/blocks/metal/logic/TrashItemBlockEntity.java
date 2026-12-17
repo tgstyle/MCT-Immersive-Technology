@@ -17,7 +17,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TrashItemBlockEntity extends OSDCommonBlockEntity implements IItemHandlerModifiable, IArgMenuProvider<TrashItemBlockEntity>, Container {
+public class TrashItemBlockEntity extends CommonOSDBlockEntity implements IItemHandlerModifiable, IArgMenuProvider<TrashItemBlockEntity>, Container {
     public TrashItemBlockEntity(BlockPos pos, BlockState state) { super(BlockEntities.TRASH_ITEM.get(), pos, state); }
 
     @SuppressWarnings("unused") public IItemHandlerModifiable getItemHandler(@Nullable Direction side) { return this; }

@@ -1,15 +1,10 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.GasTurbineRecipe;
+import mctmods.immersivetechnology.common.recipes.GasTurbineRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.ITRecipeMiss;
-import mctmods.immersivetechnology.core.util.MechanicalLoad;
-import mctmods.immersivetechnology.core.util.SyncFlag;
-import mctmods.immersivetechnology.core.util.TurbineProvider;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.ExhaustCapabilities;
@@ -18,7 +13,10 @@ import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
 import com.immersiveconvergence.api.capability.MechanicalCapabilities;
 import com.immersiveconvergence.api.capability.RotationInertiaProcess;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.crafting.ICRecipeMiss;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
+import com.immersiveconvergence.api.energy.MechanicalLoad;
+import com.immersiveconvergence.api.energy.TurbineProvider;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
@@ -33,6 +31,8 @@ import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ICMth;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
@@ -312,7 +312,7 @@ public class GasTurbineLogic implements IMultiblockLogic<GasTurbineLogic.State>,
         public final ICEnergyStorageAveraging energyStorageHV;
         public final ICEnergyStorageAveraging energyStorageMV;
         public Supplier<IEnergyStorage> mvInput;
-        private final ITRecipeMiss miss = new ITRecipeMiss();
+        private final ICRecipeMiss miss = new ICRecipeMiss();
         private final BiFunction<Level, FluidStack, GasTurbineRecipe> recipeGetter;
         public int speed = 0;
         public float currentTorque = 1.0f;

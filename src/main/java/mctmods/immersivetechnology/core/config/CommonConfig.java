@@ -1,12 +1,12 @@
 package mctmods.immersivetechnology.core.config;
 
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.capability.HeatCapabilities;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 @EventBusSubscriber(modid = Reference.MODID) public class CommonConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();

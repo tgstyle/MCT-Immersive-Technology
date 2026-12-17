@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.core.registration;
 
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;

@@ -1,7 +1,5 @@
 package mctmods.immersivetechnology.core.util;
 
-import mctmods.immersivetechnology.core.lib.Reference;
-
 import com.immersiveconvergence.api.multiblock.MultiblockBuilder;
 import net.neoforged.bus.api.IEventBus;
 

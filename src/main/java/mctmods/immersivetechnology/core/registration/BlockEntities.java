@@ -1,32 +1,36 @@
 package mctmods.immersivetechnology.core.registration;
 
 import mctmods.immersivetechnology.common.blocks.metal.logic.*;
-import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateCreativeBlockEntity;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseheaterBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.FluidValveBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.LoadControllerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.StackLimiterBlockEntity;
+import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateBlockEntity;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.ICMods;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Supplier;
 
 @SuppressWarnings("ConstantConditions") public class BlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> REGISTER = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Reference.MODID);
     private static final DeferredRegister<BlockEntityType<?>> REGISTER_CONTENT = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Reference.MODID);
 
-    public static final Supplier<BlockEntityType<AdvancedCokeOvenBaseHeaterBlockEntity>> ADVANCED_COKE_OVEN_BASEHEATER = REGISTER.register(
+    public static final Supplier<BlockEntityType<AdvancedCokeOvenBaseheaterBlockEntity>> ADVANCED_COKE_OVEN_BASEHEATER = REGISTER.register(
             "advanced_coke_oven_baseheater",
-            () -> BlockEntityType.Builder.of(AdvancedCokeOvenBaseHeaterBlockEntity::new, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get()).build(null)
+            () -> BlockEntityType.Builder.of(AdvancedCokeOvenBaseheaterBlockEntity::new, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get()).build(null)
     );
 
-    public static final Supplier<BlockEntityType<CrateCreativeBlockEntity>> CRATE_CREATIVE = REGISTER.register(
+    public static final Supplier<BlockEntityType<CrateBlockEntity>> CRATE_CREATIVE = REGISTER.register(
             "crate_creative",
-            () -> BlockEntityType.Builder.of(CrateCreativeBlockEntity::new, ModBlocks.Wooden.CRATE_CREATIVE.get()).build(null)
+            () -> BlockEntityType.Builder.of(CrateBlockEntity::new, ModBlocks.Wooden.CRATE_CREATIVE.get()).build(null)
     );
 
 
@@ -46,19 +50,19 @@ import java.util.function.Supplier;
             () -> BlockEntityType.Builder.of(TrashItemBlockEntity::new, ModBlocks.Metal.TRASH_ITEM.get()).build(null)
     );
 
-    public static final Supplier<BlockEntityType<ValveFluidBlockEntity>> VALVE_FLUID = REGISTER_CONTENT.register(
+    public static final Supplier<BlockEntityType<FluidValveBlockEntity>> VALVE_FLUID = REGISTER_CONTENT.register(
             "valve_fluid",
-            () -> BlockEntityType.Builder.of(ValveFluidBlockEntity::new, ModBlocks.Metal.VALVE_FLUID.get()).build(null)
+            () -> BlockEntityType.Builder.of(FluidValveBlockEntity::new, ModBlocks.Metal.VALVE_FLUID.get()).build(null)
     );
 
-    public static final Supplier<BlockEntityType<ValveLoadBlockEntity>> VALVE_LOAD = REGISTER_CONTENT.register(
+    public static final Supplier<BlockEntityType<LoadControllerBlockEntity>> VALVE_LOAD = REGISTER_CONTENT.register(
             "valve_load",
-            () -> BlockEntityType.Builder.of(ValveLoadBlockEntity::new, ModBlocks.Metal.VALVE_LOAD.get()).build(null)
+            () -> BlockEntityType.Builder.of(LoadControllerBlockEntity::new, ModBlocks.Metal.VALVE_LOAD.get()).build(null)
     );
 
-    public static final Supplier<BlockEntityType<ValveLimiterBlockEntity>> VALVE_LIMITER = REGISTER_CONTENT.register(
+    public static final Supplier<BlockEntityType<StackLimiterBlockEntity>> VALVE_LIMITER = REGISTER_CONTENT.register(
             "valve_limiter",
-            () -> BlockEntityType.Builder.of(ValveLimiterBlockEntity::new, ModBlocks.Metal.VALVE_LIMITER.get()).build(null)
+            () -> BlockEntityType.Builder.of(StackLimiterBlockEntity::new, ModBlocks.Metal.VALVE_LIMITER.get()).build(null)
     );
 
     public static final List<Supplier<?>> FLUID_BES = new ArrayList<>(List.of(
@@ -89,7 +93,7 @@ import java.util.function.Supplier;
             BlockEntityType<?> type = (BlockEntityType<?>) sup.get();
             event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, type, (be, side) -> {
                 if (be instanceof TrashFluidBlockEntity b) { return b.getFluidHandler(side); }
-                if (be instanceof ValveFluidBlockEntity b) { return b.getFluidHandler(side); }
+                if (be instanceof FluidValveBlockEntity b) { return b.getFluidHandler(side); }
                 return null;
             });
         }
@@ -98,7 +102,7 @@ import java.util.function.Supplier;
             BlockEntityType<?> type = (BlockEntityType<?>) sup.get();
             event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (be, side) -> {
                 if (be instanceof TrashEnergyBlockEntity b) { return b.getEnergyHandler(side); }
-                if (be instanceof AdvancedCokeOvenBaseHeaterBlockEntity b) { return b.getEnergyHandler(side); }
+                if (be instanceof AdvancedCokeOvenBaseheaterBlockEntity b) { return b.getEnergyHandler(side); }
                 return null;
             });
         }
@@ -106,9 +110,9 @@ import java.util.function.Supplier;
         for (Supplier<?> sup : ITEM_BES) {
             BlockEntityType<?> type = (BlockEntityType<?>) sup.get();
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (be, side) -> {
-                if (be instanceof CrateCreativeBlockEntity b) { return b; }
+                if (be instanceof CrateBlockEntity b) { return b; }
                 if (be instanceof TrashItemBlockEntity b) { return b.getItemHandler(side); }
-                if (be instanceof ValveLimiterBlockEntity b) { return b.getItemHandler(side); }
+                if (be instanceof StackLimiterBlockEntity b) { return b.getItemHandler(side); }
                 return null;
             });
         }

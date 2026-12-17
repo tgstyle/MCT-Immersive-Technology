@@ -1,12 +1,14 @@
 package mctmods.immersivetechnology.client.integration.jei.category;
 
 import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.SteamTurbineRecipe;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.recipes.SteamTurbineRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import java.util.List;
+import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
@@ -19,8 +21,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.fluids.FluidStack;
-import java.util.List;
-import javax.annotation.Nonnull;
 
 public class SteamTurbineCategory extends BaseRecipeCategory<SteamTurbineRecipe> {
     private final IDrawableStatic tankOverlay;

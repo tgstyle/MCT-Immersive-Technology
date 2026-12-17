@@ -3,17 +3,17 @@ package mctmods.immersivetechnology;
 import mctmods.immersivetechnology.core.config.ClientConfig;
 import mctmods.immersivetechnology.core.config.CommonConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
-import mctmods.immersivetechnology.core.proxy.ClientProxySupplier;
 import mctmods.immersivetechnology.core.proxy.CommonProxy;
 import mctmods.immersivetechnology.core.registration.BlockEntities;
 import mctmods.immersivetechnology.core.registration.ModFluids;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 import mctmods.immersivetechnology.core.util.ModBusHooks;
+import mctmods.immersivetechnology.core.util.Reference;
+import static mctmods.immersivetechnology.core.util.Reference.MODID;
 import mctmods.immersivetechnology.core.util.ToolGateHooks;
-import static mctmods.immersivetechnology.core.lib.Reference.MODID;
 
 import com.immersiveconvergence.api.fluid.FluidEntry;
+import com.immersiveconvergence.api.util.ICProxies;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -21,12 +21,13 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
 @SuppressWarnings("unused") @Mod(MODID) public class ImmersiveTechnology {
-    public static final CommonProxy proxy = ClientProxySupplier.forDist();
+    public static final CommonProxy proxy = FMLLoader.getDist().isClient() ? ICProxies.createClient(CommonProxy.class, "mctmods.immersivetechnology.core.proxy.ClientProxy") : new CommonProxy();
 
     public ImmersiveTechnology(ModContainer container, Dist dist, IEventBus modBus) {
         Reference.IT_LOGGER.info("IT Starting");

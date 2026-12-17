@@ -1,16 +1,16 @@
 package mctmods.immersivetechnology.core.network;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.core.util.Reference;
 import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import io.netty.buffer.ByteBuf;
+import javax.annotation.Nonnull;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import javax.annotation.Nonnull;
 
 @SuppressWarnings("unused") public record OSDSyncBlock(String key, int distance) implements CustomPacketPayload {
 

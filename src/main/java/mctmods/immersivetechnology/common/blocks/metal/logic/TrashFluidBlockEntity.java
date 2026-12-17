@@ -12,7 +12,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TrashFluidBlockEntity extends OSDCommonBlockEntity implements IFluidHandler {
+public class TrashFluidBlockEntity extends CommonOSDBlockEntity implements IFluidHandler {
     public TrashFluidBlockEntity(BlockPos pos, BlockState state) { super(BlockEntities.TRASH_FLUID.get(), pos, state); }
 
     @SuppressWarnings("unused") public IFluidHandler getFluidHandler(@Nullable Direction side) { return this; }

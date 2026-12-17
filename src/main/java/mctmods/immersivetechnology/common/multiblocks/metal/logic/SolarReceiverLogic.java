@@ -1,13 +1,8 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ISolarRecipe;
-import mctmods.immersivetechnology.core.lib.Reference;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.ITRecipeMiss;
-import mctmods.immersivetechnology.core.util.ItemOutputs;
-import mctmods.immersivetechnology.core.util.MultiblockLookup;
-import mctmods.immersivetechnology.core.util.SunTracking;
-import mctmods.immersivetechnology.core.util.SyncFlag;
+import mctmods.immersivetechnology.common.recipes.ISolarRecipe;
+import mctmods.immersivetechnology.common.util.SunTracking;
+import mctmods.immersivetechnology.core.util.Reference;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
 import static mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry.SOLAR_MAX_RANGE;
 import static mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry.SOLAR_MIN_RANGE;
@@ -18,6 +13,7 @@ import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
 import com.immersiveconvergence.api.crafting.ICCachedRecipeList;
 import com.immersiveconvergence.api.crafting.ICMultiblockRecipe;
+import com.immersiveconvergence.api.crafting.ICRecipeMiss;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
@@ -33,8 +29,12 @@ import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockOrientation;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.MultiblockLookup;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
+import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
@@ -163,12 +163,12 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         FluidActionResult res = ICFluidUtils.tryEmptyContainer(inputFilled, state.tanks.input(), Integer.MAX_VALUE, FluidAction.SIMULATE);
         if (!res.isSuccess()) { return false; }
         ItemStack inputEmpty = state.inventory.getStackInSlot(SLOT_INPUT_EMPTY);
-        if (ItemOutputs.overflows(inputEmpty, res.getResult())) { return false; }
+        if (ICItemUtils.overflows(inputEmpty, res.getResult())) { return false; }
         res = ICFluidUtils.tryEmptyContainer(inputFilled, state.tanks.input(), Integer.MAX_VALUE, FluidAction.EXECUTE);
         if (!res.isSuccess()) { return false; }
         inputFilled.shrink(1);
         if (inputFilled.isEmpty()) { state.inventory.setStackInSlot(SLOT_INPUT_FILLED, ItemStack.EMPTY); }
-        ItemOutputs.place(state.inventory, SLOT_INPUT_EMPTY, inputEmpty, res.getResult());
+        ICItemUtils.place(state.inventory, SLOT_INPUT_EMPTY, inputEmpty, res.getResult());
         return true;
     }
 
@@ -178,10 +178,10 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         ItemStack resultItem = ICFluidUtils.fillFluidContainer(state.tanks.output(), outputEmpty, state.inventory.getStackInSlot(SLOT_OUTPUT_FILLED), null);
         if (resultItem.isEmpty()) { return false; }
         ItemStack outputFilled = state.inventory.getStackInSlot(SLOT_OUTPUT_FILLED);
-        if (ItemOutputs.overflows(outputFilled, resultItem)) { return false; }
+        if (ICItemUtils.overflows(outputFilled, resultItem)) { return false; }
         outputEmpty.shrink(1);
         if (outputEmpty.isEmpty()) { state.inventory.setStackInSlot(SLOT_OUTPUT_EMPTY, ItemStack.EMPTY); }
-        ItemOutputs.place(state.inventory, SLOT_OUTPUT_FILLED, outputFilled, resultItem);
+        ICItemUtils.place(state.inventory, SLOT_OUTPUT_FILLED, outputFilled, resultItem);
         return true;
     }
 
@@ -333,7 +333,7 @@ public abstract class SolarReceiverLogic<R extends ICMultiblockRecipe & ISolarRe
         public R activeRecipe = null;
         private ResourceLocation activeRecipeId;
         private final BiFunction<Level, FluidStack, RecipeHolder<R>> holderGetter;
-        private final ITRecipeMiss miss = new ITRecipeMiss();
+        private final ICRecipeMiss miss = new ICRecipeMiss();
         private final ICCachedRecipeList<R>recipeList;
         public boolean isLoaded = false;
         public boolean registered;
