@@ -1,22 +1,17 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.DistillerRecipe;
+import mctmods.immersivetechnology.common.recipes.DistillerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.FluidContainers;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.ITRecipeMiss;
-import mctmods.immersivetechnology.core.util.ItemOutputs;
-import mctmods.immersivetechnology.core.util.ProcessUtils;
-import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
-import mctmods.immersivetechnology.core.util.SyncFlag;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.crafting.ICRecipeMiss;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
+import com.immersiveconvergence.api.energy.SyncEnergyStorage;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
@@ -35,9 +30,13 @@ import com.immersiveconvergence.api.multiblock.blocks.util.*;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachine;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
 import com.immersiveconvergence.api.multiblock.process.ProcessContext;
+import com.immersiveconvergence.api.multiblock.process.ProcessUtils;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
+import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
@@ -120,10 +119,10 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         }
         state.active = state.processor.tickServer(state, ctx.getLevel(), state.rsState.isEnabled(ctx));
         tryEnqueueProcess(state, ctx.getLevel().getRawLevel(), recipe);
-        FluidContainers.emptyBucket(state.tanks.input(), state.inventory, SLOT_INPUT_FILLED, SLOT_INPUT_EMPTY);
+        ICFluidUtils.emptyBucket(state.tanks.input(), state.inventory, SLOT_INPUT_FILLED, SLOT_INPUT_EMPTY);
         ICFluidUtils.fillFluidContainer(state.tanks.output(), SLOT_OUTPUT_EMPTY, SLOT_OUTPUT_FILLED, state.inventory);
         pumpOutputs(ctx);
-        ItemOutputs.eject(state.inventory, state.outputRef, SLOT_INPUT_EMPTY, SLOT_OUTPUT_FILLED, OUTPUT_SLOT);
+        ICItemUtils.eject(state.inventory, state.outputRef, SLOT_INPUT_EMPTY, SLOT_OUTPUT_FILLED, OUTPUT_SLOT);
         var queue = state.processor.getQueue();
         int newPercent = -1;
         if (!queue.isEmpty()) {
@@ -143,7 +142,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
         if (state.processor.getQueueSize() >= state.processor.getMaxQueueSize() || recipe == null || state.tanks.input().getFluid().getAmount() < recipe.input.getAmount()) { return; }
         FluidStack outputFluid = recipe.fluidOutput;
         if (outputFluid != null && !outputFluid.isEmpty() && state.tanks.output().getFluidAmount() + outputFluid.getAmount() > state.tanks.output().getCapacity()) { return; }
-        if (!recipe.itemOutput.isEmpty() && ItemOutputs.overflows(state.inventory.getStackInSlot(OUTPUT_SLOT), recipe.itemOutput)) { return; }
+        if (!recipe.itemOutput.isEmpty() && ICItemUtils.overflows(state.inventory.getStackInSlot(OUTPUT_SLOT), recipe.itemOutput)) { return; }
         state.processor.addProcessToQueue(new DistillerProcess(recipe), level, false);
     }
 
@@ -173,7 +172,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
 
     public static class State implements IDisplaySyncState, IProcessContext.ProcessContextInMachine<DistillerRecipe>, IDataReloadAware {
         public final BiFunction<Level, FluidStack, DistillerRecipe> recipeGetter = RecipeCache.cached(DistillerRecipe::findRecipe);
-        public final ITRecipeMiss misses = new ITRecipeMiss();
+        public final ICRecipeMiss misses = new ICRecipeMiss();
         public final RedstoneControl.RSState rsState = RedstoneControl.RSState.enabledByDefault();
         public final TankPair tanks;
         public final StoredCapability<IEnergyStorage> energyCap;
@@ -311,7 +310,7 @@ public class DistillerLogic implements IMultiblockLogic<DistillerLogic.State>, I
             DistillerRecipe recipe = getRecipe(level.getRawLevel());
             if (recipe == null) { return; }
             ProcessUtils.fillOutput(((DistillerLogic.State) context).getTanks().output(), recipe.fluidOutput);
-            if (!recipe.itemOutput.isEmpty() && level.getRawLevel().random.nextFloat() < recipe.chance) { ItemOutputs.merge(context.getInventory(), DistillerLogic.OUTPUT_SLOT, recipe.itemOutput.copy()); }
+            if (!recipe.itemOutput.isEmpty() && level.getRawLevel().random.nextFloat() < recipe.chance) { ICItemUtils.merge(context.getInventory(), DistillerLogic.OUTPUT_SLOT, recipe.itemOutput.copy()); }
         }
     }
 }

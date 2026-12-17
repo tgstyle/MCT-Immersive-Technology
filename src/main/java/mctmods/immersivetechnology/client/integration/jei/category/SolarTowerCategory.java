@@ -1,13 +1,15 @@
 package mctmods.immersivetechnology.client.integration.jei.category;
 
 import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.SolarTowerRecipe;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+import mctmods.immersivetechnology.core.util.Reference;
 import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import java.util.List;
+import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
@@ -20,9 +22,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.List;
-import javax.annotation.Nonnull;
 
 public class SolarTowerCategory extends BaseRecipeCategory<SolarTowerRecipe> {
 
@@ -56,13 +57,7 @@ public class SolarTowerCategory extends BaseRecipeCategory<SolarTowerRecipe> {
                 .toList();
 
         if (inputs.isEmpty()) {
-            ResourceLocation biodieselRl = ResourceLocation.fromNamespaceAndPath("immersiveengineering", "biodiesel");
-            var biodieselFluid = net.minecraftforge.registries.ForgeRegistries.FLUIDS.getValue(biodieselRl);
-            FluidStack dummy = new FluidStack(
-                    biodieselFluid != null && biodieselFluid != net.minecraft.world.level.material.Fluids.EMPTY ? biodieselFluid : net.minecraft.world.level.material.Fluids.LAVA,
-                    recipe.input.getAmount()
-            );
-            inputs = List.of(dummy);
+            inputs = List.of(new FluidStack(Fluids.LAVA, recipe.input.getAmount()));
         }
 
         JeiFluidSlots.fluidSlot(builder, RecipeIngredientRole.INPUT, 102, 21, inputs, tankCapacity, recipe.input.getAmount(), 16, 47);

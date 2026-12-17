@@ -1,12 +1,14 @@
 package mctmods.immersivetechnology.client.renderer;
 
-import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseHeaterBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseheaterBlockEntity;
 
-import com.immersiveconvergence.api.client.StandaloneModel;
 import com.immersiveconvergence.api.client.BaseBlockEntityRenderer;
 import com.immersiveconvergence.api.client.RenderUtils;
+import com.immersiveconvergence.api.client.StandaloneModel;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
+import javax.annotation.Nonnull;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -16,17 +18,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Quaternionf;
-import javax.annotation.Nonnull;
-import java.util.List;
 
-public class AdvancedCokeOvenBaseheaterRenderer extends BaseBlockEntityRenderer<AdvancedCokeOvenBaseHeaterBlockEntity> {
+public class AdvancedCokeOvenBaseheaterRenderer extends BaseBlockEntityRenderer<AdvancedCokeOvenBaseheaterBlockEntity> {
     private static final Quaternionf ROT_Y = new Quaternionf();
     private static final Quaternionf ROT_X = new Quaternionf();
     public static StandaloneModel FAN_MODEL;
 
     public AdvancedCokeOvenBaseheaterRenderer() {}
 
-    @Override public void render(@Nonnull AdvancedCokeOvenBaseHeaterBlockEntity tile, float partialTicks, @Nonnull PoseStack poseStack, @Nonnull MultiBufferSource buffer, int packedLight, int packedOverlay) {
+    @Override public void render(@Nonnull AdvancedCokeOvenBaseheaterBlockEntity tile, float partialTicks, @Nonnull PoseStack poseStack, @Nonnull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (tile.dummy || tile.getLevel() == null || FAN_MODEL == null) { return; }
         Level level = tile.getLevel();
         BlockPos pos = tile.getBlockPos();

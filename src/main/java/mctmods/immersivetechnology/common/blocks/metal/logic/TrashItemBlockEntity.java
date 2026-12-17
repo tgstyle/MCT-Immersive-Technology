@@ -20,7 +20,7 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TrashItemBlockEntity extends OSDCommonBlockEntity implements IItemHandlerModifiable, IArgMenuProvider<TrashItemBlockEntity>, Container {
+public class TrashItemBlockEntity extends CommonOSDBlockEntity implements IItemHandlerModifiable, IArgMenuProvider<TrashItemBlockEntity>, Container {
     public TrashItemBlockEntity(BlockPos pos, BlockState state) { super(BlockEntities.TRASH_ITEM.get(), pos, state); }
 
     @Override @Nonnull public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> capability, @Nullable Direction facing) {

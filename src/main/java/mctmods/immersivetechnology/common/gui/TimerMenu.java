@@ -1,8 +1,10 @@
 package mctmods.immersivetechnology.common.gui;
 
-import mctmods.immersivetechnology.common.blocks.connectors.logic.ConnectorTimerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.connectors.logic.TimerBlockEntity;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
+import java.util.Objects;
+import javax.annotation.Nonnull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -10,13 +12,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import javax.annotation.Nonnull;
-import java.util.Objects;
 
 public class TimerMenu extends BaseContainerMenu {
-    public ConnectorTimerBlockEntity tile;
+    public TimerBlockEntity tile;
 
-    public TimerMenu(MenuType<TimerMenu> type, int id, Inventory _inv, ConnectorTimerBlockEntity tile) {
+    public TimerMenu(MenuType<TimerMenu> type, int id, Inventory _inv, TimerBlockEntity tile) {
         super(blockCtx(type, id, tile));
         Objects.requireNonNull(_inv);
         this.tile = tile;
@@ -26,10 +26,10 @@ public class TimerMenu extends BaseContainerMenu {
         super(clientCtx(type, id));
         BlockPos pos = buffer.readBlockPos();
         Level level = inv.player.level();
-        this.tile = (ConnectorTimerBlockEntity) level.getBlockEntity(pos);
+        this.tile = (TimerBlockEntity) level.getBlockEntity(pos);
     }
 
-    public static TimerMenu makeServer(MenuType<TimerMenu> type, int id, Inventory inv, ConnectorTimerBlockEntity tile) { return new TimerMenu(type, id, inv, tile); }
+    public static TimerMenu makeServer(MenuType<TimerMenu> type, int id, Inventory inv, TimerBlockEntity tile) { return new TimerMenu(type, id, inv, tile); }
 
     public static TimerMenu makeClient(MenuType<TimerMenu> type, int id, Inventory inv, FriendlyByteBuf buffer) { return new TimerMenu(type, id, inv, buffer); }
 

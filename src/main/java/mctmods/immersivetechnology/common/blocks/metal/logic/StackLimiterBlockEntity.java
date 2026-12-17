@@ -1,0 +1,203 @@
+package mctmods.immersivetechnology.common.blocks.metal.logic;
+
+import static mctmods.immersivetechnology.common.blocks.metal.StackLimiterBlock.OPEN;
+import static mctmods.immersivetechnology.common.blocks.metal.StackLimiterBlock.ROTATION;
+import mctmods.immersivetechnology.common.gui.StackLimiterMenu;
+import mctmods.immersivetechnology.core.registration.BlockEntities;
+import mctmods.immersivetechnology.core.registration.MenuTypes;
+import mctmods.immersivetechnology.core.util.TranslationKey;
+
+import com.immersiveconvergence.api.block.IServerTickableBE;
+import com.immersiveconvergence.api.multiblock.util.CapabilityUtils;
+import javax.annotation.Nonnull;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+
+public class StackLimiterBlockEntity extends CommonValveBlockEntity implements IServerTickableBE, IItemHandler {
+    public record OutputItemHandler(StackLimiterBlockEntity be) implements IItemHandler {
+        @Override public int getSlots() { return be.getSource() != null ? be.getSource().getSlots() : 0; }
+
+        @Override @Nonnull public ItemStack getStackInSlot(int slot) { return be.getSource() != null ? be.getSource().getStackInSlot(slot) : ItemStack.EMPTY; }
+
+        @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) { return stack; }
+
+        @Override @Nonnull public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (be.level == null || be.level.isClientSide) { return ItemStack.EMPTY; }
+            if (be.busy) { return ItemStack.EMPTY; }
+            BlockState state = be.getBlockState();
+            if (!state.getValue(OPEN)) { return ItemStack.EMPTY; }
+            IItemHandler src = be.getSource();
+            if (src == null) { return ItemStack.EMPTY; }
+            int canAccept = amount;
+            canAccept = Math.min(be.timeAllowance(), canAccept);
+            canAccept = be.packetLimit > 0 ? Math.min(canAccept, be.packetLimit) : canAccept;
+            canAccept = be.scaleByRedstone(canAccept);
+            if (canAccept == 0) { return ItemStack.EMPTY; }
+            be.busy = true;
+            ItemStack extracted = src.extractItem(slot, canAccept, simulate);
+            be.busy = false;
+            if (!simulate && !extracted.isEmpty()) {
+                be.acceptedAmount += extracted.getCount();
+                be.packets++;
+            }
+            return extracted;
+        }
+
+        @Override public int getSlotLimit(int slot) { return be.getSource() != null ? be.getSource().getSlotLimit(slot) : 0; }
+
+        @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) { return false; }
+    }
+
+    public int rotation = 0;
+
+    public StackLimiterBlockEntity(BlockPos pos, BlockState state) { super(BlockEntities.VALVE_LIMITER.get(), pos, state, TranslationKey.OVERLAY_OSD_VALVE_LIMITER_NORMAL_FIRST_LINE, TranslationKey.OVERLAY_OSD_VALVE_LIMITER_SNEAKING_FIRST_LINE, TranslationKey.OVERLAY_OSD_VALVE_LIMITER_SNEAKING_SECOND_LINE, 2); }
+
+    @Override public void tickServer() { updateBase(); }
+
+    @Override public void onLoad() {
+        super.onLoad();
+        if (level == null || level.isClientSide) { return; }
+        efficientSetChanged();
+        for (Direction d : Direction.values()) { level.neighborChanged(worldPosition.relative(d), getBlockState().getBlock(), worldPosition); }
+        markContainingBlockForUpdate(null);
+        updateRedstoneState();
+        rotation = getBlockState().getValue(ROTATION);
+    }
+
+    @Override public void onNeighborBlockChange(BlockPos otherPos) {
+        super.onNeighborBlockChange(otherPos);
+        updateRedstoneState();
+    }
+
+    private LazyOptional<IItemHandler> myCapability = null;
+    private LazyOptional<IItemHandler> dummyCapability = null;
+
+    @Override public <T> @Nonnull LazyOptional<T> getCapability(@Nonnull Capability<T> capability, Direction facing) {
+        if (facing == null) { return super.getCapability(capability, null); }
+        BlockState state = getBlockState();
+        Direction blockFacing = state.getValue(BlockStateProperties.FACING);
+        if (capability == ForgeCapabilities.ITEM_HANDLER && facing.getAxis() == blockFacing.getAxis()) {
+            if (facing == blockFacing) {
+                if (myCapability == null || !myCapability.isPresent()) { myCapability = LazyOptional.of(() -> this); }
+                return myCapability.cast();
+            }
+            else if (facing == blockFacing.getOpposite()) {
+                if (dummyCapability == null || !dummyCapability.isPresent()) { dummyCapability = LazyOptional.of(() -> new OutputItemHandler(this)); }
+                return dummyCapability.cast();
+            }
+        }
+        return super.getCapability(capability, facing);
+    }
+
+    @Override public void invalidateCaps() {
+        super.invalidateCaps();
+        if (myCapability != null) { myCapability.invalidate(); myCapability = null; }
+        if (dummyCapability != null) { dummyCapability.invalidate(); dummyCapability = null; }
+    }
+
+    @Override public void setFacing(@Nonnull Direction facing) { super.setFacing(facing); }
+
+    @Override public int getSlots() {
+        IItemHandler dest = getDestination();
+        return dest != null ? dest.getSlots() : 0;
+    }
+
+    @Override public @Nonnull ItemStack getStackInSlot(int slot) {
+        IItemHandler dest = getDestination();
+        return dest != null ? dest.getStackInSlot(slot) : ItemStack.EMPTY;
+    }
+
+    boolean busy = false;
+
+    @Override @Nonnull public ItemStack insertItem(int slot, @Nonnull ItemStack stack, boolean simulate) {
+        if (level == null || level.isClientSide || busy || stack.isEmpty()) { return stack; }
+        BlockState state = getBlockState();
+        if (!state.getValue(OPEN)) { return stack; }
+        IItemHandler dest = getDestination();
+        if (dest == null) { return stack; }
+        int canAccept = stack.getCount();
+        canAccept = Math.min(timeAllowance(), canAccept);
+        canAccept = keepSize > 0 ? Math.min(Math.max(keepSize - getInventoryFill(dest, stack), 0), canAccept) : canAccept;
+        canAccept = packetLimit > 0 ? Math.min(canAccept, packetLimit) : canAccept;
+        canAccept = scaleByRedstone(canAccept);
+        if (canAccept == 0) { return stack; }
+        ItemStack insertStack = stack.copy();
+        insertStack.setCount(canAccept);
+        busy = true;
+        ItemStack remaining = dest.insertItem(slot, insertStack, simulate);
+        busy = false;
+        int inserted = canAccept - remaining.getCount();
+        if (!simulate) { acceptedAmount += inserted; packets++; }
+        ItemStack toReturn = stack.copy();
+        toReturn.setCount(stack.getCount() - inserted);
+        return toReturn;
+    }
+
+    public static int getInventoryFill(IItemHandler handler, ItemStack toInsert) {
+        int toReturn = 0;
+        for (int i = 0; i < handler.getSlots(); i++) {
+            ItemStack stored = handler.getStackInSlot(i);
+            if (!stored.isEmpty() && stored.is(toInsert.getItem())) { toReturn += stored.getCount(); }
+        }
+        return toReturn;
+    }
+
+    @Override public @Nonnull ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
+
+    @Override public int getSlotLimit(int slot) {
+        IItemHandler dest = getDestination();
+        return dest != null ? dest.getSlotLimit(slot) : 0;
+    }
+
+    @Override public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+        IItemHandler dest = getDestination();
+        return dest != null && dest.isItemValid(slot, stack);
+    }
+
+    public IItemHandler getDestination() {
+        if (level == null) { return null; }
+        BlockState state = getBlockState();
+        Direction blockFacing = state.getValue(BlockStateProperties.FACING);
+        return CapabilityUtils.neighbor(level, worldPosition, blockFacing.getOpposite(), ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
+    }
+
+    public IItemHandler getSource() {
+        if (level == null) { return null; }
+        BlockState state = getBlockState();
+        Direction blockFacing = state.getValue(BlockStateProperties.FACING);
+        return CapabilityUtils.neighbor(level, worldPosition, blockFacing, ForgeCapabilities.ITEM_HANDLER).resolve().orElse(null);
+    }
+
+    @Override public AbstractContainerMenu createMenu(int id, @Nonnull Inventory inv, @Nonnull Player player) { return StackLimiterMenu.makeServer(MenuTypes.VALVE_LIMITER.getType(), id, inv, this); }
+
+    @Override public @Nonnull Component getDisplayName() { return Component.translatable(TranslationKey.GUI_VALVE_LIMITER.location); }
+
+    @Override public void receiveMessageFromClient(CompoundTag nbt) {
+        packetLimit = nbt.getInt("packetLimit");
+        timeLimit = nbt.getInt("timeLimit");
+        keepSize = nbt.getInt("keepSize");
+        efficientSetChanged();
+    }
+
+    @Override public void readCustomNBT(CompoundTag nbt, boolean descPacket) {
+        super.readCustomNBT(nbt, descPacket);
+        rotation = nbt.getInt("rotation");
+    }
+
+    @Override public void writeCustomNBT(CompoundTag nbt, boolean descPacket) {
+        super.writeCustomNBT(nbt, descPacket);
+        nbt.putInt("rotation", rotation);
+    }
+}

@@ -1,11 +1,13 @@
 package mctmods.immersivetechnology.common.gui;
 
-import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateCreativeBlockEntity;
+import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateBlockEntity;
 
-import com.mojang.datafixers.util.Pair;
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.gui.MenuSyncData;
 import com.immersiveconvergence.api.gui.MenuSyncSerializers;
+import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import javax.annotation.Nonnull;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
@@ -14,14 +16,12 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.SlotItemHandler;
-import javax.annotation.Nonnull;
-import java.util.List;
 
 public class CrateMenu extends BaseContainerMenu {
     private final IItemHandlerModifiable handler;
-    private final CrateCreativeBlockEntity tile;
+    private final CrateBlockEntity tile;
 
-    public CrateMenu(MenuType<CrateMenu> type, int id, Inventory inv, CrateCreativeBlockEntity tile) {
+    public CrateMenu(MenuType<CrateMenu> type, int id, Inventory inv, CrateBlockEntity tile) {
         super(BaseContainerMenu.blockCtx(type, id, tile));
         this.handler = tile;
         this.tile = tile;
@@ -39,7 +39,7 @@ public class CrateMenu extends BaseContainerMenu {
         addPlayerSlots(inv);
     }
 
-    public static CrateMenu makeServer(MenuType<CrateMenu> type, int id, Inventory inv, CrateCreativeBlockEntity tile) { return new CrateMenu(type, id, inv, tile); }
+    public static CrateMenu makeServer(MenuType<CrateMenu> type, int id, Inventory inv, CrateBlockEntity tile) { return new CrateMenu(type, id, inv, tile); }
 
     public static CrateMenu makeClient(MenuType<CrateMenu> type, int id, Inventory inv) { return new CrateMenu(type, id, inv); }
 

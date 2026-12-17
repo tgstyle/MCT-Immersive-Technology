@@ -1,14 +1,12 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerSolidRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerSolidRecipe;
+import mctmods.immersivetechnology.common.util.Ignition;
 import mctmods.immersivetechnology.core.config.CommonConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.HeatUtils;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.Ignition;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.ImmersiveConvergence;
@@ -17,6 +15,7 @@ import com.immersiveconvergence.api.capability.HeatCapabilities;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
 import com.immersiveconvergence.api.capability.IHeatProvider;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.energy.HeatUtils;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
@@ -31,6 +30,7 @@ import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.*;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.RecipeCache;

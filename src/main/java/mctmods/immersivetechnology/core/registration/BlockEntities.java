@@ -1,9 +1,13 @@
 package mctmods.immersivetechnology.core.registration;
 
-import mctmods.immersivetechnology.common.blocks.connectors.logic.ConnectorTimerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.connectors.logic.TimerBlockEntity;
 import mctmods.immersivetechnology.common.blocks.metal.logic.*;
-import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateCreativeBlockEntity;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseheaterBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.FluidValveBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.LoadControllerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.StackLimiterBlockEntity;
+import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateBlockEntity;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.ICMods;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -18,14 +22,14 @@ import net.minecraftforge.registries.RegistryObject;
     private static final DeferredRegister<BlockEntityType<?>> REGISTER_CONTENT = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Reference.MODID);
 
 
-    public static final RegistryObject<BlockEntityType<AdvancedCokeOvenBaseHeaterBlockEntity>> ADVANCED_COKE_OVEN_BASEHEATER = REGISTER.register(
+    public static final RegistryObject<BlockEntityType<AdvancedCokeOvenBaseheaterBlockEntity>> ADVANCED_COKE_OVEN_BASEHEATER = REGISTER.register(
             "advanced_coke_oven_baseheater",
-            () -> BlockEntityType.Builder.of(AdvancedCokeOvenBaseHeaterBlockEntity::new, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get()).build(null)
+            () -> BlockEntityType.Builder.of(AdvancedCokeOvenBaseheaterBlockEntity::new, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get()).build(null)
     );
 
-    public static final RegistryObject<BlockEntityType<CrateCreativeBlockEntity>> CRATE_CREATIVE = REGISTER.register(
+    public static final RegistryObject<BlockEntityType<CrateBlockEntity>> CRATE_CREATIVE = REGISTER.register(
             "crate_creative",
-            () -> BlockEntityType.Builder.of(CrateCreativeBlockEntity::new, ModBlocks.Wooden.CRATE_CREATIVE.get()).build(null)
+            () -> BlockEntityType.Builder.of(CrateBlockEntity::new, ModBlocks.Wooden.CRATE_CREATIVE.get()).build(null)
     );
 
 
@@ -45,24 +49,24 @@ import net.minecraftforge.registries.RegistryObject;
             () -> BlockEntityType.Builder.of(TrashItemBlockEntity::new, ModBlocks.Metal.TRASH_ITEM.get()).build(null)
     );
 
-    public static final RegistryObject<BlockEntityType<ValveFluidBlockEntity>> VALVE_FLUID = REGISTER_CONTENT.register(
+    public static final RegistryObject<BlockEntityType<FluidValveBlockEntity>> VALVE_FLUID = REGISTER_CONTENT.register(
             "valve_fluid",
-            () -> BlockEntityType.Builder.of(ValveFluidBlockEntity::new, ModBlocks.Metal.VALVE_FLUID.get()).build(null)
+            () -> BlockEntityType.Builder.of(FluidValveBlockEntity::new, ModBlocks.Metal.VALVE_FLUID.get()).build(null)
     );
 
-    public static final RegistryObject<BlockEntityType<ValveLoadBlockEntity>> VALVE_LOAD = REGISTER_CONTENT.register(
+    public static final RegistryObject<BlockEntityType<LoadControllerBlockEntity>> VALVE_LOAD = REGISTER_CONTENT.register(
             "valve_load",
-            () -> BlockEntityType.Builder.of(ValveLoadBlockEntity::new, ModBlocks.Metal.VALVE_LOAD.get()).build(null)
+            () -> BlockEntityType.Builder.of(LoadControllerBlockEntity::new, ModBlocks.Metal.VALVE_LOAD.get()).build(null)
     );
 
-    public static final RegistryObject<BlockEntityType<ValveLimiterBlockEntity>> VALVE_LIMITER = REGISTER_CONTENT.register(
+    public static final RegistryObject<BlockEntityType<StackLimiterBlockEntity>> VALVE_LIMITER = REGISTER_CONTENT.register(
             "valve_limiter",
-            () -> BlockEntityType.Builder.of(ValveLimiterBlockEntity::new, ModBlocks.Metal.VALVE_LIMITER.get()).build(null)
+            () -> BlockEntityType.Builder.of(StackLimiterBlockEntity::new, ModBlocks.Metal.VALVE_LIMITER.get()).build(null)
     );
 
-    public static final RegistryObject<BlockEntityType<ConnectorTimerBlockEntity>> CONNECTOR_TIMER = REGISTER_IE.register(
+    public static final RegistryObject<BlockEntityType<TimerBlockEntity>> CONNECTOR_TIMER = REGISTER_IE.register(
             "connector_timer",
-            () -> BlockEntityType.Builder.of(ConnectorTimerBlockEntity::new, ModBlocks.Connector.CONNECTOR_TIMER.get()).build(null)
+            () -> BlockEntityType.Builder.of(TimerBlockEntity::new, ModBlocks.Connector.CONNECTOR_TIMER.get()).build(null)
     );
 
     public static void init(IEventBus event) {

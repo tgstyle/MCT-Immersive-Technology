@@ -1,0 +1,22 @@
+package mctmods.immersivetechnology.common.recipes.builder;
+
+import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
+
+import com.immersiveconvergence.api.crafting.ICFinishedRecipe;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.fluids.FluidStack;
+
+public class SolarTowerRecipeBuilder extends ICFinishedRecipe<SolarTowerRecipeBuilder> {
+    private SolarTowerRecipeBuilder() { super(SolarTowerRecipe.SERIALIZER.get()); }
+
+    public static SolarTowerRecipeBuilder builder() { return new SolarTowerRecipeBuilder(); }
+
+    public SolarTowerRecipeBuilder addInput(TagKey<Fluid> tag, int amount) { return addFluidTag("input", tag, amount); }
+
+    public SolarTowerRecipeBuilder addOutput(FluidStack output) { return addFluid("output", output); }
+
+    public SolarTowerRecipeBuilder addOutput(Fluid fluid, int amount) { return addOutput(new FluidStack(fluid, amount)); }
+
+    public SolarTowerRecipeBuilder setRequiredTemp(double temp) { return addWriter(json -> json.addProperty("requiredTemp", temp)); }
+}

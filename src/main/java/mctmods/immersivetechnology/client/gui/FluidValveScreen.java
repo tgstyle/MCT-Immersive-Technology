@@ -1,13 +1,14 @@
 package mctmods.immersivetechnology.client.gui;
 
-import mctmods.immersivetechnology.common.blocks.metal.logic.ValveCommonBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.CommonValveBlockEntity;
 import mctmods.immersivetechnology.common.gui.FluidValveMenu;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.network.PacketHandler;
+import mctmods.immersivetechnology.core.util.Reference;
 import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.client.gui.ICNumericTextFields;
 import com.immersiveconvergence.api.network.MessageTileSync;
+import javax.annotation.Nonnull;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -16,11 +17,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import javax.annotation.Nonnull;
 
 public class FluidValveScreen extends AbstractContainerScreen<FluidValveMenu> {
     private static final ResourceLocation TEXTURE = Reference.makeTextureLocation("valve");
-    private final ValveCommonBlockEntity tile;
+    private final CommonValveBlockEntity tile;
     private EditBox packetLimitField;
     private EditBox timeLimitField;
     private EditBox keepSizeField;
@@ -84,7 +84,7 @@ public class FluidValveScreen extends AbstractContainerScreen<FluidValveMenu> {
         message.putInt("packetLimit", pl);
         message.putInt("timeLimit", tl);
         message.putInt("keepSize", ks);
-        PacketHandler.sendToServer(new MessageTileSync(tile.getBlockPos(), message));
+        PacketHandler.CHANNEL.sendToServer(new MessageTileSync(tile.getBlockPos(), message));
         onClose();
     }
 

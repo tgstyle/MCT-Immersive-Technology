@@ -1,21 +1,21 @@
 package mctmods.immersivetechnology.core.registration;
 
-import mctmods.immersivetechnology.common.items.FormationTool;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.items.FormationToolItem;
+import mctmods.immersivetechnology.core.util.Reference;
 
-import com.immersiveconvergence.api.registration.ItemEntry;
 import com.immersiveconvergence.api.block.BaseItem;
+import com.immersiveconvergence.api.registration.ItemEntry;
+import java.util.HashMap;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import java.util.HashMap;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 public class ModItems {
     public static final DeferredRegister<Item> REGISTER = DeferredRegister.create(ForgeRegistries.ITEMS, Reference.MODID);
@@ -23,7 +23,7 @@ public class ModItems {
 
     public static HashMap<String, RegistryObject<? extends Item>> getItemRegistryMap() { return ITEM_REGISTRY_MAP; }
 
-    public static final ItemEntry<FormationTool> FORMATION_TOOL = register("formation_tool", FormationTool::new);
+    public static final ItemEntry<FormationToolItem> FORMATION_TOOL = register("formation_tool", FormationToolItem::new);
     public static final ItemEntry<BaseItem> SALT = simple();
 
     public static void initItems() { }

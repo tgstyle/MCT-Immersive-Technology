@@ -1,22 +1,17 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.ElectrolyticCrucibleBatteryRecipe;
+import mctmods.immersivetechnology.common.recipes.ElectrolyticCrucibleBatteryRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.ITRecipeMiss;
-import mctmods.immersivetechnology.core.util.ItemOutputs;
-import mctmods.immersivetechnology.core.util.ProcessUtils;
-import mctmods.immersivetechnology.core.util.RedstoneInput;
-import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
-import mctmods.immersivetechnology.core.util.SyncFlag;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
 import com.immersiveconvergence.api.crafting.ICFluidTagInput;
+import com.immersiveconvergence.api.crafting.ICRecipeMiss;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
+import com.immersiveconvergence.api.energy.SyncEnergyStorage;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
@@ -34,8 +29,13 @@ import com.immersiveconvergence.api.multiblock.blocks.util.*;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachine;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
 import com.immersiveconvergence.api.multiblock.process.ProcessContext;
+import com.immersiveconvergence.api.multiblock.process.ProcessUtils;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.RedstoneInput;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
+import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
@@ -115,7 +115,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
         state.active = state.processor.tickServer(state, ctx.getLevel(), RedstoneInput.unpowered(ctx, REDSTONE_POI));
         tryEnqueueProcess(state, ctx.getLevel().getRawLevel(), recipe);
         pumpOutputs(ctx);
-        ItemOutputs.eject(state.inventory, state.outputRef, 0);
+        ICItemUtils.eject(state.inventory, state.outputRef, 0);
         boolean percentsChanged = updateProcessPercents(state, ctx.getLevel().getRawLevel());
         int outputCapacity = state.tanks.output0.getCapacity();
         int newComparatorValue = outputCapacity > 0 ? (15 * state.tanks.output0.getFluidAmount()) / outputCapacity : 0;
@@ -177,7 +177,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
 
     public static class State implements IDisplaySyncState, IProcessContext.ProcessContextInMachine<ElectrolyticCrucibleBatteryRecipe>, IDataReloadAware {
         public final BiFunction<Level, FluidStack, ElectrolyticCrucibleBatteryRecipe> recipeGetter = RecipeCache.cached(ElectrolyticCrucibleBatteryRecipe::findRecipe);
-        public final ITRecipeMiss misses = new ITRecipeMiss();
+        public final ICRecipeMiss misses = new ICRecipeMiss();
         public final ElectrolyticCrucibleBatteryTanks tanks;
         public final StoredCapability<IEnergyStorage> energyCap;
         public final StoredCapability<IFluidHandler> inputCap;
@@ -353,7 +353,7 @@ public class ElectrolyticCrucibleBatteryLogic implements IMultiblockLogic<Electr
             ProcessUtils.fillOutput(tanks.output0(), recipe.fluidOutput0);
             ProcessUtils.fillOutput(tanks.output1(), recipe.fluidOutput1);
             ProcessUtils.fillOutput(tanks.output2(), recipe.fluidOutput2);
-            if (!recipe.itemOutput.isEmpty()) { ItemOutputs.merge(context.getInventory(), 0, recipe.itemOutput.copy()); }
+            if (!recipe.itemOutput.isEmpty()) { ICItemUtils.merge(context.getInventory(), 0, recipe.itemOutput.copy()); }
         }
     }
 }

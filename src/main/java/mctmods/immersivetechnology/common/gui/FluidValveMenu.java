@@ -1,8 +1,9 @@
 package mctmods.immersivetechnology.common.gui;
 
-import mctmods.immersivetechnology.common.blocks.metal.logic.ValveFluidBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.FluidValveBlockEntity;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
+import javax.annotation.Nonnull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -11,15 +12,14 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import javax.annotation.Nonnull;
 
 @SuppressWarnings("unused") public class FluidValveMenu extends BaseContainerMenu {
-    public ValveFluidBlockEntity tile;
+    public FluidValveBlockEntity tile;
     private int packetLimit;
     private int timeLimit;
     private int keepSize;
 
-    public FluidValveMenu(MenuType<FluidValveMenu> type, int id, Inventory inv, ValveFluidBlockEntity tile) {
+    public FluidValveMenu(MenuType<FluidValveMenu> type, int id, Inventory inv, FluidValveBlockEntity tile) {
         super(BaseContainerMenu.blockCtx(type, id, tile));
         this.tile = tile;
         addDataSlot(new DataSlot() { public int get() { return tile.packetLimit; } public void set(int v) { packetLimit = v; } });
@@ -30,13 +30,13 @@ import javax.annotation.Nonnull;
     public FluidValveMenu(MenuType<FluidValveMenu> type, int id, Inventory inv, FriendlyByteBuf buffer) {
         super(BaseContainerMenu.clientCtx(type, id));
         BlockPos pos = buffer.readBlockPos();
-        this.tile = (ValveFluidBlockEntity) inv.player.level().getBlockEntity(pos);
+        this.tile = (FluidValveBlockEntity) inv.player.level().getBlockEntity(pos);
         addDataSlot(new DataSlot() { public int get() { return 0; } public void set(int v) { packetLimit = v; } });
         addDataSlot(new DataSlot() { public int get() { return 0; } public void set(int v) { timeLimit = v; } });
         addDataSlot(new DataSlot() { public int get() { return 0; } public void set(int v) { keepSize = v; } });
     }
 
-    public static FluidValveMenu makeServer(MenuType<FluidValveMenu> type, int id, Inventory inv, ValveFluidBlockEntity tile) { return new FluidValveMenu(type, id, inv, tile); }
+    public static FluidValveMenu makeServer(MenuType<FluidValveMenu> type, int id, Inventory inv, FluidValveBlockEntity tile) { return new FluidValveMenu(type, id, inv, tile); }
 
     public static FluidValveMenu makeClient(MenuType<FluidValveMenu> type, int id, Inventory inv, FriendlyByteBuf buffer) { return new FluidValveMenu(type, id, inv, buffer); }
 

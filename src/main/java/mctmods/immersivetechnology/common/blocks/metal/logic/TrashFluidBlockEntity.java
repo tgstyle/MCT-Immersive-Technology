@@ -15,7 +15,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class TrashFluidBlockEntity extends OSDCommonBlockEntity implements IFluidHandler {
+public class TrashFluidBlockEntity extends CommonOSDBlockEntity implements IFluidHandler {
     private final LazyOptional<IFluidHandler> handler = LazyOptional.of(() -> this);
 
     public TrashFluidBlockEntity(BlockPos pos, BlockState state) { super(BlockEntities.TRASH_FLUID.get(), pos, state); }

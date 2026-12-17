@@ -1,19 +1,19 @@
 package mctmods.immersivetechnology.common.multiblocks.metal;
 
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.BoilerTankLogic;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.capability.HeatCapabilities;
 import com.immersiveconvergence.api.multiblock.FormationCandidate;
 import com.immersiveconvergence.api.multiblock.MachineTemplateMultiblock;
 import com.immersiveconvergence.api.multiblock.ShapeData;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Rotation;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
 
 public class BoilerTank extends MachineTemplateMultiblock {
     public static final BoilerTank INSTANCE = new BoilerTank();

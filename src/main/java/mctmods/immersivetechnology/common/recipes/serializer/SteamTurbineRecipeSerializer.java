@@ -1,0 +1,47 @@
+package mctmods.immersivetechnology.common.recipes.serializer;
+
+import mctmods.immersivetechnology.common.recipes.SteamTurbineRecipe;
+import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+
+import com.google.gson.JsonObject;
+import com.immersiveconvergence.api.crafting.ICFluidTagInput;
+import com.immersiveconvergence.api.crafting.ICRecipeSerializer;
+import com.immersiveconvergence.api.util.ICUtils;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.crafting.conditions.ICondition;
+import net.minecraftforge.fluids.FluidStack;
+
+public class SteamTurbineRecipeSerializer extends ICRecipeSerializer<SteamTurbineRecipe> {
+    @Override public ItemStack getIcon() { return MultiblockRegistry.STEAM_TURBINE.iconStack(); }
+
+    @Override public SteamTurbineRecipe readFromJson(ResourceLocation recipeId, JsonObject json, ICondition.IContext iContext) {
+        ICFluidTagInput input = ICFluidTagInput.deserialize(json.getAsJsonObject("input"));
+        FluidStack fluidOutput = ICUtils.optionalFluidStack(json, "output");
+        int time = GsonHelper.getAsInt(json, "time");
+        float torque = json.has("torque") ? GsonHelper.getAsFloat(json, "torque") : 1.0f;
+        return new SteamTurbineRecipe(recipeId, input, fluidOutput, time, torque);
+    }
+
+    @Override @Nullable public SteamTurbineRecipe fromNetwork(@Nonnull ResourceLocation recipeId, @Nonnull FriendlyByteBuf buffer) {
+        ICFluidTagInput input = ICFluidTagInput.read(buffer);
+        boolean hasOutput = buffer.readBoolean();
+        FluidStack fluidOutput = hasOutput ? buffer.readFluidStack() : null;
+        int time = buffer.readInt();
+        float torque = buffer.readFloat();
+        return new SteamTurbineRecipe(recipeId, input, fluidOutput, time, torque);
+    }
+
+    @Override public void toNetwork(@Nonnull FriendlyByteBuf buffer, SteamTurbineRecipe recipe) {
+        recipe.input.write(buffer);
+        boolean hasOutput = recipe.fluidOutput != null;
+        buffer.writeBoolean(hasOutput);
+        if (hasOutput) { buffer.writeFluidStack(recipe.fluidOutput); }
+        buffer.writeInt(recipe.getBaseTime());
+        buffer.writeFloat(recipe.torque);
+    }
+}

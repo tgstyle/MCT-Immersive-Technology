@@ -1,18 +1,15 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.BoilerTankRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerTankRecipe;
 import mctmods.immersivetechnology.core.config.CommonConfig;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
-import mctmods.immersivetechnology.core.util.FluidContainers;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.ITRecipeMiss;
-import mctmods.immersivetechnology.core.util.SyncFlag;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.api.capability.HeatCapabilities;
 import com.immersiveconvergence.api.capability.IHeatConsumer;
 import com.immersiveconvergence.api.capability.IHeatProvider;
+import com.immersiveconvergence.api.crafting.ICRecipeMiss;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
@@ -25,6 +22,8 @@ import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.*;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
@@ -104,7 +103,7 @@ public class BoilerTankLogic implements IMultiblockLogic<BoilerTankLogic.State>,
         }
         if (state.tanks.output().getFluidAmount() > 0 && ICFluidUtils.fillFluidContainer(state.tanks.output(), OUTPUT_SLOT_EMPTY, OUTPUT_SLOT_FILLED, state.inventory)) { update = true; }
         pumpOutputs(ctx);
-        if (FluidContainers.emptyBucket(state.tanks.input(), state.inventory, INPUT_SLOT_FILLED, INPUT_SLOT_EMPTY)) { update = true; }
+        if (ICFluidUtils.emptyBucket(state.tanks.input(), state.inventory, INPUT_SLOT_FILLED, INPUT_SLOT_EMPTY)) { update = true; }
         int newComparatorValue = state.workingHeatLevel > 0 ? (int) Math.min(15, (15 * state.heatLevel) / state.workingHeatLevel) : 0;
         if (ctx.updateComparatorOutputs(state.lastComparatorValue, newComparatorValue, COMPARATOR_POSITIONS)) { update = true; }
         state.lastComparatorValue = newComparatorValue;
@@ -154,7 +153,7 @@ public class BoilerTankLogic implements IMultiblockLogic<BoilerTankLogic.State>,
 
     public static class State implements IDisplaySyncState, IDataReloadAware {
         public final BiFunction<Level, FluidStack, BoilerTankRecipe> recipeGetter = RecipeCache.cached(BoilerTankRecipe::findRecipe);
-        public final ITRecipeMiss misses = new ITRecipeMiss();
+        public final ICRecipeMiss misses = new ICRecipeMiss();
         public final TankPair tanks;
         public final StoredCapability<IFluidHandler> inputCap;
         public final StoredCapability<IFluidHandler> outputCap;

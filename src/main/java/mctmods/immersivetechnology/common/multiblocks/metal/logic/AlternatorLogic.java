@@ -1,18 +1,17 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
-import mctmods.immersivetechnology.core.util.SyncFlag;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyConsumer;
 import com.immersiveconvergence.api.capability.IMechanicalEnergyProvider;
 import com.immersiveconvergence.api.capability.MechanicalCapabilities;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.energy.EnergyPush;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
+import com.immersiveconvergence.api.energy.SyncEnergyStorage;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
@@ -27,12 +26,11 @@ import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ICMth;
-import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -120,35 +118,9 @@ public class AlternatorLogic implements IMultiblockLogic<AlternatorLogic.State>,
         double powerFactor = Math.max(0.0D, ServerConfig.alternatorPowerFactor);
         int generatedThisTick = (int) Math.round(ratio * state.torqueMultiplier * ServerConfig.alternatorMaxOutput * powerFactor);
         List<IEnergyStorage> connected = new ArrayList<>();
-        addConnectedHandlers(connected, ctx, level, ENERGY_LEFT_POIS, ENERGY_LEFT_FACING);
-        addConnectedHandlers(connected, ctx, level, ENERGY_RIGHT_POIS, ENERGY_RIGHT_FACING);
-        state.energy.receiveEnergy(connected.isEmpty() ? generatedThisTick : generatedThisTick - distributeFluxProper(connected, generatedThisTick), false);
-    }
-
-    private static int distributeFluxProper(List<IEnergyStorage> storages, int amount) {
-        List<Pair<IEnergyStorage, Integer>> pairs = storages.stream()
-                .filter(Objects::nonNull)
-                .map(storage -> Pair.of(storage, storage.receiveEnergy(amount, true)))
-                .sorted(Comparator.comparingInt(Pair::getSecond))
-                .toList();
-        int remaining = amount;
-        int remainingOutputs = pairs.size();
-        for (Pair<IEnergyStorage, Integer> pair : pairs) {
-            if (remaining <= 0) { break; }
-            int possibleOutput = (int) Math.ceil((double) remaining / remainingOutputs);
-            remaining -= pair.getFirst().receiveEnergy(possibleOutput, false);
-            remainingOutputs--;
-        }
-        return amount - remaining;
-    }
-
-    private static void addConnectedHandlers(List<IEnergyStorage> connected, IMultiblockContext<State> ctx, Level level, List<BlockPos> pois, RelativeBlockFace facing) {
-        for (BlockPos pos : pois) {
-            Direction side = ctx.getLevel().toAbsolute(facing);
-            if (side == null) { continue; }
-            BlockEntity adjacent = level.getBlockEntity(ctx.getLevel().toAbsolute(pos).relative(side));
-            if (adjacent != null) { adjacent.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).ifPresent(connected::add); }
-        }
+        EnergyPush.addConnectedHandlers(connected, ctx, level, ENERGY_LEFT_POIS, ENERGY_LEFT_FACING);
+        EnergyPush.addConnectedHandlers(connected, ctx, level, ENERGY_RIGHT_POIS, ENERGY_RIGHT_FACING);
+        state.energy.receiveEnergy(connected.isEmpty() ? generatedThisTick : generatedThisTick - EnergyPush.distributeFluxProper(connected, generatedThisTick), false);
     }
 
     @Override public <T> LazyOptional<T> getCapability(IMultiblockContext<State> ctx, CapabilityPosition position, Capability<T> cap) {

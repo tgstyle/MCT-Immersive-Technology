@@ -1,13 +1,22 @@
 package mctmods.immersivetechnology.core.registration;
 
-import mctmods.immersivetechnology.core.lib.Reference;
-import static mctmods.immersivetechnology.core.lib.Reference.rl;
+import mctmods.immersivetechnology.core.util.Reference;
+import static mctmods.immersivetechnology.core.util.Reference.rl;
 
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.fluid.FluidEntry;
 import com.immersiveconvergence.api.fluid.FluidRegisters;
 import com.immersiveconvergence.api.fluid.ICPipes;
 import com.immersiveconvergence.api.registration.BlockEntry;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -19,15 +28,6 @@ import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 public class ModFluids {
     public static final DeferredRegister<Fluid> REGISTER = DeferredRegister.create(ForgeRegistries.FLUIDS, Reference.MODID);

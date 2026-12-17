@@ -2,22 +2,22 @@ package mctmods.immersivetechnology.client.gui;
 
 import mctmods.immersivetechnology.common.gui.MeltingCrucibleMenu;
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.MeltingCrucibleLogic;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.MeltingRecipe;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
 import com.immersiveconvergence.api.client.gui.GuiEnergyArea;
 import com.immersiveconvergence.api.client.gui.GuiFluidArea;
 import com.immersiveconvergence.api.client.gui.GuiInfoArea;
+import java.util.List;
+import java.util.function.Consumer;
+import javax.annotation.Nonnull;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.List;
-import java.util.function.Consumer;
-import javax.annotation.Nonnull;
 
 public class MeltingCrucibleScreen extends BaseContainerScreen<MeltingCrucibleMenu> {
     private static final ResourceLocation TEXTURE = Reference.makeTextureLocation("melting_crucible");
@@ -37,7 +37,7 @@ public class MeltingCrucibleScreen extends BaseContainerScreen<MeltingCrucibleMe
         FluidStack fs = menu.inputTank.getFluid();
         if (fs.getAmount() <= 0) { return workingHeat; }
         assert minecraft != null;
-        MeltingRecipe recipe = MeltingRecipe.findRecipe(minecraft.level, fs);
+        MeltingCrucibleRecipe recipe = MeltingCrucibleRecipe.findRecipe(minecraft.level, fs);
         if (recipe == null) { return workingHeat; }
         return recipe.requiredTemp;
     }

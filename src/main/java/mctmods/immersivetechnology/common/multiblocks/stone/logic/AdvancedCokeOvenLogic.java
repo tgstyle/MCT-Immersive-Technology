@@ -1,20 +1,16 @@
 package mctmods.immersivetechnology.common.multiblocks.stone.logic;
 
-import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseHeaterBlockEntity;
-import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeOvenRecipe;
+import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseheaterBlockEntity;
+import mctmods.immersivetechnology.common.recipes.AdvancedCokeOvenRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.ITRecipeMiss;
-import mctmods.immersivetechnology.core.util.ItemOutputs;
-import mctmods.immersivetechnology.core.util.SyncFlag;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
-import com.immersiveconvergence.core.registration.ICParticles;
 import com.immersiveconvergence.api.crafting.ICCokeOvenRecipe;
+import com.immersiveconvergence.api.crafting.ICRecipeMiss;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.BurnProcessHandler;
@@ -39,14 +35,18 @@ import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachin
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
 import com.immersiveconvergence.api.multiblock.process.ProcessContext;
 import com.immersiveconvergence.api.multiblock.util.CapabilityReference;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
+import com.immersiveconvergence.api.util.ICItemUtils;
 import com.immersiveconvergence.api.util.ICUtils;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiBlockInventoryUtils;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
 import com.immersiveconvergence.api.util.RecipeCache;
 import com.immersiveconvergence.api.util.SlotRangeItemHandler;
+import com.immersiveconvergence.core.registration.ICParticles;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
@@ -72,8 +72,8 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
@@ -118,7 +118,7 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
         state.active = !state.processor.getQueue().isEmpty();
         ICFluidUtils.fillFluidContainer(state.tanks.output, SLOT_EMPTY_CONTAINER, SLOT_FILLED_CONTAINER, state.inventory);
         pumpOutputs(ctx);
-        ItemOutputs.eject(state.inventory, state.outputRef, SLOT_OUTPUT, SLOT_FILLED_CONTAINER);
+        ICItemUtils.eject(state.inventory, state.outputRef, SLOT_OUTPUT, SLOT_FILLED_CONTAINER);
         var queue = state.processor.getQueue();
         int newComparatorValue = 0;
         int newPercent = -1;
@@ -142,7 +142,7 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
 
     private static void tryEnqueueProcess(State state, Level level, @Nullable AdvancedCokeOvenRecipe recipe) {
         if (recipe == null || state.processor.getQueueSize() >= state.processor.getMaxQueueSize()) { return; }
-        if (state.inventory.getStackInSlot(SLOT_INPUT).getCount() < recipe.input.getCount() || ItemOutputs.overflows(state.inventory.getStackInSlot(SLOT_OUTPUT), recipe.itemOutput.get())) { return; }
+        if (state.inventory.getStackInSlot(SLOT_INPUT).getCount() < recipe.input.getCount() || ICItemUtils.overflows(state.inventory.getStackInSlot(SLOT_OUTPUT), recipe.itemOutput.get())) { return; }
         if (state.tanks.output.getFluidAmount() + recipe.creosoteOutput > state.tanks.output.getCapacity()) { return; }
         ItemStack input = state.inventory.getStackInSlot(SLOT_INPUT);
         if (state.processor.addProcessToQueue(new AdvancedCokeOvenProcess(recipe), level, false)) { state.inventory.setStackInSlot(SLOT_INPUT, input.copyWithCount(input.getCount() - recipe.input.getCount())); }
@@ -172,7 +172,7 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
         public static final int REMAINING_PROCESS_TIME = 1;
         public static final int NUM_SLOTS = 2;
         public final BiFunction<Level, ItemStack, AdvancedCokeOvenRecipe> recipeGetter = RecipeCache.cached(AdvancedCokeOvenRecipe::findRecipe);
-        public final ITRecipeMiss misses = new ITRecipeMiss();
+        public final ICRecipeMiss misses = new ICRecipeMiss();
         public final RedstoneControl.RSState rsState = RedstoneControl.RSState.enabledByDefault();
         public boolean active;
         public final AdvancedCokeOvenTank tanks;
@@ -280,7 +280,7 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
             return (ServerConfig.advancedCokeOvenSpeedBase + heaters * ServerConfig.advancedCokeOvenBaseheaterSpeedIncrease) * (1 + heaters * (ServerConfig.advancedCokeOvenBaseheaterSpeedMultiplier - 1));
         }
 
-        private static int activeHeater(IMultiblockLevel level, BlockPos poi) { return level.getRawLevel().getBlockEntity(level.toAbsolute(poi)) instanceof AdvancedCokeOvenBaseHeaterBlockEntity heater && heater.doSpeedup() ? 1 : 0; }
+        private static int activeHeater(IMultiblockLevel level, BlockPos poi) { return level.getRawLevel().getBlockEntity(level.toAbsolute(poi)) instanceof AdvancedCokeOvenBaseheaterBlockEntity heater && heater.doSpeedup() ? 1 : 0; }
     }
 
     public record AdvancedCokeOvenTank(MarkableFluidTank output) {
@@ -355,7 +355,7 @@ public class AdvancedCokeOvenLogic implements IMultiblockLogic<AdvancedCokeOvenL
         @Override protected void processFinish(ProcessContext.ProcessContextInMachine<AdvancedCokeOvenRecipe> context, IMultiblockLevel level) {
             AdvancedCokeOvenRecipe recipe = getRecipe(level.getRawLevel());
             if (recipe == null) { return; }
-            ItemOutputs.merge(context.getInventory(), AdvancedCokeOvenLogic.SLOT_OUTPUT, recipe.itemOutput.get().copy());
+            ICItemUtils.merge(context.getInventory(), AdvancedCokeOvenLogic.SLOT_OUTPUT, recipe.itemOutput.get().copy());
             context.getInternalTanks()[0].fill(new FluidStack(ICCokeOvenRecipe.creosote(), recipe.creosoteOutput), FluidAction.EXECUTE);
         }
 

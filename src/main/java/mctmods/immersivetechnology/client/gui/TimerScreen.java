@@ -1,19 +1,20 @@
 package mctmods.immersivetechnology.client.gui;
 
-import mctmods.immersivetechnology.common.blocks.connectors.logic.ConnectorTimerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.connectors.logic.TimerBlockEntity;
 import mctmods.immersivetechnology.common.gui.TimerMenu;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.network.PacketHandler;
+import mctmods.immersivetechnology.core.util.Reference;
 
+import com.immersiveconvergence.api.block.Enums.IOSideConfig;
 import com.immersiveconvergence.api.client.gui.BooleanButton;
-import com.immersiveconvergence.client.util.ICClientEffects;
 import com.immersiveconvergence.api.client.gui.StateButton;
 import com.immersiveconvergence.api.network.MessageTileSync;
-import com.immersiveconvergence.api.block.Enums.IOSideConfig;
+import com.immersiveconvergence.client.util.ICClientEffects;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import javax.annotation.Nonnull;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -23,12 +24,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
-import javax.annotation.Nonnull;
 
 public class TimerScreen extends AbstractContainerScreen<TimerMenu> {
     private static final ResourceLocation TEXTURE = Reference.makeTextureLocation("timer");
     private static final ResourceLocation CONFIG_TEXTURE = Reference.makeTextureLocation("immersiveengineering", "redstone_configuration");
-    private final ConnectorTimerBlockEntity tile;
+    private final TimerBlockEntity tile;
     private StateButton<IOSideConfig> buttonInOut;
     private BooleanButton[] colorButtons;
 
@@ -65,13 +65,13 @@ public class TimerScreen extends AbstractContainerScreen<TimerMenu> {
     private void changeTarget(int increment) {
         CompoundTag message = new CompoundTag();
         message.putInt("increment", increment);
-        PacketHandler.sendToServer(new MessageTileSync(tile.getBlockPos(), message));
+        PacketHandler.CHANNEL.sendToServer(new MessageTileSync(tile.getBlockPos(), message));
     }
 
     private void sendConfig(String key, int value) {
         CompoundTag message = new CompoundTag();
         message.putInt(key, value);
-        PacketHandler.sendToServer(new MessageTileSync(tile.getBlockPos(), message));
+        PacketHandler.CHANNEL.sendToServer(new MessageTileSync(tile.getBlockPos(), message));
 
         if ("ioMode".equals(key)) { tile.setIoMode(value); }
         else if ("redstoneChannel".equals(key)) { tile.redstoneChannel = DyeColor.byId(value); }

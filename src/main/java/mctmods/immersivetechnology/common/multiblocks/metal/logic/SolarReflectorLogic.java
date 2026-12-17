@@ -2,9 +2,8 @@ package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.core.config.ClientConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
+import mctmods.immersivetechnology.core.util.Reference;
 import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
 
 import com.immersiveconvergence.ImmersiveConvergence;
@@ -21,6 +20,8 @@ import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockLogic;
 import com.immersiveconvergence.api.multiblock.blocks.util.CapabilityPosition;
 import com.immersiveconvergence.api.multiblock.blocks.util.MultiblockOrientation;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.MultiblockLookup;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -218,7 +219,7 @@ public class SolarReflectorLogic implements IMultiblockLogic<SolarReflectorLogic
         if (state.loadTicks > 20 && state.reAttachOnLoad && !level.isClientSide) {
             state.reAttachOnLoad = false;
             if (level.isLoaded(state.towerCollectorPosition)) {
-                if (SolarCollectorLogic.stateAt(level, state.towerCollectorPosition) instanceof SolarCollectorLogic.CollectorState<?> collector && collector.registered) { state.setTowerCollectorPosition(state.towerCollectorPosition); }
+                if (MultiblockLookup.stateAt(level, state.towerCollectorPosition) instanceof SolarCollectorLogic.CollectorState<?> collector && collector.registered) { state.setTowerCollectorPosition(state.towerCollectorPosition); }
                 else {
                     state.isMirrorTaken = false;
                     state.towerCollectorPosition = state.poiPos;

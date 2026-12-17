@@ -1,11 +1,11 @@
 package mctmods.immersivetechnology.core.registration;
 
-import mctmods.immersivetechnology.common.blocks.connectors.logic.ConnectorTimerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.connectors.logic.TimerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.FluidValveBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.LoadControllerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.StackLimiterBlockEntity;
 import mctmods.immersivetechnology.common.blocks.metal.logic.TrashItemBlockEntity;
-import mctmods.immersivetechnology.common.blocks.metal.logic.ValveFluidBlockEntity;
-import mctmods.immersivetechnology.common.blocks.metal.logic.ValveLimiterBlockEntity;
-import mctmods.immersivetechnology.common.blocks.metal.logic.ValveLoadBlockEntity;
-import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateCreativeBlockEntity;
+import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateBlockEntity;
 import mctmods.immersivetechnology.common.gui.AdvancedCokeOvenMenu;
 import mctmods.immersivetechnology.common.gui.BoilerLiquidMenu;
 import mctmods.immersivetechnology.common.gui.BoilerSolidMenu;
@@ -25,15 +25,12 @@ import mctmods.immersivetechnology.common.multiblocks.stone.logic.AdvancedCokeOv
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.gui.ArgContainer;
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
-import com.immersiveconvergence.api.multiblock.blocks.env.IMultiblockContext;
+import com.immersiveconvergence.api.gui.MultiblockContainer;
 import com.immersiveconvergence.api.multiblock.blocks.logic.IMultiblockState;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
-import java.util.function.Supplier;
 
 public class MenuTypes {
     public static final DeferredRegister<MenuType<?>> REGISTER = DeferredRegister.create(ForgeRegistries.MENU_TYPES, "immersivetechnology");
@@ -47,12 +44,12 @@ public class MenuTypes {
     public static final MultiblockContainer<MeltingCrucibleLogic.State, MeltingCrucibleMenu> MELTING_CRUCIBLE_MENU = registerMultiblock("gui_melting_crucible", MeltingCrucibleMenu::makeServer, (type, id, inv, buffer) -> MeltingCrucibleMenu.makeClient(type, id, inv));
     public static final MultiblockContainer<SolarMelterLogic.State, SolarMenu> SOLAR_MELTER_MENU = registerMultiblock("gui_solar_melter", SolarMenu::makeServer, (type, id, inv, buffer) -> SolarMenu.makeClient(type, id, inv));
     public static final MultiblockContainer<SolarTowerLogic.State, SolarMenu> SOLAR_TOWER_MENU = registerMultiblock("gui_solar_tower", SolarMenu::makeServer, (type, id, inv, buffer) -> SolarMenu.makeClient(type, id, inv));
-    public static final ArgContainer<CrateCreativeBlockEntity, CrateMenu> CRATE_CREATIVE = registerArg("crate_creative", CrateMenu::makeServer, (type, id, inv, buffer) -> CrateMenu.makeClient(type, id, inv));
+    public static final ArgContainer<CrateBlockEntity, CrateMenu> CRATE_CREATIVE = registerArg("crate_creative", CrateMenu::makeServer, (type, id, inv, buffer) -> CrateMenu.makeClient(type, id, inv));
     public static final ArgContainer<TrashItemBlockEntity, TrashItemMenu> TRASH_ITEM = registerArg("trash_item", TrashItemMenu::makeServer, (type, id, inv, buffer) -> TrashItemMenu.makeClient(type, id, inv));
-    public static final ArgContainer<ValveFluidBlockEntity, FluidValveMenu> VALVE_FLUID = ArgContainer.register(REGISTER_CONTENT, "valve_fluid", FluidValveMenu::makeServer, FluidValveMenu::makeClient);
-    public static final ArgContainer<ValveLoadBlockEntity, LoadControllerMenu> VALVE_LOAD = ArgContainer.register(REGISTER_CONTENT, "valve_load", LoadControllerMenu::makeServer, LoadControllerMenu::makeClient);
-    public static final ArgContainer<ValveLimiterBlockEntity, StackLimiterMenu> VALVE_LIMITER = ArgContainer.register(REGISTER_CONTENT, "valve_limiter", StackLimiterMenu::makeServer, StackLimiterMenu::makeClient);
-    public static final ArgContainer<ConnectorTimerBlockEntity, TimerMenu> CONNECTOR_TIMER = ArgContainer.register(REGISTER_IE, "connector_timer", TimerMenu::makeServer, TimerMenu::makeClient);
+    public static final ArgContainer<FluidValveBlockEntity, FluidValveMenu> VALVE_FLUID = ArgContainer.register(REGISTER_CONTENT, "valve_fluid", FluidValveMenu::makeServer, FluidValveMenu::makeClient);
+    public static final ArgContainer<LoadControllerBlockEntity, LoadControllerMenu> VALVE_LOAD = ArgContainer.register(REGISTER_CONTENT, "valve_load", LoadControllerMenu::makeServer, LoadControllerMenu::makeClient);
+    public static final ArgContainer<StackLimiterBlockEntity, StackLimiterMenu> VALVE_LIMITER = ArgContainer.register(REGISTER_CONTENT, "valve_limiter", StackLimiterMenu::makeServer, StackLimiterMenu::makeClient);
+    public static final ArgContainer<TimerBlockEntity, TimerMenu> CONNECTOR_TIMER = ArgContainer.register(REGISTER_IE, "connector_timer", TimerMenu::makeServer, TimerMenu::makeClient);
 
     public static void init(IEventBus event) {
         REGISTER.register(event);
@@ -63,10 +60,4 @@ public class MenuTypes {
     public static <T, C extends BaseContainerMenu> ArgContainer<T, C> registerArg(String name, ArgContainer.IArgContainerConstructor<T, C> container, ArgContainer.IClientContainerConstructor<C> client) { return ArgContainer.register(REGISTER, name, container, client); }
 
     public static <S extends IMultiblockState, C extends BaseContainerMenu> MultiblockContainer<S, C> registerMultiblock(String name, ArgContainer.IArgContainerConstructor<BaseContainerMenu.MultiblockMenuContext<S>, C> container, ArgContainer.IClientContainerConstructor<C> client) { return new MultiblockContainer<>(ArgContainer.registerType(REGISTER, name, client), container); }
-
-    public static class MultiblockContainer<S extends IMultiblockState, C extends BaseContainerMenu> extends ArgContainer<BaseContainerMenu.MultiblockMenuContext<S>, C> {
-        private MultiblockContainer(Supplier<MenuType<C>> type, ArgContainer.IArgContainerConstructor<BaseContainerMenu.MultiblockMenuContext<S>, C> factory) { super(type, factory); }
-
-        public MenuProvider provide(IMultiblockContext<S> ctx, BlockPos relativeClicked) { return this.provide(new BaseContainerMenu.MultiblockMenuContext<>(ctx, ctx.getLevel().toAbsolute(relativeClicked))); }
-    }
 }

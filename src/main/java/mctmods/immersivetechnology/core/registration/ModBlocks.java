@@ -1,19 +1,30 @@
 package mctmods.immersivetechnology.core.registration;
 
-import mctmods.immersivetechnology.common.blocks.connectors.ConnectorTimerBlock;
-import mctmods.immersivetechnology.common.blocks.connectors.logic.ConnectorTimerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.connectors.TimerBlock;
+import mctmods.immersivetechnology.common.blocks.connectors.logic.TimerBlockEntity;
 import mctmods.immersivetechnology.common.blocks.metal.*;
+import mctmods.immersivetechnology.common.blocks.metal.AdvancedCokeOvenBaseheaterBlock;
+import mctmods.immersivetechnology.common.blocks.metal.FluidValveBlock;
+import mctmods.immersivetechnology.common.blocks.metal.LoadControllerBlock;
+import mctmods.immersivetechnology.common.blocks.metal.StackLimiterBlock;
 import mctmods.immersivetechnology.common.blocks.metal.logic.*;
+import mctmods.immersivetechnology.common.blocks.metal.logic.AdvancedCokeOvenBaseheaterBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.FluidValveBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.LoadControllerBlockEntity;
+import mctmods.immersivetechnology.common.blocks.metal.logic.StackLimiterBlockEntity;
 import mctmods.immersivetechnology.common.blocks.stone.ReinforcedCokeBrickBlock;
-import mctmods.immersivetechnology.common.blocks.stone.slab.SlabReinforcedCokeBrick;
-import mctmods.immersivetechnology.common.blocks.wooden.CrateCreativeBlock;
-import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateCreativeBlockEntity;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.blocks.stone.slab.ReinforcedCokeBrickSlabBlock;
+import mctmods.immersivetechnology.common.blocks.wooden.CrateBlock;
+import mctmods.immersivetechnology.common.blocks.wooden.logic.CrateBlockEntity;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.block.ModBlockItem;
 import com.immersiveconvergence.api.block.ModWallBlock;
 import com.immersiveconvergence.api.block.StairsBlock;
+import java.util.*;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -25,9 +36,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import java.util.*;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 public class ModBlocks {
     public static final DeferredRegister<Block> REGISTER = DeferredRegister.create(ForgeRegistries.BLOCKS, Reference.MODID);
@@ -42,20 +50,20 @@ public class ModBlocks {
     public static final Supplier<BlockBehaviour.Properties> METAL_PROPERTIES_NO_OCCLUSION = () -> METAL_PROPERTIES_NO_OVERLAY.get().noOcclusion().forceSolidOn().dynamicShape();
 
     public static final class Metal {
-        public static BlockEntry<AdvancedCokeOvenBaseHeaterBlock> ADVANCED_COKE_OVEN_BASEHEATER;
+        public static BlockEntry<AdvancedCokeOvenBaseheaterBlock> ADVANCED_COKE_OVEN_BASEHEATER;
         public static BlockEntry<TechnologyEngineeringBlock> TECHNOLOGY_ENGINEERING;
         public static BlockEntry<TrashEnergyBlock> TRASH_ENERGY;
         public static BlockEntry<TrashFluidBlock> TRASH_FLUID;
         public static BlockEntry<TrashItemBlock> TRASH_ITEM;
-        public static BlockEntry<ValveFluidBlock> VALVE_FLUID;
-        public static BlockEntry<ValveLoadBlock> VALVE_LOAD;
-        public static BlockEntry<ValveLimiterBlock> VALVE_LIMITER;
+        public static BlockEntry<FluidValveBlock> VALVE_FLUID;
+        public static BlockEntry<LoadControllerBlock> VALVE_LOAD;
+        public static BlockEntry<StackLimiterBlock> VALVE_LIMITER;
 
         private static void init() {
             ADVANCED_COKE_OVEN_BASEHEATER = new BlockEntry<>(
                     "advanced_coke_oven_baseheater",
                     METAL_PROPERTIES_NO_OCCLUSION,
-                    p -> new AdvancedCokeOvenBaseHeaterBlock(AdvancedCokeOvenBaseHeaterBlockEntity::new, p)
+                    p -> new AdvancedCokeOvenBaseheaterBlock(AdvancedCokeOvenBaseheaterBlockEntity::new, p)
             );
 
             TECHNOLOGY_ENGINEERING = new BlockEntry<>(
@@ -87,32 +95,32 @@ public class ModBlocks {
             VALVE_FLUID = new BlockEntry<>(
                     "valve_fluid",
                     METAL_PROPERTIES_NO_OCCLUSION,
-                    p -> new ValveFluidBlock(ValveFluidBlockEntity::new, p)
+                    p -> new FluidValveBlock(FluidValveBlockEntity::new, p)
             );
 
             VALVE_LOAD = new BlockEntry<>(
                     "valve_load",
                     METAL_PROPERTIES_NO_OCCLUSION,
-                    p -> new ValveLoadBlock(ValveLoadBlockEntity::new, p)
+                    p -> new LoadControllerBlock(LoadControllerBlockEntity::new, p)
             );
 
             VALVE_LIMITER = new BlockEntry<>(
                     "valve_limiter",
                     METAL_PROPERTIES_NO_OCCLUSION,
-                    p -> new ValveLimiterBlock(ValveLimiterBlockEntity::new, p)
+                    p -> new StackLimiterBlock(StackLimiterBlockEntity::new, p)
             );
             NEEDS_IE.addAll(List.of(VALVE_FLUID, VALVE_LIMITER, VALVE_LOAD));
         }
     }
 
     public static final class Connector {
-        public static BlockEntry<ConnectorTimerBlock> CONNECTOR_TIMER;
+        public static BlockEntry<TimerBlock> CONNECTOR_TIMER;
 
         private static void init() {
             CONNECTOR_TIMER = new BlockEntry<>(
                     "connector_timer",
                     METAL_PROPERTIES_NO_OCCLUSION,
-                    p -> new ConnectorTimerBlock(ConnectorTimerBlockEntity::new, p)
+                    p -> new TimerBlock(TimerBlockEntity::new, p)
             );
             NEEDS_IE.add(CONNECTOR_TIMER);
         }
@@ -120,7 +128,7 @@ public class ModBlocks {
 
     public static final class Stone {
         public static BlockEntry<ReinforcedCokeBrickBlock> REINFORCED_COKE_BRICK;
-        public static BlockEntry<SlabReinforcedCokeBrick> SLAB_REINFORCED_COKE_BRICK;
+        public static BlockEntry<ReinforcedCokeBrickSlabBlock> SLAB_REINFORCED_COKE_BRICK;
 
         private static void init() {
             REINFORCED_COKE_BRICK = new BlockEntry<>(
@@ -131,19 +139,19 @@ public class ModBlocks {
             SLAB_REINFORCED_COKE_BRICK = new BlockEntry<>(
                     "slab_reinforced_coke_brick",
                     () -> BlockBehaviour.Properties.copy(Blocks.STONE),
-                    SlabReinforcedCokeBrick::new
+                    ReinforcedCokeBrickSlabBlock::new
             );
         }
     }
 
     public static final class Wooden {
-        public static BlockEntry<CrateCreativeBlock> CRATE_CREATIVE;
+        public static BlockEntry<CrateBlock> CRATE_CREATIVE;
 
         private static void init() {
             CRATE_CREATIVE = new BlockEntry<>(
                     "crate_creative",
                     METAL_PROPERTIES_NO_OCCLUSION,
-                    p -> new CrateCreativeBlock(CrateCreativeBlockEntity::new, p)
+                    p -> new CrateBlock(CrateBlockEntity::new, p)
             );
         }
     }

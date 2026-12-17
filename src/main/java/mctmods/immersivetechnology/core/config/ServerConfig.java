@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.core.config;
 
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

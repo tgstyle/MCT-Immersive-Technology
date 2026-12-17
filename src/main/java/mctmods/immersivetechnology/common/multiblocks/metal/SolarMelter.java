@@ -3,10 +3,10 @@ package mctmods.immersivetechnology.common.multiblocks.metal;
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.SolarMelterLogic;
 import mctmods.immersivetechnology.core.network.OSDSyncBlock;
 import mctmods.immersivetechnology.core.network.PacketHandler;
-import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
-import mctmods.immersivetechnology.core.util.TranslationKey;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+import mctmods.immersivetechnology.core.util.Reference;
+import mctmods.immersivetechnology.core.util.TranslationKey;
+import mctmods.immersivetechnology.core.util.solarregistry.SolarRegistry;
 
 import com.immersiveconvergence.api.block.ModProperties;
 import com.immersiveconvergence.api.multiblock.MachineTemplateMultiblock;
@@ -38,7 +38,7 @@ public class SolarMelter extends MachineTemplateMultiblock {
             if (!result.success) {
                 TranslationKey key = result.vertical ? TranslationKey.SOLAR_VERTICAL_STACK : TranslationKey.SOLAR_TOO_CLOSE;
                 int dist = result.vertical ? -1 : result.requiredMove;
-                PacketHandler.sendToPlayer(player, new OSDSyncBlock(key.name(), dist));
+                PacketHandler.CHANNEL.sendToPlayer(player, new OSDSyncBlock(key.name(), dist));
                 disassemble(world, origin, mirrored, front);
                 return false;
             }

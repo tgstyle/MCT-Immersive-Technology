@@ -1,0 +1,40 @@
+package mctmods.immersivetechnology.common.recipes.serializer;
+
+import mctmods.immersivetechnology.common.multiblocks.metal.logic.BoilerSolidLogic;
+import mctmods.immersivetechnology.common.recipes.BoilerSolidRecipe;
+import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+
+import com.google.gson.JsonObject;
+import com.immersiveconvergence.api.crafting.ICIngredientWithSize;
+import com.immersiveconvergence.api.crafting.ICRecipeSerializer;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.crafting.conditions.ICondition;
+
+public class BoilerSolidRecipeSerializer extends ICRecipeSerializer<BoilerSolidRecipe> {
+    @Override public ItemStack getIcon() { return MultiblockRegistry.BOILER_SOLID.iconStack(); }
+
+    @Override public BoilerSolidRecipe readFromJson(ResourceLocation recipeId, JsonObject json, ICondition.IContext context) {
+        ICIngredientWithSize input = ICIngredientWithSize.deserialize(GsonHelper.getAsJsonObject(json, "input"));
+        double heatPerTick = GsonHelper.getAsDouble(json, "heatPerTick");
+        double targetHeat = GsonHelper.getAsDouble(json, "targetHeat", BoilerSolidLogic.defaultWorkingHeatLevel());
+        return new BoilerSolidRecipe(recipeId, input, heatPerTick, targetHeat);
+    }
+
+    @Override @Nullable public BoilerSolidRecipe fromNetwork(@Nonnull ResourceLocation recipeId, @Nonnull FriendlyByteBuf buffer) {
+        ICIngredientWithSize input = ICIngredientWithSize.read(buffer);
+        double heatPerTick = buffer.readDouble();
+        double targetHeat = buffer.readDouble();
+        return new BoilerSolidRecipe(recipeId, input, heatPerTick, targetHeat);
+    }
+
+    @Override public void toNetwork(@Nonnull FriendlyByteBuf buffer, BoilerSolidRecipe recipe) {
+        recipe.input.write(buffer);
+        buffer.writeDouble(recipe.getHeatPerTick());
+        buffer.writeDouble(recipe.getTargetHeat());
+    }
+}

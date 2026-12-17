@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.client.gui;
 
 import mctmods.immersivetechnology.common.gui.TrashItemMenu;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.client.gui.BaseContainerScreen;
 import net.minecraft.network.chat.Component;

@@ -1,0 +1,202 @@
+package mctmods.immersivetechnology.common.blocks.metal.logic;
+
+import static mctmods.immersivetechnology.common.blocks.metal.FluidValveBlock.OPEN;
+import static mctmods.immersivetechnology.common.blocks.metal.FluidValveBlock.ROTATION;
+import mctmods.immersivetechnology.common.gui.FluidValveMenu;
+import mctmods.immersivetechnology.core.registration.BlockEntities;
+import mctmods.immersivetechnology.core.registration.MenuTypes;
+import mctmods.immersivetechnology.core.util.TranslationKey;
+
+import com.immersiveconvergence.api.block.IServerTickableBE;
+import com.immersiveconvergence.api.fluid.IICFluidPipe;
+import com.immersiveconvergence.api.multiblock.util.CapabilityUtils;
+import javax.annotation.Nonnull;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+
+public class FluidValveBlockEntity extends CommonValveBlockEntity implements IServerTickableBE, IFluidHandler, IICFluidPipe {
+    public static class DummyTank implements IFluidHandler {
+        @Override public int getTanks() { return 1; }
+        @Override @Nonnull public FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
+        @Override public int getTankCapacity(int tank) { return 0; }
+        @Override public boolean isFluidValid(int tank, @Nonnull FluidStack stack) { return false; }
+        @Override public int fill(FluidStack fluidStack, FluidAction b) { return 0; }
+        @Override @Nonnull public FluidStack drain(FluidStack fluidStack, FluidAction b) { return FluidStack.EMPTY; }
+        @Override @Nonnull public FluidStack drain(int i, FluidAction b) { return FluidStack.EMPTY; }
+    }
+
+    public int rotation = 0;
+
+    public FluidValveBlockEntity(BlockPos pos, BlockState state) { super(BlockEntities.VALVE_FLUID.get(), pos, state, TranslationKey.OVERLAY_OSD_VALVE_FLUID_NORMAL_FIRST_LINE, TranslationKey.OVERLAY_OSD_VALVE_FLUID_SNEAKING_FIRST_LINE, TranslationKey.OVERLAY_OSD_VALVE_FLUID_SNEAKING_SECOND_LINE, 0); }
+
+    @Override public void tickServer() { updateBase(); }
+
+    @Override public void onLoad() {
+        super.onLoad();
+        if (level == null || level.isClientSide) { return; }
+        efficientSetChanged();
+        for (Direction d : Direction.values()) { level.neighborChanged(worldPosition.relative(d), getBlockState().getBlock(), worldPosition); }
+        markContainingBlockForUpdate(null);
+        updateRedstoneState();
+        rotation = getBlockState().getValue(ROTATION);
+    }
+
+    @Override public void onNeighborBlockChange(BlockPos otherPos) {
+        super.onNeighborBlockChange(otherPos);
+        updateRedstoneState();
+    }
+
+    @Override public boolean canOutputPressurized() { return true; }
+
+    @SuppressWarnings("unused") public boolean hasOutputConnection(Direction side) { return side == getBlockState().getValue(BlockStateProperties.FACING).getOpposite(); }
+
+    private LazyOptional<IFluidHandler> myCapability = null;
+    private LazyOptional<IFluidHandler> dummyCapability = null;
+
+    @Override public <T> @Nonnull LazyOptional<T> getCapability(@Nonnull Capability<T> capability, Direction facing) {
+        if (facing == null) { return super.getCapability(capability, null); }
+        BlockState state = getBlockState();
+        Direction blockFacing = state.getValue(BlockStateProperties.FACING);
+        if (capability == ForgeCapabilities.FLUID_HANDLER && facing.getAxis() == blockFacing.getAxis()) {
+            if (facing == blockFacing) {
+                if (myCapability == null || !myCapability.isPresent()) { myCapability = LazyOptional.of(() -> this); }
+                return myCapability.cast();
+            }
+            else if (facing == blockFacing.getOpposite()) {
+                if (dummyCapability == null || !dummyCapability.isPresent()) { dummyCapability = LazyOptional.of(DummyTank::new); }
+                return dummyCapability.cast();
+            }
+        }
+        return super.getCapability(capability, facing);
+    }
+
+    @Override public void invalidateCaps() {
+        super.invalidateCaps();
+        if (myCapability != null) { myCapability.invalidate(); myCapability = null; }
+        if (dummyCapability != null) { dummyCapability.invalidate(); dummyCapability = null; }
+    }
+
+    @Override public void setFacing(@Nonnull Direction facing) {
+        this.facing = facing;
+        invalidateCaps();
+        if (level == null || level.isClientSide) {
+            efficientSetChanged();
+            return;
+        }
+        BlockState state = getBlockState();
+        if (state.hasProperty(BlockStateProperties.FACING)) {
+            int newRot = rotation;
+            Direction currentFacing = state.getValue(BlockStateProperties.FACING);
+            if (facing.getAxis() == Direction.Axis.Y) { if (currentFacing.getAxis() != Direction.Axis.Y) { newRot = currentFacing.get2DDataValue(); } }
+            else {
+                newRot = facing.get2DDataValue();
+            }
+            state = state.setValue(BlockStateProperties.FACING, facing).setValue(ROTATION, newRot);
+            level.setBlock(worldPosition, state, 3);
+            rotation = newRot;
+        }
+        markContainingBlockForUpdate(null);
+        level.updateNeighborsAt(worldPosition, state.getBlock());
+        for (Direction d : Direction.values()) {
+            BlockPos adjPos = worldPosition.relative(d);
+            BlockEntity adj = level.getBlockEntity(adjPos);
+            if (IICFluidPipe.isPipe(adj)) { IICFluidPipe.refreshConnection(adj, d.getOpposite()); }
+            else if (adj != null) {
+                adj.invalidateCaps();
+                adj.setChanged();
+            }
+            level.neighborChanged(adjPos, level.getBlockState(adjPos).getBlock(), worldPosition);
+        }
+        efficientSetChanged();
+    }
+
+    @Override public int getTanks() { return 1; }
+
+    @Override public @Nonnull FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
+
+    @Override public int getTankCapacity(int tank) { return Integer.MAX_VALUE; }
+
+    @Override public boolean isFluidValid(int tank, @Nonnull FluidStack stack) { return true; }
+
+    boolean busy = false;
+
+    @Override public int fill(FluidStack fluidStack, FluidAction doFill) {
+        if (level == null || level.isClientSide || busy || fluidStack.isEmpty()) { return 0; }
+        BlockState state = getBlockState();
+        if (!state.getValue(OPEN)) { return 0; }
+        Direction blockFacing = state.getValue(BlockStateProperties.FACING);
+        IFluidHandler destination = getDestination();
+        if (destination == null) { return 0; }
+        int canAccept = fluidStack.getAmount();
+        canAccept = Math.min(timeAllowance(), canAccept);
+        canAccept = keepSize > 0 ? Math.min(Math.max(keepSize - getTankFill(destination, fluidStack), 0), canAccept) : canAccept;
+        canAccept = packetLimit > 0 ? Math.min(canAccept, packetLimit) : canAccept;
+        canAccept = scaleByRedstone(canAccept);
+        if (canAccept == 0) { return 0; }
+        BlockEntity dst = level.getBlockEntity(worldPosition.relative(blockFacing.getOpposite()));
+        FluidStack fillStack = fluidStack.copy();
+        fillStack.setAmount(canAccept);
+        IICFluidPipe.markIfPipe(fillStack, dst);
+        busy = true;
+        int toReturn = destination.fill(fillStack, doFill);
+        busy = false;
+        if (doFill == FluidAction.EXECUTE) { acceptedAmount += toReturn; packets++; }
+        return toReturn;
+    }
+
+    public static int getTankFill(IFluidHandler handler, FluidStack toFill) {
+        int toReturn = 0;
+        for (int i = 0; i < handler.getTanks(); i++) {
+            FluidStack stored = handler.getFluidInTank(i);
+            if (!stored.isEmpty() && stored.isFluidEqual(toFill)) { toReturn += stored.getAmount(); }
+        }
+        return toReturn;
+    }
+
+    @Override @Nonnull public FluidStack drain(FluidStack fluidStack, FluidAction b) { return FluidStack.EMPTY; }
+
+    @Override @Nonnull public FluidStack drain(int i, FluidAction b) { return FluidStack.EMPTY; }
+
+    public IFluidHandler getDestination() {
+        if (level == null) { return null; }
+        BlockState state = getBlockState();
+        Direction blockFacing = state.getValue(BlockStateProperties.FACING);
+        return CapabilityUtils.neighbor(level, worldPosition, blockFacing.getOpposite(), ForgeCapabilities.FLUID_HANDLER).resolve().orElse(null);
+    }
+
+    @Override public AbstractContainerMenu createMenu(int id, @Nonnull Inventory inv, @Nonnull Player player) { return FluidValveMenu.makeServer(MenuTypes.VALVE_FLUID.getType(), id, inv, this); }
+
+    @Override @Nonnull public Component getDisplayName() { return Component.translatable(TranslationKey.GUI_VALVE_FLUID.location); }
+
+    @Override public void receiveMessageFromClient(CompoundTag nbt) {
+        packetLimit = nbt.getInt("packetLimit");
+        timeLimit = nbt.getInt("timeLimit");
+        keepSize = nbt.getInt("keepSize");
+        efficientSetChanged();
+    }
+
+    @Override protected boolean canHammerFace(Direction newFacing) { return newFacing.getAxis() != Direction.Axis.Y; }
+
+    @Override public void readCustomNBT(CompoundTag nbt, boolean descPacket) {
+        super.readCustomNBT(nbt, descPacket);
+        rotation = nbt.getInt("rotation");
+    }
+
+    @Override public void writeCustomNBT(CompoundTag nbt, boolean descPacket) {
+        super.writeCustomNBT(nbt, descPacket);
+        nbt.putInt("rotation", rotation);
+    }
+}

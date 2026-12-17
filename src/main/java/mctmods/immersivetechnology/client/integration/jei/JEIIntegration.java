@@ -10,17 +10,31 @@ import mctmods.immersivetechnology.client.integration.jei.category.DistillerCate
 import mctmods.immersivetechnology.client.integration.jei.category.ElectrolyticCrucibleBatteryCategory;
 import mctmods.immersivetechnology.client.integration.jei.category.GasTurbineCategory;
 import mctmods.immersivetechnology.client.integration.jei.category.HeatExchangerCategory;
-import mctmods.immersivetechnology.client.integration.jei.category.MeltingCategory;
+import mctmods.immersivetechnology.client.integration.jei.category.MeltingCrucibleCategory;
 import mctmods.immersivetechnology.client.integration.jei.category.RadiatorCategory;
 import mctmods.immersivetechnology.client.integration.jei.category.SolarTowerCategory;
 import mctmods.immersivetechnology.client.integration.jei.category.SteamTurbineCategory;
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.*;
-import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeOvenRecipe;
-import mctmods.immersivetechnology.common.multiblocks.stone.recipe.CoolingTowerRecipe;
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.common.recipes.AdvancedCokeOvenRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerLiquidRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerSolidRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerTankRecipe;
+import mctmods.immersivetechnology.common.recipes.CoolingTowerRecipe;
+import mctmods.immersivetechnology.common.recipes.DistillerRecipe;
+import mctmods.immersivetechnology.common.recipes.ElectrolyticCrucibleBatteryRecipe;
+import mctmods.immersivetechnology.common.recipes.GasTurbineRecipe;
+import mctmods.immersivetechnology.common.recipes.HeatExchangerRecipe;
+import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
+import mctmods.immersivetechnology.common.recipes.RadiatorRecipe;
+import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
+import mctmods.immersivetechnology.common.recipes.SteamTurbineRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.integration.jei.JeiGuiHandlers;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import javax.annotation.Nonnull;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.recipe.RecipeType;
@@ -35,10 +49,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fluids.IFluidTank;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
-import javax.annotation.Nonnull;
 
 @SuppressWarnings({"unused"}) @JeiPlugin public class JEIIntegration implements IModPlugin {
 
@@ -58,7 +68,7 @@ import javax.annotation.Nonnull;
         registration.addRecipeCategories(new GasTurbineCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new HeatExchangerCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new RadiatorCategory(registration.getJeiHelpers().getGuiHelper()));
-        registration.addRecipeCategories(new MeltingCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(new MeltingCrucibleCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new SolarTowerCategory(registration.getJeiHelpers().getGuiHelper()));
         registration.addRecipeCategories(new SteamTurbineCategory(registration.getJeiHelpers().getGuiHelper()));
     }
@@ -142,7 +152,7 @@ import javax.annotation.Nonnull;
     private List<GasTurbineRecipe> getGasTurbineRecipes() { assert Minecraft.getInstance().level != null; return new ArrayList<>(GasTurbineRecipe.RECIPES.getRecipes(Minecraft.getInstance().level)); }
     private List<HeatExchangerRecipe> getHeatExchangerRecipes() { assert Minecraft.getInstance().level != null; return new ArrayList<>(HeatExchangerRecipe.RECIPES.getRecipes(Minecraft.getInstance().level)); }
     private List<RadiatorRecipe> getRadiatorRecipes() { assert Minecraft.getInstance().level != null; return new ArrayList<>(RadiatorRecipe.RECIPES.getRecipes(Minecraft.getInstance().level)); }
-    private List<MeltingRecipe> getSolarMelterRecipes() { assert Minecraft.getInstance().level != null; return new ArrayList<>(MeltingRecipe.RECIPES.getRecipes(Minecraft.getInstance().level)); }
+    private List<MeltingCrucibleRecipe> getSolarMelterRecipes() { assert Minecraft.getInstance().level != null; return new ArrayList<>(MeltingCrucibleRecipe.RECIPES.getRecipes(Minecraft.getInstance().level)); }
     private List<SolarTowerRecipe> getSolarTowerRecipes() { assert Minecraft.getInstance().level != null; return new ArrayList<>(SolarTowerRecipe.RECIPES.getRecipes(Minecraft.getInstance().level)); }
     private List<SteamTurbineRecipe> getSteamTurbineRecipes() { assert Minecraft.getInstance().level != null; return new ArrayList<>(SteamTurbineRecipe.RECIPES.getRecipes(Minecraft.getInstance().level)); }
 }

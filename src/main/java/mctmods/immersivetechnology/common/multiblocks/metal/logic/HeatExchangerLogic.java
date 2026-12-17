@@ -1,19 +1,16 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.HeatExchangerRecipe;
+import mctmods.immersivetechnology.common.recipes.HeatExchangerRecipe;
 import mctmods.immersivetechnology.core.config.ServerConfig;
-import mctmods.immersivetechnology.core.lib.Reference;
 import mctmods.immersivetechnology.core.registration.Sounds;
-import mctmods.immersivetechnology.core.util.IDisplaySyncState;
-import mctmods.immersivetechnology.core.util.ITRecipeMiss;
-import mctmods.immersivetechnology.core.util.ProcessUtils;
-import mctmods.immersivetechnology.core.util.SyncEnergyStorage;
-import mctmods.immersivetechnology.core.util.SyncFlag;
+import mctmods.immersivetechnology.core.util.Reference;
 
 import com.google.common.collect.ImmutableList;
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.MachineSound;
+import com.immersiveconvergence.api.crafting.ICRecipeMiss;
 import com.immersiveconvergence.api.energy.ICEnergyStorageAveraging;
+import com.immersiveconvergence.api.energy.SyncEnergyStorage;
 import com.immersiveconvergence.api.integration.DisplayLines;
 import com.immersiveconvergence.api.multiblock.IDataReloadAware;
 import com.immersiveconvergence.api.multiblock.IFluidOutputPump;
@@ -32,6 +29,9 @@ import com.immersiveconvergence.api.multiblock.blocks.util.*;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessInMachine;
 import com.immersiveconvergence.api.multiblock.process.MultiblockProcessor;
 import com.immersiveconvergence.api.multiblock.process.ProcessContext;
+import com.immersiveconvergence.api.multiblock.process.ProcessUtils;
+import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
+import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.MarkableFluidTank;
 import com.immersiveconvergence.api.util.MultiTankFluidHandler;
 import com.immersiveconvergence.api.util.RecipeCache;
@@ -171,7 +171,7 @@ public class HeatExchangerLogic implements IMultiblockLogic<HeatExchangerLogic.S
     public static class State implements IDisplaySyncState, IProcessContext.ProcessContextInMachine<HeatExchangerRecipe>, IDataReloadAware {
         private static final IItemHandlerModifiable EMPTY_INVENTORY = new EmptyHandler();
         public final RecipeCache.TriFunction<Level, FluidStack, FluidStack, HeatExchangerRecipe> recipeGetter = RecipeCache.cached3(HeatExchangerRecipe::findRecipe);
-        public final ITRecipeMiss misses = new ITRecipeMiss();
+        public final ICRecipeMiss misses = new ICRecipeMiss();
         public final HeatExchangerTanks tanks;
         @SuppressWarnings("unchecked") public final StoredCapability<IFluidHandler>[] inputCap = new StoredCapability[2];
         @SuppressWarnings("unchecked") public final StoredCapability<IFluidHandler>[] outputCap = new StoredCapability[2];

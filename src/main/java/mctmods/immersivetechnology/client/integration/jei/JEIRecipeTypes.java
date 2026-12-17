@@ -1,15 +1,25 @@
 package mctmods.immersivetechnology.client.integration.jei;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.recipe.*;
-import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeOvenRecipe;
-import mctmods.immersivetechnology.common.multiblocks.stone.recipe.CoolingTowerRecipe;
+import mctmods.immersivetechnology.common.recipes.AdvancedCokeOvenRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerLiquidRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerSolidRecipe;
+import mctmods.immersivetechnology.common.recipes.BoilerTankRecipe;
+import mctmods.immersivetechnology.common.recipes.CoolingTowerRecipe;
+import mctmods.immersivetechnology.common.recipes.DistillerRecipe;
+import mctmods.immersivetechnology.common.recipes.ElectrolyticCrucibleBatteryRecipe;
+import mctmods.immersivetechnology.common.recipes.GasTurbineRecipe;
+import mctmods.immersivetechnology.common.recipes.HeatExchangerRecipe;
+import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
+import mctmods.immersivetechnology.common.recipes.RadiatorRecipe;
+import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
+import mctmods.immersivetechnology.common.recipes.SteamTurbineRecipe;
 import mctmods.immersivetechnology.core.registration.RecipeTypes;
 
 import com.immersiveconvergence.api.crafting.ICCokeOvenRecipe;
 import com.immersiveconvergence.api.crafting.ICRecipeType;
+import java.util.List;
 import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.world.item.crafting.Recipe;
-import java.util.List;
 
 public class JEIRecipeTypes {
     public static final RecipeType<AdvancedCokeOvenRecipe> ADVANCED_COKE_OVEN_CUSTOM = create(RecipeTypes.ADVANCED_COKE_OVEN);
@@ -22,7 +32,7 @@ public class JEIRecipeTypes {
     public static final RecipeType<GasTurbineRecipe> GAS_TURBINE = create(RecipeTypes.GAS_TURBINE);
     public static final RecipeType<HeatExchangerRecipe> HEAT_EXCHANGER = create(RecipeTypes.HEAT_EXCHANGER);
     public static final RecipeType<RadiatorRecipe> RADIATOR = create(RecipeTypes.RADIATOR);
-    public static final RecipeType<MeltingRecipe> MELTING = create(RecipeTypes.MELTING);
+    public static final RecipeType<MeltingCrucibleRecipe> MELTING = create(RecipeTypes.MELTING);
     public static final RecipeType<SolarTowerRecipe> SOLAR_TOWER = create(RecipeTypes.SOLAR_TOWER);
     public static final RecipeType<SteamTurbineRecipe> STEAM_TURBINE = create(RecipeTypes.STEAM_TURBINE);
 

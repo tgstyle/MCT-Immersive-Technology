@@ -1,17 +1,17 @@
 package mctmods.immersivetechnology.common.gui;
 
 import mctmods.immersivetechnology.common.multiblocks.stone.logic.AdvancedCokeOvenLogic;
-import mctmods.immersivetechnology.common.multiblocks.stone.recipe.AdvancedCokeOvenRecipe;
+import mctmods.immersivetechnology.common.recipes.AdvancedCokeOvenRecipe;
 
 import com.immersiveconvergence.api.gui.BaseContainerMenu;
 import com.immersiveconvergence.api.gui.MenuSyncData;
 import com.immersiveconvergence.api.gui.ModSlot;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.items.IItemHandler;
-import javax.annotation.Nullable;
-import java.util.List;
 
 public class AdvancedCokeOvenMenu extends BaseContainerMenu {
     public final AdvancedCokeOvenLogic.AdvancedCokeOvenTank tanks;

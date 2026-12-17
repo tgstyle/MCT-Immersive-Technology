@@ -1,13 +1,13 @@
 package mctmods.immersivetechnology.common.multiblocks.metal.logic;
 
-import mctmods.immersivetechnology.core.lib.Reference;
+import mctmods.immersivetechnology.core.util.Reference;
 
-import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.MultiblockPOIHelper;
 import com.immersiveconvergence.api.multiblock.PoIJSONSchema;
 import com.immersiveconvergence.api.multiblock.ShapeData;
-import net.minecraft.core.BlockPos;
+import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 
 public class RadiatorLogic extends RadiatorBaseLogic {
     public static List<BlockPos> INPUT_FLUID_POIS;
