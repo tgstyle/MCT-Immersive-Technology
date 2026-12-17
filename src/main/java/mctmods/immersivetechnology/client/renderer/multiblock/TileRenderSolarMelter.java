@@ -1,10 +1,10 @@
 package mctmods.immersivetechnology.client.renderer.multiblock;
 
 import mctmods.immersivetechnology.client.util.ITTESRHelper;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarmelter.TileEntitySolarMelterMaster;
+import mctmods.immersivetechnology.common.tileentities.solarmelter.TileEntitySolarMelterMaster;
 
-import com.immersiveconvergence.api.particles.ColoredBeamRenderer;
 import com.immersiveconvergence.api.multiblock.PoICache;
+import com.immersiveconvergence.api.particles.ColoredBeamRenderer;
 import javax.annotation.Nonnull;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;

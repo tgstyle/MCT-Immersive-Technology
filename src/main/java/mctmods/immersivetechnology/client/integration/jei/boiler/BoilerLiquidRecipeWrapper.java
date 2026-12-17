@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.client.integration.jei.boiler;
 
 import mctmods.immersivetechnology.common.recipes.BoilerLiquidRecipe;
-import mctmods.immersivetechnology.common.util.TranslationKey;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.client.integration.jei.ICMultiblockRecipeWrapper;
 import javax.annotation.Nonnull;

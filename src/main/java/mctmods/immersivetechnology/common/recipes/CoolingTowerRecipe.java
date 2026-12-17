@@ -1,13 +1,12 @@
 package mctmods.immersivetechnology.common.recipes;
 
-import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
-import mctmods.immersivetechnology.common.util.ITRecipeList;
-
-import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.google.common.collect.Lists;
+import com.immersiveconvergence.api.crafting.ICFluidRecipeIndex;
+import com.immersiveconvergence.api.crafting.ICRecipeBase;
+import com.immersiveconvergence.api.crafting.ICRecipeList;
+import java.util.function.Predicate;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.function.Predicate;
 
 public class CoolingTowerRecipe extends ICRecipeBase {
     public static float timeModifier = 1;
@@ -34,8 +33,8 @@ public class CoolingTowerRecipe extends ICRecipeBase {
         if (fluidOutput2 != null) { this.fluidOutputList.add(fluidOutput2); }
     }
 
-    public static final ITRecipeList<CoolingTowerRecipe> recipeList = new ITRecipeList<>();
-    private static final ITFluidRecipeIndex<CoolingTowerRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput0);
+    public static final ICRecipeList<CoolingTowerRecipe> recipeList = new ICRecipeList<>();
+    private static final ICFluidRecipeIndex<CoolingTowerRecipe> index = new ICFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput0);
 
     public static CoolingTowerRecipe addRecipe(FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidOutput2, FluidStack fluidInput0, FluidStack fluidInput1, int time) { return addRecipe(new CoolingTowerRecipe(fluidOutput0, fluidOutput1, fluidOutput2, fluidInput0, fluidInput1, time)); }
 

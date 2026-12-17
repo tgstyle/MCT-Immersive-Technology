@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.core.integration.opencomputers;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solartower.TileEntitySolarTowerMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solartower.TileEntitySolarTowerSlave;
+import mctmods.immersivetechnology.common.tileentities.solartower.TileEntitySolarTowerMaster;
+import mctmods.immersivetechnology.common.tileentities.solartower.TileEntitySolarTowerSlave;
 import mctmods.immersivetechnology.core.integration.computer.ITComputerTables;
 
 import com.immersiveconvergence.api.compat.opencomputers.ManagedEnvironmentIC;

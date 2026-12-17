@@ -1,15 +1,15 @@
 package mctmods.immersivetechnology.conversion;
 
 
+import com.immersiveconvergence.api.multiblock.ShapeData;
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.ITContent;
-import com.immersiveconvergence.api.multiblock.ShapeData;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilerliquid.TileEntityBoilerLiquidMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilerliquid.TileEntityBoilerLiquidSlave;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankSlave;
 import mctmods.immersivetechnology.common.multiblocks.metal.types.BlockType_MetalMultiblock1;
-import mctmods.immersivetechnology.common.util.ITLogger;
+import mctmods.immersivetechnology.common.tileentities.boilerliquid.TileEntityBoilerLiquidMaster;
+import mctmods.immersivetechnology.common.tileentities.boilerliquid.TileEntityBoilerLiquidSlave;
+import mctmods.immersivetechnology.common.tileentities.boilertank.TileEntityBoilerTankMaster;
+import mctmods.immersivetechnology.common.tileentities.boilertank.TileEntityBoilerTankSlave;
+import mctmods.immersivetechnology.core.util.ITLogger;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.multiblock.TemplateData;

@@ -1,15 +1,15 @@
 package mctmods.immersivetechnology.client.gui;
 
-import mctmods.immersivetechnology.common.tileentities.TileEntityCommonValve;
+import mctmods.immersivetechnology.common.tileentities.valve.TileEntityCommonValve;
 
 import com.immersiveconvergence.ImmersiveConvergence;
 import com.immersiveconvergence.api.client.gui.ICNumericTextFields;
 import com.immersiveconvergence.api.network.TileSyncMessage;
+import java.io.IOException;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.nbt.NBTTagCompound;
 import org.lwjgl.input.Keyboard;
-import java.io.IOException;
 
 public abstract class GuiCommonValve extends GuiScreen {
 	GuiTextField limitPacket;

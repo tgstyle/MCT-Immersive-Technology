@@ -4,8 +4,10 @@ import mctmods.immersivetechnology.client.integration.jei.ITMultiblockIngredient
 import mctmods.immersivetechnology.client.integration.jei.ITRecipeCategory;
 import mctmods.immersivetechnology.client.integration.jei.JEIHelper;
 import mctmods.immersivetechnology.common.recipes.DistillerRecipe;
-import mctmods.immersivetechnology.common.util.TranslationKey;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
+import java.util.List;
+import javax.annotation.Nonnull;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
 import mezz.jei.api.gui.IGuiFluidStackGroup;
@@ -17,8 +19,6 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.List;
-import javax.annotation.Nonnull;
 
 public class DistillerRecipeCategory extends ITRecipeCategory<DistillerRecipe, DistillerRecipeWrapper> {
 	public static ResourceLocation background = new ResourceLocation("immersivetech:textures/gui/distiller.png");

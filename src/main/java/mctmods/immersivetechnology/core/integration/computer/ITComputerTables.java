@@ -1,20 +1,20 @@
 package mctmods.immersivetechnology.core.integration.computer;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilerliquid.TileEntityBoilerLiquidMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilersolid.TileEntityBoilerSolidMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.distiller.TileEntityDistillerMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.gasturbine.TileEntityGasTurbineMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.heatexchanger.TileEntityHeatExchangerMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.highpressuresteamturbine.TileEntityHighPressureSteamTurbineMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solartower.TileEntitySolarTowerMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.steamturbine.TileEntitySteamTurbineMaster;
+import mctmods.immersivetechnology.common.tileentities.boilerliquid.TileEntityBoilerLiquidMaster;
+import mctmods.immersivetechnology.common.tileentities.boilersolid.TileEntityBoilerSolidMaster;
+import mctmods.immersivetechnology.common.tileentities.boilertank.TileEntityBoilerTankMaster;
+import mctmods.immersivetechnology.common.tileentities.distiller.TileEntityDistillerMaster;
+import mctmods.immersivetechnology.common.tileentities.gasturbine.TileEntityGasTurbineMaster;
+import mctmods.immersivetechnology.common.tileentities.heatexchanger.TileEntityHeatExchangerMaster;
+import mctmods.immersivetechnology.common.tileentities.highpressuresteamturbine.TileEntityHighPressureSteamTurbineMaster;
+import mctmods.immersivetechnology.common.tileentities.solartower.TileEntitySolarTowerMaster;
+import mctmods.immersivetechnology.common.tileentities.steamturbine.TileEntitySteamTurbineMaster;
 
 import com.immersiveconvergence.api.compat.ICComputerControl;
 import com.immersiveconvergence.api.compat.ICComputerTable;
+import java.util.HashMap;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
-import java.util.HashMap;
 
 public final class ITComputerTables {
 	public static final ICComputerTable<TileEntityBoilerLiquidMaster> BOILER_LIQUID = ICComputerControl.multiblock("it_boiler_liquid", TileEntityBoilerLiquidMaster.class, true)

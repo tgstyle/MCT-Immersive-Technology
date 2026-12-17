@@ -1,10 +1,12 @@
 package mctmods.immersivetechnology.common.blocks.wooden;
 
 import mctmods.immersivetechnology.common.blocks.BlockITTileProvider;
-import mctmods.immersivetechnology.common.blocks.wooden.tileentities.TileEntityCrate;
 import mctmods.immersivetechnology.common.blocks.wooden.types.BlockType_WoodenCrate;
+import mctmods.immersivetechnology.common.tileentities.crate.TileEntityCrate;
 
 import com.immersiveconvergence.api.block.ICItemBlockBase;
+import java.util.Objects;
+import javax.annotation.Nonnull;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.IBlockState;
@@ -12,8 +14,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import java.util.Objects;
-import javax.annotation.Nonnull;
 
 public class BlockWoodenCrate extends BlockITTileProvider<BlockType_WoodenCrate> {
 	public BlockWoodenCrate() {

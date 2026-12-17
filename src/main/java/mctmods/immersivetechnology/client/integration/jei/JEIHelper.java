@@ -84,7 +84,7 @@ import javax.annotation.Nonnull;
         modRegistry = registryIn;
         for (ITRecipeCategory<Object, IRecipeWrapper> cat : categories.values()) {
             cat.addCatalysts(registryIn);
-            modRegistry.handleRecipes(cat.getRecipeClass(), cat, cat.getRecipeCategoryUid());
+            modRegistry.handleRecipes(cat.getRecipeClass(), cat, cat.getUid());
         }
         if (Multiblocks.enable.enable_distiller) { modRegistry.addRecipes(new ArrayList<Object>((DistillerRecipe.recipeList)), "it.distiller"); }
         if (Multiblocks.enable.enable_boiler) {

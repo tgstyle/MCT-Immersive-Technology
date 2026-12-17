@@ -1,8 +1,8 @@
 package mctmods.immersivetechnology.client.integration.jei.solartower;
 
 import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
-import mctmods.immersivetechnology.common.util.TranslationKey;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.immersiveconvergence.client.integration.jei.ICMultiblockRecipeWrapper;

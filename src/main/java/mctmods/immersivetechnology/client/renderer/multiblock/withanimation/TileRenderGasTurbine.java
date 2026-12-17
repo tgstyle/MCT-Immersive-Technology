@@ -3,12 +3,13 @@ package mctmods.immersivetechnology.client.renderer.multiblock.withanimation;
 
 import mctmods.immersivetechnology.client.util.ITTESRHelper;
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.gasturbine.TileEntityGasTurbineMaster;
+import mctmods.immersivetechnology.common.tileentities.gasturbine.TileEntityGasTurbineMaster;
 import mctmods.immersivetechnology.core.config.Config.ITConfig;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICClientUtils;
 import com.immersiveconvergence.api.client.RenderUtils;
+import javax.annotation.Nonnull;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
@@ -19,7 +20,6 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
-import javax.annotation.Nonnull;
 
 public class TileRenderGasTurbine extends TileEntitySpecialRenderer<TileEntityGasTurbineMaster> {
     private static final int ROTOR_DISTANCE = 7;

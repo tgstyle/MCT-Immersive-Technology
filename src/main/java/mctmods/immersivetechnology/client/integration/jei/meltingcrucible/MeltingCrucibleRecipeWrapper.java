@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.client.integration.jei.meltingcrucible;
 
 import mctmods.immersivetechnology.common.recipes.MeltingCrucibleRecipe;
-import mctmods.immersivetechnology.common.util.TranslationKey;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.client.integration.jei.ICMultiblockRecipeWrapper;
 import com.immersiveconvergence.client.integration.jei.ICTimeText;

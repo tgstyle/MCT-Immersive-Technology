@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.client.renderer.fluid;
 
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.steelsheetmetaltank.TileEntitySteelSheetmetalTankMaster;
+import mctmods.immersivetechnology.common.tileentities.steelsheetmetaltank.TileEntitySteelSheetmetalTankMaster;
 
 import com.immersiveconvergence.api.client.ICClientUtils;
 import net.minecraft.client.renderer.BufferBuilder;

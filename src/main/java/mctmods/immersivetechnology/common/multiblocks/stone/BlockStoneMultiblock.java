@@ -1,14 +1,15 @@
 package mctmods.immersivetechnology.common.multiblocks.stone;
 
 import mctmods.immersivetechnology.common.multiblocks.BlockITMultiblock;
-import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenMaster;
-import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenSlave;
-import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.coolingtower.TileEntityCoolingTowerMaster;
-import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.coolingtower.TileEntityCoolingTowerSlave;
 import mctmods.immersivetechnology.common.multiblocks.stone.types.BlockType_StoneMultiblock;
+import mctmods.immersivetechnology.common.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenMaster;
+import mctmods.immersivetechnology.common.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenSlave;
+import mctmods.immersivetechnology.common.tileentities.coolingtower.TileEntityCoolingTowerMaster;
+import mctmods.immersivetechnology.common.tileentities.coolingtower.TileEntityCoolingTowerSlave;
 
 import com.immersiveconvergence.api.block.ICItemBlockBase;
 import com.immersiveconvergence.api.block.ICProperties;
+import javax.annotation.Nonnull;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.IBlockState;
@@ -18,7 +19,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.property.Properties;
-import javax.annotation.Nonnull;
 
 public class BlockStoneMultiblock extends BlockITMultiblock<BlockType_StoneMultiblock> {
     public BlockStoneMultiblock() {

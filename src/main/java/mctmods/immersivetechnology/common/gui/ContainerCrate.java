@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.common.gui;
 
-import mctmods.immersivetechnology.common.blocks.wooden.tileentities.TileEntityCrate;
+import mctmods.immersivetechnology.common.tileentities.crate.TileEntityCrate;
 
 import com.immersiveconvergence.api.gui.ICContainerBase;
 import com.immersiveconvergence.api.gui.ICContainerSlots;

@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.core.integration.opencomputers;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.heatexchanger.TileEntityHeatExchangerMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.heatexchanger.TileEntityHeatExchangerSlave;
+import mctmods.immersivetechnology.common.tileentities.heatexchanger.TileEntityHeatExchangerMaster;
+import mctmods.immersivetechnology.common.tileentities.heatexchanger.TileEntityHeatExchangerSlave;
 import mctmods.immersivetechnology.core.integration.computer.ITComputerTables;
 
 import com.immersiveconvergence.api.compat.opencomputers.ManagedEnvironmentIC;

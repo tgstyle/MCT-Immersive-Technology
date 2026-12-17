@@ -1,11 +1,11 @@
 package mctmods.immersivetechnology.common.recipes;
 
-import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
-import mctmods.immersivetechnology.common.util.ITRecipeList;
 import mctmods.immersivetechnology.core.config.Config;
 
-import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.google.common.collect.Lists;
+import com.immersiveconvergence.api.crafting.ICFluidRecipeIndex;
+import com.immersiveconvergence.api.crafting.ICRecipeBase;
+import com.immersiveconvergence.api.crafting.ICRecipeList;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -28,8 +28,8 @@ public class SolarTowerRecipe extends ICRecipeBase {
 
     public static double defaultTemperature() { return Config.ITConfig.Multiblocks.solarTower.solarTower_heat_workingTemperature; }
 
-    public static final ITRecipeList<SolarTowerRecipe> recipeList = new ITRecipeList<>();
-    private static final ITFluidRecipeIndex<SolarTowerRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
+    public static final ICRecipeList<SolarTowerRecipe> recipeList = new ICRecipeList<>();
+    private static final ICFluidRecipeIndex<SolarTowerRecipe> index = new ICFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
 
     public static SolarTowerRecipe addRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time) { return addRecipe(new SolarTowerRecipe(fluidOutput, fluidInput, time)); }
 

@@ -2,20 +2,20 @@ package mctmods.immersivetechnology.core.proxy;
 
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.blocks.connectors.tileentities.TileEntityTimer;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashItem;
-import mctmods.immersivetechnology.common.blocks.wooden.tileentities.TileEntityCrate;
 import mctmods.immersivetechnology.common.gui.*;
 import mctmods.immersivetechnology.common.gui.ITGUI;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilerliquid.TileEntityBoilerLiquidMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilersolid.TileEntityBoilerSolidMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilertank.TileEntityBoilerTankMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.distiller.TileEntityDistillerMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.meltingcrucible.TileEntityMeltingCrucibleMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarmelter.TileEntitySolarMelterMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solartower.TileEntitySolarTowerMaster;
-import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenMaster;
-import mctmods.immersivetechnology.common.tileentities.TileEntityCommonValve;
+import mctmods.immersivetechnology.common.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenMaster;
+import mctmods.immersivetechnology.common.tileentities.boilerliquid.TileEntityBoilerLiquidMaster;
+import mctmods.immersivetechnology.common.tileentities.boilersolid.TileEntityBoilerSolidMaster;
+import mctmods.immersivetechnology.common.tileentities.boilertank.TileEntityBoilerTankMaster;
+import mctmods.immersivetechnology.common.tileentities.crate.TileEntityCrate;
+import mctmods.immersivetechnology.common.tileentities.distiller.TileEntityDistillerMaster;
+import mctmods.immersivetechnology.common.tileentities.meltingcrucible.TileEntityMeltingCrucibleMaster;
+import mctmods.immersivetechnology.common.tileentities.solarmelter.TileEntitySolarMelterMaster;
+import mctmods.immersivetechnology.common.tileentities.solartower.TileEntitySolarTowerMaster;
+import mctmods.immersivetechnology.common.tileentities.timer.TileEntityTimer;
+import mctmods.immersivetechnology.common.tileentities.trash.TileEntityTrashItem;
+import mctmods.immersivetechnology.common.tileentities.valve.TileEntityCommonValve;
 import mctmods.immersivetechnology.core.config.Config;
 
 import com.immersiveconvergence.api.ICJEICatalysts;

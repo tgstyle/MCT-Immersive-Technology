@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.common.gui;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solartower.TileEntitySolarTowerMaster;
+import mctmods.immersivetechnology.common.tileentities.solartower.TileEntitySolarTowerMaster;
 
 import com.immersiveconvergence.api.gui.ICContainerBase;
 import com.immersiveconvergence.api.gui.ICContainerSlots;

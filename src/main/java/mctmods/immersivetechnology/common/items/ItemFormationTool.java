@@ -1,15 +1,21 @@
 package mctmods.immersivetechnology.common.items;
 
-import mctmods.immersivetechnology.common.util.ITLib;
+import mctmods.immersivetechnology.core.util.ITLib;
 
-import com.immersiveconvergence.api.ICMultiblockNames;
+import com.google.common.collect.ImmutableSet;
 import com.immersiveconvergence.api.ICLib;
+import com.immersiveconvergence.api.ICMultiblockNames;
 import com.immersiveconvergence.api.IICTool;
-import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
 import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
+import com.immersiveconvergence.api.multiblock.MultiblockRegistry;
 import com.immersiveconvergence.api.util.ICNBT;
 import com.immersiveconvergence.api.util.ICUtils;
-import com.google.common.collect.ImmutableSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
@@ -29,12 +35,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
-import java.util.Set;
 
 public class ItemFormationTool extends ItemITBase implements IICTool {
     public ItemFormationTool() { super("formation_tool", 1); }

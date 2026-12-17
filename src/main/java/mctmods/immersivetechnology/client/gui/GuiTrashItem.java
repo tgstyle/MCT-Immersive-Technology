@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.client.gui;
 
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashItem;
 import mctmods.immersivetechnology.common.gui.ContainerTrashItem;
+import mctmods.immersivetechnology.common.tileentities.trash.TileEntityTrashItem;
 
 import com.immersiveconvergence.api.client.ICClientUtils;
 import com.immersiveconvergence.api.client.gui.GuiICContainerBase;

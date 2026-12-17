@@ -2,12 +2,13 @@ package mctmods.immersivetechnology.client.renderer.animation;
 
 
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.solarreflector.TileEntitySolarReflectorMaster;
+import mctmods.immersivetechnology.common.tileentities.solarreflector.TileEntitySolarReflectorMaster;
 import mctmods.immersivetechnology.core.config.Config.ITConfig;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICClientUtils;
 import com.immersiveconvergence.api.client.RenderUtils;
+import javax.annotation.Nonnull;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
@@ -17,7 +18,6 @@ import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
-import javax.annotation.Nonnull;
 
 public class TileRenderSolarReflector extends TileEntitySpecialRenderer<TileEntitySolarReflectorMaster> {
 	@SuppressWarnings("deprecation") @Override public void render(@Nonnull TileEntitySolarReflectorMaster te, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {

@@ -1,19 +1,19 @@
 package mctmods.immersivetechnology.core.integration;
 
-import mctmods.immersivetechnology.common.util.ITLogger;
 import mctmods.immersivetechnology.core.integration.computercraft.CCHelper;
 import mctmods.immersivetechnology.core.integration.crafttweaker.CraftTweakerHelper;
 import mctmods.immersivetechnology.core.integration.opencomputers.OCHelper;
-import mctmods.immersivetechnology.core.integration.top.OneProbeHelper;
+import mctmods.immersivetechnology.core.integration.theoneprobe.OneProbeHelper;
+import mctmods.immersivetechnology.core.util.ITLogger;
 
-import net.minecraftforge.fml.common.Loader;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.function.Consumer;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SuppressWarnings("unused") public abstract class ITCompatModule {
 	public static HashMap<String, Class<? extends ITCompatModule>> moduleClasses = new HashMap<>();

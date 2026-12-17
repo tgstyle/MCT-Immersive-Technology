@@ -1,11 +1,10 @@
 package mctmods.immersivetechnology.common.recipes;
 
-import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
-import mctmods.immersivetechnology.common.util.ITRecipeList;
-
-import com.immersiveconvergence.api.crafting.ICRecipeBase;
-import com.immersiveconvergence.api.util.ICUtils;
 import com.google.common.collect.Lists;
+import com.immersiveconvergence.api.crafting.ICFluidRecipeIndex;
+import com.immersiveconvergence.api.crafting.ICRecipeBase;
+import com.immersiveconvergence.api.crafting.ICRecipeList;
+import com.immersiveconvergence.api.util.ICUtils;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
@@ -34,8 +33,8 @@ public class ElectrolyticCrucibleBatteryRecipe extends ICRecipeBase {
         this.outputList = ICUtils.fromItems(itemOutput);
     }
 
-    public static final ITRecipeList<ElectrolyticCrucibleBatteryRecipe> recipeList = new ITRecipeList<>();
-    private static final ITFluidRecipeIndex<ElectrolyticCrucibleBatteryRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput0);
+    public static final ICRecipeList<ElectrolyticCrucibleBatteryRecipe> recipeList = new ICRecipeList<>();
+    private static final ICFluidRecipeIndex<ElectrolyticCrucibleBatteryRecipe> index = new ICFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput0);
 
     public static ElectrolyticCrucibleBatteryRecipe addRecipe(FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidOutput2, ItemStack itemOutput, FluidStack fluidInput0, int energy, int time) { return addRecipe(new ElectrolyticCrucibleBatteryRecipe(fluidOutput0, fluidOutput1, fluidOutput2, itemOutput, fluidInput0, energy, time)); }
 

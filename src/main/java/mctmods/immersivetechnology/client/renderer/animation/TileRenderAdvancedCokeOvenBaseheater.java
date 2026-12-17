@@ -2,7 +2,7 @@ package mctmods.immersivetechnology.client.renderer.animation;
 
 
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityAdvancedCokeOvenBaseheater;
+import mctmods.immersivetechnology.common.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenBaseheater;
 
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.ICClientUtils;

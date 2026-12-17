@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.core.integration.opencomputers;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilersolid.TileEntityBoilerSolidMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilersolid.TileEntityBoilerSolidSlave;
+import mctmods.immersivetechnology.common.tileentities.boilersolid.TileEntityBoilerSolidMaster;
+import mctmods.immersivetechnology.common.tileentities.boilersolid.TileEntityBoilerSolidSlave;
 import mctmods.immersivetechnology.core.integration.computer.ITComputerTables;
 
 import com.immersiveconvergence.api.compat.opencomputers.ManagedEnvironmentIC;

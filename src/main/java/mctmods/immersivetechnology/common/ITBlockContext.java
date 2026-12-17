@@ -1,8 +1,8 @@
 package mctmods.immersivetechnology.common;
 
 import mctmods.immersivetechnology.ImmersiveTechnology;
-import mctmods.immersivetechnology.common.util.ITLogger;
 import mctmods.immersivetechnology.core.registration.ITCreativeTab;
+import mctmods.immersivetechnology.core.util.ITLogger;
 
 import com.immersiveconvergence.api.block.BlockContext;
 import com.immersiveconvergence.api.gui.ICGuiUtils;

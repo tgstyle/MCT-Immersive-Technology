@@ -1,13 +1,12 @@
 package mctmods.immersivetechnology.common.recipes;
 
-import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
-import mctmods.immersivetechnology.common.util.ITRecipeList;
-
-import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.google.common.collect.Lists;
+import com.immersiveconvergence.api.crafting.ICFluidRecipeIndex;
+import com.immersiveconvergence.api.crafting.ICRecipeBase;
+import com.immersiveconvergence.api.crafting.ICRecipeList;
+import java.util.function.Predicate;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
-import java.util.function.Predicate;
 
 public class HeatExchangerRecipe extends ICRecipeBase {
     public static float timeModifier = 1;
@@ -33,8 +32,8 @@ public class HeatExchangerRecipe extends ICRecipeBase {
         if (fluidOutput1 != null) { this.fluidOutputList.add(fluidOutput1); }
     }
 
-    public static final ITRecipeList<HeatExchangerRecipe> recipeList = new ITRecipeList<>();
-    private static final ITFluidRecipeIndex<HeatExchangerRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput0);
+    public static final ICRecipeList<HeatExchangerRecipe> recipeList = new ICRecipeList<>();
+    private static final ICFluidRecipeIndex<HeatExchangerRecipe> index = new ICFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput0);
 
     public static HeatExchangerRecipe addRecipe(FluidStack fluidOutput0, FluidStack fluidOutput1, FluidStack fluidInput0, FluidStack fluidInput1, int energy, int time) { return addRecipe(new HeatExchangerRecipe(fluidOutput0, fluidOutput1, fluidInput0, fluidInput1, energy, time)); }
 

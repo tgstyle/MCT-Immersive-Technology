@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.core.integration.opencomputers;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.distiller.TileEntityDistillerMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.distiller.TileEntityDistillerSlave;
+import mctmods.immersivetechnology.common.tileentities.distiller.TileEntityDistillerMaster;
+import mctmods.immersivetechnology.common.tileentities.distiller.TileEntityDistillerSlave;
 import mctmods.immersivetechnology.core.integration.computer.ITComputerTables;
 
 import com.immersiveconvergence.api.compat.opencomputers.ManagedEnvironmentIC;

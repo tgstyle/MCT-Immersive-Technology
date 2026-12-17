@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.common.gui;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.boilersolid.TileEntityBoilerSolidMaster;
+import mctmods.immersivetechnology.common.tileentities.boilersolid.TileEntityBoilerSolidMaster;
 
 import com.immersiveconvergence.api.gui.ICContainerBase;
 import com.immersiveconvergence.api.gui.ICContainerSlots;

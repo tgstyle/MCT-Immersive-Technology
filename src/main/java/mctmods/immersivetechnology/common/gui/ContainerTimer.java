@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.common.gui;
 
-import mctmods.immersivetechnology.common.blocks.connectors.tileentities.TileEntityTimer;
+import mctmods.immersivetechnology.common.tileentities.timer.TileEntityTimer;
 
 import com.immersiveconvergence.api.gui.ICContainerBase;
 import com.immersiveconvergence.api.gui.ICContainerSlots;

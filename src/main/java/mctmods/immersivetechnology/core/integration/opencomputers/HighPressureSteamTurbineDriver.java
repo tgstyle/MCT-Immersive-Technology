@@ -1,7 +1,7 @@
 package mctmods.immersivetechnology.core.integration.opencomputers;
 
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.highpressuresteamturbine.TileEntityHighPressureSteamTurbineMaster;
-import mctmods.immersivetechnology.common.multiblocks.metal.tileentities.highpressuresteamturbine.TileEntityHighPressureSteamTurbineSlave;
+import mctmods.immersivetechnology.common.tileentities.highpressuresteamturbine.TileEntityHighPressureSteamTurbineMaster;
+import mctmods.immersivetechnology.common.tileentities.highpressuresteamturbine.TileEntityHighPressureSteamTurbineSlave;
 import mctmods.immersivetechnology.core.integration.computer.ITComputerTables;
 
 import com.immersiveconvergence.api.compat.opencomputers.ManagedEnvironmentIC;

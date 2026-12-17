@@ -2,12 +2,14 @@ package mctmods.immersivetechnology.common.blocks.connectors;
 
 
 import mctmods.immersivetechnology.common.blocks.BlockITTileProvider;
-import mctmods.immersivetechnology.common.blocks.connectors.tileentities.TileEntityTimer;
 import mctmods.immersivetechnology.common.blocks.connectors.types.BlockType_Connectors;
+import mctmods.immersivetechnology.common.tileentities.timer.TileEntityTimer;
 
 import com.immersiveconvergence.api.block.ICItemBlockBase;
 import com.immersiveconvergence.api.block.ICProperties;
 import com.immersiveconvergence.api.client.IICOBJModelCallback;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.properties.PropertyInteger;
@@ -22,8 +24,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 public class BlockConnectors extends BlockITTileProvider<BlockType_Connectors> {
     public static final PropertyInteger ROTATION = PropertyInteger.create("rotation", 0, 3);

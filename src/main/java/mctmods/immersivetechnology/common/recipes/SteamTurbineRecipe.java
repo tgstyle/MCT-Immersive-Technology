@@ -1,11 +1,11 @@
 package mctmods.immersivetechnology.common.recipes;
 
-import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
-import mctmods.immersivetechnology.common.util.ITRecipeList;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 
-import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.google.common.collect.Lists;
+import com.immersiveconvergence.api.crafting.ICFluidRecipeIndex;
+import com.immersiveconvergence.api.crafting.ICRecipeBase;
+import com.immersiveconvergence.api.crafting.ICRecipeList;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -29,8 +29,8 @@ public class SteamTurbineRecipe extends ICRecipeBase {
 
     public static float defaultTorque() { return Multiblocks.steamTurbine.steamTurbine_torque; }
 
-    public static final ITRecipeList<SteamTurbineRecipe> recipeList = new ITRecipeList<>();
-    private static final ITFluidRecipeIndex<SteamTurbineRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
+    public static final ICRecipeList<SteamTurbineRecipe> recipeList = new ICRecipeList<>();
+    private static final ICFluidRecipeIndex<SteamTurbineRecipe> index = new ICFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
 
     public static void addFuel(FluidStack fluidOutput, FluidStack fluidInput, int time) { addFuel(new SteamTurbineRecipe(fluidOutput, fluidInput, time)); }
 

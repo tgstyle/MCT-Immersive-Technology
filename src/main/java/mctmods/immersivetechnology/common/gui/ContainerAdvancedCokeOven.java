@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.common.gui;
 
-import mctmods.immersivetechnology.common.multiblocks.stone.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenMaster;
+import mctmods.immersivetechnology.common.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenMaster;
 
 import com.immersiveconvergence.api.crafting.ICCokeOvenRecipe;
 import com.immersiveconvergence.api.gui.ICContainerBase;

@@ -1,12 +1,13 @@
 package mctmods.immersivetechnology.common.blocks.metal;
 
 import mctmods.immersivetechnology.common.blocks.BlockITTileProvider;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashEnergy;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashFluid;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityTrashItem;
 import mctmods.immersivetechnology.common.blocks.metal.types.BlockType_MetalTrash;
+import mctmods.immersivetechnology.common.tileentities.trash.TileEntityTrashEnergy;
+import mctmods.immersivetechnology.common.tileentities.trash.TileEntityTrashFluid;
+import mctmods.immersivetechnology.common.tileentities.trash.TileEntityTrashItem;
 
 import com.immersiveconvergence.api.block.ICItemBlockBase;
+import javax.annotation.Nonnull;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.IBlockState;
@@ -14,7 +15,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import javax.annotation.Nonnull;
 
 public class BlockMetalTrash extends BlockITTileProvider<BlockType_MetalTrash> {
 	public BlockMetalTrash() {

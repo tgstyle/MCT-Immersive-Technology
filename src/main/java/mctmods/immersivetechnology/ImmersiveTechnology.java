@@ -1,11 +1,11 @@
 package mctmods.immersivetechnology;
 
 import mctmods.immersivetechnology.common.ITContent;
-import mctmods.immersivetechnology.common.util.ITLogger;
-import mctmods.immersivetechnology.common.util.ITSounds;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.proxy.CommonProxy;
 import mctmods.immersivetechnology.core.registration.ITCreativeTab;
+import mctmods.immersivetechnology.core.registration.ITSounds;
+import mctmods.immersivetechnology.core.util.ITLogger;
 
 import com.immersiveconvergence.api.ICIntegration;
 import net.minecraftforge.fml.common.Mod;
@@ -15,7 +15,7 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.*;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 
-@Mod(modid = ImmersiveTechnology.MODID, name = ImmersiveTechnology.NAME, acceptedMinecraftVersions = "[1.12.2,1.13)", dependencies = "after:immersiveengineering@[0.12-92,);" + "after:immersivefabrication;" + "required-after:immersiveconvergence@[1.0.186,);" + "required-after:mixinbooter@[10.7,);" + "required-after:forge@[14.23.3.2655,);") public class ImmersiveTechnology {
+@Mod(modid = ImmersiveTechnology.MODID, name = ImmersiveTechnology.NAME, acceptedMinecraftVersions = "[1.12.2,1.13)", dependencies = "after:immersiveengineering@[0.12-92,);" + "after:immersivefabrication;" + "required-after:immersiveconvergence@[1.0.189,);" + "required-after:mixinbooter@[10.7,);" + "required-after:forge@[14.23.3.2655,);") public class ImmersiveTechnology {
 
     public static final String MODID = "immersivetech";
     public static final String NAME = "Immersive Technology";

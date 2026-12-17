@@ -1,10 +1,9 @@
 package mctmods.immersivetechnology.common.recipes;
 
-import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
-import mctmods.immersivetechnology.common.util.ITRecipeList;
-
 import com.google.common.collect.Lists;
+import com.immersiveconvergence.api.crafting.ICFluidRecipeIndex;
 import com.immersiveconvergence.api.crafting.ICRecipeBase;
+import com.immersiveconvergence.api.crafting.ICRecipeList;
 import com.immersiveconvergence.core.config.ICCommonConfig;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
@@ -24,8 +23,8 @@ public class BoilerTankRecipe extends ICRecipeBase {
         this.fluidOutputList = Lists.newArrayList(this.fluidOutput);
     }
 
-    public static final ITRecipeList<BoilerTankRecipe> recipeList = new ITRecipeList<>();
-    private static final ITFluidRecipeIndex<BoilerTankRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
+    public static final ICRecipeList<BoilerTankRecipe> recipeList = new ICRecipeList<>();
+    private static final ICFluidRecipeIndex<BoilerTankRecipe> index = new ICFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
 
     public static BoilerTankRecipe addRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time, double requiredHeat) { return addRecipe(new BoilerTankRecipe(fluidOutput, fluidInput, time, requiredHeat)); }
 

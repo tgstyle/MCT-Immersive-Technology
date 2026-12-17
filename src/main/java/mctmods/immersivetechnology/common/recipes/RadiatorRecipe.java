@@ -1,10 +1,9 @@
 package mctmods.immersivetechnology.common.recipes;
 
-import mctmods.immersivetechnology.common.util.ITFluidRecipeIndex;
-import mctmods.immersivetechnology.common.util.ITRecipeList;
-
-import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.google.common.collect.Lists;
+import com.immersiveconvergence.api.crafting.ICFluidRecipeIndex;
+import com.immersiveconvergence.api.crafting.ICRecipeBase;
+import com.immersiveconvergence.api.crafting.ICRecipeList;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -21,8 +20,8 @@ public class RadiatorRecipe extends ICRecipeBase {
         this.fluidOutputList = Lists.newArrayList(this.fluidOutput);
     }
 
-    public static final ITRecipeList<RadiatorRecipe> recipeList = new ITRecipeList<>();
-    private static final ITFluidRecipeIndex<RadiatorRecipe> index = new ITFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
+    public static final ICRecipeList<RadiatorRecipe> recipeList = new ICRecipeList<>();
+    private static final ICFluidRecipeIndex<RadiatorRecipe> index = new ICFluidRecipeIndex<>(recipeList, recipe -> recipe.fluidInput);
 
     public static RadiatorRecipe addRecipe(FluidStack fluidOutput, FluidStack fluidInput, int time) { return addRecipe(new RadiatorRecipe(fluidOutput, fluidInput, time)); }
 

@@ -1,12 +1,12 @@
 package mctmods.immersivetechnology.common.tileentities;
 
-import mctmods.immersivetechnology.common.util.TranslationKey;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Settings;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.block.ICTileEntityOSD;
+import javax.annotation.Nonnull;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.RayTraceResult;
-import javax.annotation.Nonnull;
 
 public abstract class TileEntityCommonOSD extends ICTileEntityOSD {
     abstract public TranslationKey text();

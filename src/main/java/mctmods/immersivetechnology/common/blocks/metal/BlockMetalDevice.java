@@ -2,13 +2,14 @@ package mctmods.immersivetechnology.common.blocks.metal;
 
 
 import mctmods.immersivetechnology.common.blocks.BlockITTileProvider;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityAdvancedCokeOvenBaseheater;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityHeatCreative;
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityRotorCreative;
 import mctmods.immersivetechnology.common.blocks.metal.types.BlockType_MetalDevice;
+import mctmods.immersivetechnology.common.tileentities.advancedcokeoven.TileEntityAdvancedCokeOvenBaseheater;
+import mctmods.immersivetechnology.common.tileentities.creative.TileEntityHeatCreative;
+import mctmods.immersivetechnology.common.tileentities.creative.TileEntityRotorCreative;
 
 import com.immersiveconvergence.api.block.ICItemBlockBase;
 import com.immersiveconvergence.api.block.ICProperties;
+import javax.annotation.Nonnull;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.IBlockState;
@@ -19,7 +20,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumFacing.Axis;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import javax.annotation.Nonnull;
 
 public class BlockMetalDevice extends BlockITTileProvider<BlockType_MetalDevice> {
 

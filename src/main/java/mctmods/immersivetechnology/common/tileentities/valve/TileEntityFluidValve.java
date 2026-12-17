@@ -1,0 +1,112 @@
+package mctmods.immersivetechnology.common.tileentities.valve;
+
+import mctmods.immersivetechnology.common.gui.ITGUI;
+import mctmods.immersivetechnology.core.util.TranslationKey;
+
+import com.immersiveconvergence.api.fluid.IICFluidPipe;
+import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
+import com.immersiveconvergence.api.util.ICUtils;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.model.TRSRTransformation;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import net.minecraftforge.fluids.capability.FluidTankProperties;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidTankProperties;
+import net.minecraftforge.fluids.capability.templates.EmptyFluidHandler;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+public class TileEntityFluidValve extends TileEntityCommonValve implements IFluidHandler, IICFluidPipe, ICBlockInterfaces.IBlockBounds {
+
+	public TileEntityFluidValve() {
+		super(TranslationKey.OVERLAY_OSD_FLUID_VALVE_NORMAL_FIRST_LINE,
+				TranslationKey.OVERLAY_OSD_FLUID_VALVE_SNEAKING_FIRST_LINE,
+				TranslationKey.OVERLAY_OSD_FLUID_VALVE_SNEAKING_SECOND_LINE,
+				ITGUI.GUIID_Fluid_Valve);
+	}
+
+	@Override public boolean canOutputPressurized(boolean consumePower) { return false; }
+
+	@Override public boolean hasOutputConnection(EnumFacing side) { return side == facing; }
+
+	@Override protected String objBaseGroup() { return "Pipe"; }
+
+	@SideOnly(Side.CLIENT) @Override @Nullable public TRSRTransformation applyTransformations(@Nonnull IBlockState object, @Nonnull String group, @Nullable TRSRTransformation transform) { return valveTransform(object, transform, 0, 90, 270, 2, 2); }
+
+	@Override public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {
+		return capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY
+				&& (facing == null || facing.getAxis() == this.facing.getAxis())
+				|| super.hasCapability(capability, facing);
+	}
+
+	@SuppressWarnings("unchecked") @Override @Nullable public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing) {
+		if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
+			if (facing == this.facing) { return (T)this; }
+			else if (facing == this.facing.getOpposite() || facing == null) { return (T)EmptyFluidHandler.INSTANCE; }
+		}
+		return super.getCapability(capability, facing);
+	}
+
+	IFluidTankProperties[] tankProperties = new IFluidTankProperties[] { new FluidTankProperties(null, Integer.MAX_VALUE, true, false) };
+
+	@Override public IFluidTankProperties[] getTankProperties() { return tankProperties; }
+
+	boolean busy = false;
+
+	public IFluidHandler getDestination() {
+		return ICUtils.getNeighborCapability(world, pos, facing.getOpposite(), CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY);
+	}
+
+	@Override public int fill(FluidStack resource, boolean doFill) {
+		if (busy || !open) { return 0; }
+		IFluidHandler destination = getDestination();
+		if (destination == null || resource == null) { return 0; }
+		int canAccept = resource.amount;
+		canAccept = Math.min(timeAllowance(), canAccept);
+		canAccept = keepSize != -1 ? Math.min(Math.max(keepSize - getTankFill(destination.getTankProperties(), resource), 0), canAccept) : canAccept;
+		canAccept = packetLimit != -1 ? Math.min(canAccept, packetLimit) : canAccept;
+		canAccept = scaleByRedstone(canAccept);
+		if (canAccept == 0) { return 0; }
+		FluidStack toInsert = resource.copy();
+		toInsert.amount = canAccept;
+		busy = true;
+		int accepted = destination.fill(toInsert, doFill);
+		busy = false;
+		if (doFill) {
+			acceptedAmount += accepted;
+			packets++;
+		}
+		return accepted;
+	}
+
+	public static int getTankFill(IFluidTankProperties[] properties, FluidStack stack) {
+		int total = 0;
+		for (IFluidTankProperties prop : properties) {
+			FluidStack contents = prop.getContents();
+			if (contents != null && contents.isFluidEqual(stack)) { total += contents.amount; }
+		}
+		return total;
+	}
+
+	@Nullable @Override public FluidStack drain(FluidStack resource, boolean doDrain) { return null; }
+
+	@Nullable @Override public FluidStack drain(int maxDrain, boolean doDrain) { return null; }
+
+	public float isX(float ifTrue, float ifFalse) { return facing.getAxis() == EnumFacing.Axis.X ? ifTrue : ifFalse; }
+
+	public float isY(float ifTrue, float ifFalse) { return facing.getAxis() == EnumFacing.Axis.Y ? ifTrue : ifFalse; }
+
+	public float isZ(float ifTrue, float ifFalse) { return facing.getAxis() == EnumFacing.Axis.Z ? ifTrue : ifFalse; }
+
+	@Override @Nonnull public float[] getBlockBounds() {
+		return new float[]{
+				isX(0, .125f), isY(0, .125f), isZ(0, .125f),
+				isX(1, .875f), isY(1, .875f), isZ(1, .875f)
+		};
+	}
+}

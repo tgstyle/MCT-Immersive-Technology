@@ -1,6 +1,6 @@
 package mctmods.immersivetechnology.client.integration.jei.electrolyticcruciblebattery;
 
-import mctmods.immersivetechnology.common.util.TranslationKey;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.crafting.ICRecipeBase;
 import com.immersiveconvergence.client.integration.jei.ICMultiblockRecipeWrapper;

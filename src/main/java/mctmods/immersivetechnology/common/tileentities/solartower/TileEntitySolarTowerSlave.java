@@ -1,0 +1,102 @@
+package mctmods.immersivetechnology.common.tileentities.solartower;
+
+import com.immersiveconvergence.api.multiblock.ShapeData;
+import mctmods.immersivetechnology.ImmersiveTechnology;
+import mctmods.immersivetechnology.common.gui.ITGUI;
+import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
+import mctmods.immersivetechnology.core.util.ITUtils;
+
+import com.immersiveconvergence.api.multiblock.GenericShape;
+import com.immersiveconvergence.api.multiblock.ICBlockInterfaces;
+import com.immersiveconvergence.api.multiblock.ICTickingRegistry;
+import com.immersiveconvergence.api.multiblock.TileEntityTemplateMultiblock;
+import com.immersiveconvergence.api.util.IICInventory;
+import javax.annotation.Nonnull;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.IFluidTank;
+
+public class TileEntitySolarTowerSlave extends TileEntityTemplateMultiblock<TileEntitySolarTowerSlave, SolarTowerRecipe, TileEntitySolarTowerMaster> implements ICBlockInterfaces.IGuiTile, ICBlockInterfaces.IBlockBounds, ICBlockInterfaces.ICollisionBounds, ICBlockInterfaces.ISelectionBounds, IICInventory {
+    public TileEntitySolarTowerSlave() {
+        super(TileEntityITMultiblockPartSolarTower.instance, 0, true);
+    }
+
+    @Override public void readCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.readCustomNBT(nbt, descPacket); }
+
+    @Override public void writeCustomNBT(@Nonnull NBTTagCompound nbt, boolean descPacket) { super.writeCustomNBT(nbt, descPacket); }
+
+    @Override public void update() {
+        if (isDummy()) { ICTickingRegistry.removeFromTicking(this); }
+        super.update();
+    }
+
+    @Override public boolean isDummy() { return true; }
+
+    @Override public TileEntitySolarTowerMaster master() { return resolveMaster(TileEntitySolarTowerMaster.class); }
+
+    @Override protected GenericShape getShapeGetter() { return ShapeData.get(ImmersiveTechnology.MODID,"solar_tower"); }
+
+    @Override @Nonnull public NonNullList<ItemStack> getInventory() {
+        TileEntitySolarTowerMaster m = master();
+        return m == null ? NonNullList.withSize(4, ItemStack.EMPTY) : m.inventory;
+    }
+
+    @Override public boolean isStackValid(int slot, ItemStack stack) { return true; }
+
+    @Override public int getSlotLimit(int slot) { return 64; }
+
+    @Override public void doGraphicalUpdates(int slot) {
+        if (!isDummy()) { super.doGraphicalUpdates(slot); return; }
+        TileEntitySolarTowerMaster m = master();
+        if (m != null) {
+            m.efficientMarkDirty();
+            m.markContainingBlockForUpdate(null);
+        }
+    }
+
+    @Override @Nonnull public IFluidTank[] getInternalTanks() {
+        TileEntitySolarTowerMaster m = master();
+        return m == null ? new IFluidTank[0] : m.tanks;
+    }
+
+    @Override protected @Nonnull SolarTowerRecipe readRecipeFromNBT(@Nonnull NBTTagCompound tag) { return SolarTowerRecipe.loadFromNBT(tag); }
+
+    @Override @Nonnull public int[] getOutputTanks() { return ITUtils.EMPTY_INT_ARRAY; }
+
+    @Override public boolean additionalCanProcessCheck(@Nonnull MultiblockProcess<SolarTowerRecipe> process) { return true; }
+
+    @Override public int getMaxProcessPerTick() { return 1; }
+
+    @Override public int getProcessQueueMaxLength() { return 1; }
+
+    @Override protected @Nonnull IFluidTank[] getAccessibleFluidTanks(EnumFacing side, BlockPos position) {
+        TileEntitySolarTowerMaster m = master();
+        return m == null ? ITUtils.emptyIFluidTankList : m.getAccessibleFluidTanks(side, position);
+    }
+
+    @Override protected boolean canFillTankFrom(int iTank, @Nonnull EnumFacing side, @Nonnull FluidStack resource, BlockPos position) {
+        TileEntitySolarTowerMaster m = master();
+        return m != null && m.canFillTankFrom(iTank, side, resource, position);
+    }
+
+    @Override protected boolean canDrainTankFrom(int iTank, @Nonnull EnumFacing side, BlockPos position) {
+        TileEntitySolarTowerMaster m = master();
+        return m != null && m.canDrainTankFrom(iTank, side, position);
+    }
+
+    @Override public boolean canOpenGui() { return formed && master() != null; }
+
+    @Override public int getGuiID() { return ITGUI.GUIID_Solar_Tower; }
+
+    @Override public TileEntity getGuiMaster() { return master(); }
+
+    @Override public int getComparatorInputOverride() {
+        TileEntitySolarTowerMaster m = master();
+        return m == null || !isComparatorPos() ? 0 : m.comparatorValue();
+    }
+}

@@ -1,13 +1,13 @@
 package mctmods.immersivetechnology.client.gui;
 
-import mctmods.immersivetechnology.common.blocks.metal.tileentities.TileEntityStackLimiter;
-import mctmods.immersivetechnology.common.util.TranslationKey;
+import mctmods.immersivetechnology.common.tileentities.valve.TileEntityStackLimiter;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.client.ICClientUtils;
+import java.awt.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.ScaledResolution;
-import java.awt.*;
 
 public class GuiStackLimiter extends GuiCommonValve {
 	public GuiStackLimiter(TileEntityStackLimiter tile) { this.tile = tile; }
