@@ -7,6 +7,7 @@ import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import java.util.List;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -14,6 +15,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -60,6 +62,7 @@ public class MeltingCrucibleCategory extends BaseRecipeCategory<MeltingCrucibleR
     }
 
     @Override public void draw(@Nonnull MeltingCrucibleRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        panel.draw(guiGraphics, TranslationKey.CATEGORY_SOLAR_MELTER_TIME, recipe.getTotalProcessTime(), recipe.inputAmount(), TranslationKey.CATEGORY_SOLAR_MELTER_TEMP, recipe.requiredTemp);
+        panel.draw(guiGraphics, TranslationKey.CATEGORY_SOLAR_MELTER_TEMP, recipe.requiredTemp);
+        JeiTimeText.draw(guiGraphics, Minecraft.getInstance().font, recipe.getTotalProcessTime(), 24, 10);
     }
 }

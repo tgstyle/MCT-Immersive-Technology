@@ -8,6 +8,7 @@ import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import java.util.List;
 import javax.annotation.Nonnull;
 import mezz.jei.api.constants.VanillaTypes;
@@ -17,6 +18,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -70,6 +72,7 @@ public class DistillerCategory extends BaseRecipeCategory<DistillerRecipe> {
 
     @Override public void draw(@Nonnull DistillerRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         getRecipeBackground().draw(guiGraphics, 0, 0);
+        JeiTimeText.draw(guiGraphics, Minecraft.getInstance().font, recipe.getTotalProcessTime(), 60, 6);
         tankOverlay.draw(guiGraphics, 55, 19);
         tankOverlay.draw(guiGraphics, 109, 19);
     }

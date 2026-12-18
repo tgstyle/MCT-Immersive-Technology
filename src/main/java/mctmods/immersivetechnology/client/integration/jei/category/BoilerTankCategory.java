@@ -4,9 +4,11 @@ import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
 import mctmods.immersivetechnology.common.recipes.BoilerTankRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 import mctmods.immersivetechnology.core.util.Reference;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import java.util.List;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -15,6 +17,8 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,6 +35,7 @@ public class BoilerTankCategory extends BaseRecipeCategory<BoilerTankRecipe> {
         ResourceLocation background = Reference.makeTextureLocation("boiler_tank");
         IDrawableStatic back = helper.drawableBuilder(background, 0, 0, 176, 77)
                 .setTextureSize(256, 256)
+                .addPadding(0, 12, 0, 0)
                 .build();
 
         setRecipeBackground(back);
@@ -57,6 +62,10 @@ public class BoilerTankCategory extends BaseRecipeCategory<BoilerTankRecipe> {
 
     @Override public void draw(@Nonnull BoilerTankRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         getRecipeBackground().draw(guiGraphics, 0, 0);
+        Font font = Minecraft.getInstance().font;
+        JeiTimeText.draw(guiGraphics, font, recipe.getTotalProcessTime(), 10, 10);
+        String heat = TranslationKey.GUI_TEMPERATURE.text() + ": " + (int) recipe.requiredHeat;
+        guiGraphics.drawString(font, heat, (getWidth() - font.width(heat)) / 2, getHeight() - 9, 0x404040, false);
         tankOverlay.draw(guiGraphics, 65, 18);
         tankOverlay.draw(guiGraphics, 90, 18);
     }

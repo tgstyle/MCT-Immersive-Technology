@@ -4,22 +4,22 @@ import net.minecraft.network.chat.Component;
 
 public enum TranslationKey {
     CATEGORY_DISTILLER_CHANCE("category." + Reference.MODID + ".metal_multiblock.distiller.chance"),
-    CATEGORY_GAS_TURBINE_CO2("category." + Reference.MODID + ".metal_multiblock.gas_turbine.co2"),
     CATEGORY_SOLAR_MELTER_TEMP("category." + Reference.MODID + ".metal_multiblock.solar_melter.temp"),
-    CATEGORY_SOLAR_MELTER_TIME("category." + Reference.MODID + ".metal_multiblock.solar_melter.time"),
     CATEGORY_SOLAR_TOWER_TEMP("category." + Reference.MODID + ".metal_multiblock.solar_tower.temp"),
-    CATEGORY_SOLAR_TOWER_TIME("category." + Reference.MODID + ".metal_multiblock.solar_tower.time"),
     CATEGORY_STYLENOX_ENERGY("category." + Reference.MODID + ".metal_multiblock.stylenox.energy"),
     CATEGORY_STYLENOX_TIME("category." + Reference.MODID + ".metal_multiblock.stylenox.time"),
     CREATIVE_TAB("itemGroup." + Reference.MODID),
     GUI_APPLY("gui." + Reference.MODID + ".apply"),
+    GUI_BOILER_HEAT_PER_TICK("gui." + Reference.MODID + ".boiler.heat_per_tick"),
     GUI_CRATE_CREATIVE("gui." + Reference.MODID + ".crate_creative"),
     GUI_DIRECTION_EAST("gui." + Reference.MODID + ".direction_east"),
     GUI_DIRECTION_NORTH("gui." + Reference.MODID + ".direction_north"),
     GUI_DIRECTION_SOUTH("gui." + Reference.MODID + ".direction_south"),
     GUI_DIRECTION_WEST("gui." + Reference.MODID + ".direction_west"),
     GUI_EMPTY("gui." + Reference.MODID + ".empty"),
+    GUI_GENERATE("gui." + Reference.MODID + ".generate"),
     GUI_HEAT_LEVEL_DETAILED("gui." + Reference.MODID + ".heat_level_detailed"),
+    GUI_IF_PER_TICK("gui." + Reference.MODID + ".if_per_tick"),
     GUI_STYLENOX_BURNUP("gui." + Reference.MODID + ".stylenox.burnup"),
     GUI_STYLENOX_CRITICAL("gui." + Reference.MODID + ".stylenox.critical"),
     GUI_STYLENOX_IDLE("gui." + Reference.MODID + ".stylenox.idle"),
@@ -68,6 +68,8 @@ public enum TranslationKey {
     public String text(boolean addSpaceBefore, boolean addSpaceAfter) { return (addSpaceBefore ? " " : "") + Component.translatable(location).getString() + (addSpaceAfter ? " " : ""); }
 
     public String text() { return text(false, false); }
+
+    public String format(Object... args) { return Component.translatable(location, args).getString(); }
 
     public String getLocation() { return location; }
 }

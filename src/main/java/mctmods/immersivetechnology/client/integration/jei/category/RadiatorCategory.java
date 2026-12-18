@@ -7,6 +7,8 @@ import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import com.immersiveconvergence.api.integration.jei.JeiTimeText;
+import java.text.DecimalFormat;
 import java.util.List;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -16,6 +18,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +27,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 public class RadiatorCategory extends BaseRecipeCategory<RadiatorRecipe> {
 
+    private static final DecimalFormat TIME_FORMAT = new DecimalFormat("#.####");
     private final IDrawableStatic tankOverlay;
     private final IDrawableAnimated arrow;
     private final IDrawableAnimated drops;
@@ -68,6 +72,7 @@ public class RadiatorCategory extends BaseRecipeCategory<RadiatorRecipe> {
 
     @Override public void draw(@Nonnull RadiatorRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         getRecipeBackground().draw(guiGraphics, 0, 0);
+        JeiTimeText.draw(guiGraphics, Minecraft.getInstance().font, (float) recipe.getTotalProcessTime(), TIME_FORMAT, 50, 10);
 
         tankOverlay.draw(guiGraphics, 11, 11);
         tankOverlay.draw(guiGraphics, 109, 11);

@@ -4,9 +4,11 @@ import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
 import mctmods.immersivetechnology.common.recipes.HeatExchangerRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 import mctmods.immersivetechnology.core.util.Reference;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import java.util.List;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -16,6 +18,8 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -83,6 +87,9 @@ public class HeatExchangerCategory extends BaseRecipeCategory<HeatExchangerRecip
 
     @Override public void draw(@Nonnull HeatExchangerRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics graphics, double mouseX, double mouseY) {
         getRecipeBackground().draw(graphics, 0, 0);
+        Font font = Minecraft.getInstance().font;
+        JeiTimeText.draw(graphics, font, recipe.getTotalProcessTime(), 74, 8);
+        graphics.drawString(font, TranslationKey.GUI_IF_PER_TICK.format(recipe.getTotalProcessEnergy() / recipe.getTotalProcessTime()), 61, 20, 0x8B8B8B, true);
         tankOverlay.draw(graphics, 35, 12);
         tankOverlay.draw(graphics, 12, 12);
         tankOverlay.draw(graphics, 125, 12);

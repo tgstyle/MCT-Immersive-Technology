@@ -1,6 +1,7 @@
 package mctmods.immersivetechnology.client.integration.jei.category;
 
 import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
+import mctmods.immersivetechnology.client.integration.jei.JeiHeatText;
 import mctmods.immersivetechnology.common.recipes.BoilerLiquidRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 import mctmods.immersivetechnology.core.util.Reference;
@@ -61,6 +62,7 @@ public class BoilerLiquidCategory extends BaseRecipeCategory<BoilerLiquidRecipe>
 
     @Override public void draw(@Nonnull BoilerLiquidRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         getRecipeBackground().draw(guiGraphics, 0, 0);
+        JeiHeatText.drawBoiler(guiGraphics, recipe.getHeatPerTick(), recipe.getTargetHeat());
         tankOverlay.draw(guiGraphics, 78, 18);
     }
 }

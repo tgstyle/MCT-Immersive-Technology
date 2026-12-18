@@ -31,13 +31,14 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 public class StyleNOXCategory extends BaseRecipeCategory<StyleNOXRecipe> {
 
+    private static final int PANEL_HEIGHT = 74;
     private final IDrawableStatic tankOverlay;
 
     public StyleNOXCategory(IGuiHelper helper) {
         super(helper, JEIRecipeTypes.STYLENOX, "block.immersivetechnology.stylenox");
 
         ResourceLocation background = Reference.makeTextureLocation("stylenox");
-        setRecipeBackground(helper.createDrawable(background, 0, 0, 176, 74));
+        setRecipeBackground(helper.drawableBuilder(background, 0, 0, 176, PANEL_HEIGHT).setTextureSize(256, 256).addPadding(0, 22, 0, 0).build());
         setIcon(MultiblockRegistry.STYLENOX.iconStack());
 
         tankOverlay = helper.createDrawable(background, 177, 31, 20, 51);
@@ -71,8 +72,8 @@ public class StyleNOXCategory extends BaseRecipeCategory<StyleNOXRecipe> {
         tankOverlay.draw(guiGraphics, 25, 19);
         tankOverlay.draw(guiGraphics, 44, 19);
         Component time = Component.translatable(TranslationKey.CATEGORY_STYLENOX_TIME.getLocation(), recipe.getTotalProcessTime() / 20);
-        guiGraphics.drawString(font, time, getWidth() / 2 - font.width(time) / 2, 0, 0xAAAAAA, true);
+        guiGraphics.drawString(font, time, getWidth() / 2 - font.width(time) / 2, PANEL_HEIGHT + 3, 0x404040, false);
         Component energy = Component.translatable(TranslationKey.CATEGORY_STYLENOX_ENERGY.getLocation(), recipe.getTotalProcessEnergy());
-        guiGraphics.drawString(font, energy, getWidth() / 2 - font.width(energy) / 2, 9, 0xAAAAAA, true);
+        guiGraphics.drawString(font, energy, getWidth() / 2 - font.width(energy) / 2, PANEL_HEIGHT + 12, 0x404040, false);
     }
 }
