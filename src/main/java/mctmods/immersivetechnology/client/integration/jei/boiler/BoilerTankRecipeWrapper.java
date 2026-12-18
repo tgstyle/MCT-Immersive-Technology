@@ -21,6 +21,6 @@ public class BoilerTankRecipeWrapper extends ICMultiblockRecipeWrapper {
 	@Override @SideOnly(Side.CLIENT) public void drawInfo(@Nonnull Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) {
 		ICTimeText.drawTimeText(minecraft, recipe.getTotalProcessTime(), 10, 10);
 		String text = TranslationKey.KEYWORD_HEAT_LEVEL.text() + ": " + (int)recipe.requiredHeat;
-		minecraft.fontRenderer.drawString(text, 10, 60, 0x8B8B8B, true);
+		minecraft.fontRenderer.drawString(text, (recipeWidth - minecraft.fontRenderer.getStringWidth(text)) / 2, recipeHeight - 9, 0x404040);
 	}
 }

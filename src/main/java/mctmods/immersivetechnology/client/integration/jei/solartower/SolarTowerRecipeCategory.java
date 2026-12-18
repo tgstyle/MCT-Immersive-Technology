@@ -28,7 +28,7 @@ public class SolarTowerRecipeCategory extends ITRecipeCategory<SolarTowerRecipe,
 	private final ITickTimer timer;
 
 	public SolarTowerRecipeCategory(IGuiHelper helper) {
-		super("solarTower", "tile.immersivetech.metal_multiblock.solar_tower.name", helper.createDrawable(background, 0, 0, 176, 77), SolarTowerRecipe.class, ITMultiblockIngredients.SOLAR_TOWER);
+		super("solarTower", "tile.immersivetech.metal_multiblock.solar_tower.name", helper.drawableBuilder(background, 0, 0, 176, 77).addPadding(0, 12, 0, 0).build(), SolarTowerRecipe.class, ITMultiblockIngredients.SOLAR_TOWER);
 		tankOverlay = helper.drawableBuilder(background, 177, 31, 16, 47).addPadding(-2, 2, -2, 2).build();
 		reflectorOverlay = helper.drawableBuilder(background, 198, 31, 10, 10).addPadding(0,0,0,0).build();
 		timer = helper.createTickTimer(200, 3, false);

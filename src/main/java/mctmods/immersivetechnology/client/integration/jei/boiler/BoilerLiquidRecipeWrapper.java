@@ -1,7 +1,6 @@
 package mctmods.immersivetechnology.client.integration.jei.boiler;
 
 import mctmods.immersivetechnology.common.recipes.BoilerLiquidRecipe;
-import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.client.integration.jei.ICMultiblockRecipeWrapper;
 import javax.annotation.Nonnull;
@@ -17,12 +16,5 @@ public class BoilerLiquidRecipeWrapper extends ICMultiblockRecipeWrapper {
 		this.recipe = recipe;
 	}
 
-	@Override @SideOnly(Side.CLIENT) public void drawInfo(@Nonnull Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) {
-		String text = TranslationKey.KEYWORD_GENERATE.text();
-		minecraft.fontRenderer.drawString(text, 10, 21, 0x8B8B8B, true);
-		text = TranslationKey.GUI_BOILER_HEAT_PER_TICK.format(recipe.heatPerTick);
-		minecraft.fontRenderer.drawString(text, 10, 31, 0x8B8B8B, true);
-		text = TranslationKey.KEYWORD_HEAT_LEVEL.text() + ": " + (int)recipe.targetHeat;
-		minecraft.fontRenderer.drawString(text, 10, 41, 0x8B8B8B, true);
-	}
+	@Override @SideOnly(Side.CLIENT) public void drawInfo(@Nonnull Minecraft minecraft, int recipeWidth, int recipeHeight, int mouseX, int mouseY) { BoilerHeatText.draw(minecraft, recipe.heatPerTick, recipe.targetHeat); }
 }

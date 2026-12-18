@@ -27,6 +27,7 @@ public class SolarTowerRecipeWrapper extends ICMultiblockRecipeWrapper {
 		float time = recipe.getTotalProcessTime() / (speedMult() * (timer.getValue() + 1));
 		ICTimeText.drawTimeText(minecraft, time, format, 21, 10);
 		String text = TranslationKey.KEYWORD_HEAT_LEVEL.text() + ": " + (int)((SolarTowerRecipe)recipe).requiredTemp;
-		minecraft.fontRenderer.drawString(text, 21, 20, 0x8B8B8B, true);
+		int left = (recipeWidth - minecraft.fontRenderer.getStringWidth(text)) / 2;
+		minecraft.fontRenderer.drawString(text, left, 80, 0x8B8B8B, true);
 	}
 }

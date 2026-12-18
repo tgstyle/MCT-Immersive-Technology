@@ -18,7 +18,7 @@ import javax.annotation.Nonnull;
 public class BoilerSolidRecipeCategory extends ITRecipeCategory<BoilerSolidRecipe, BoilerSolidRecipeWrapper> {
 	public static ResourceLocation background = new ResourceLocation("immersivetech:textures/gui/boiler_solid.png");
 
-	public BoilerSolidRecipeCategory(IGuiHelper helper) { super("boilerSolid", "tile.immersivetech.metal_multiblock2.boiler_solid.name", helper.createDrawable(background, 0, 0, 176, 77), BoilerSolidRecipe.class, ITMultiblockIngredients.BOILER_SOLID); }
+	public BoilerSolidRecipeCategory(IGuiHelper helper) { super("boilerSolid", "tile.immersivetech.metal_multiblock2.boiler_solid.name", helper.createDrawable(background, 0, 0, 176, 76), BoilerSolidRecipe.class, ITMultiblockIngredients.BOILER_SOLID); }
 
 	@Override public void setRecipe(@Nonnull IRecipeLayout recipeLayout, @Nonnull BoilerSolidRecipeWrapper recipeWrapper, @Nonnull IIngredients ingredients) {
 		List<List<ItemStack>> inputs = ingredients.getInputs(VanillaTypes.ITEM);
