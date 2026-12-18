@@ -3,7 +3,6 @@ package mctmods.immersivetechnology.client.integration.jei.category;
 import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
 import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
-import mctmods.immersivetechnology.core.util.Reference;
 import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
@@ -11,40 +10,26 @@ import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
 import java.util.List;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
-import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public class SolarTowerCategory extends BaseRecipeCategory<SolarTowerRecipe> {
 
-    private final IDrawableStatic tankOverlay;
+    private final SolarPanel panel;
 
     public SolarTowerCategory(IGuiHelper helper) {
         super(helper, JEIRecipeTypes.SOLAR_TOWER, "block.immersivetechnology.solar_tower");
 
-        ResourceLocation background = Reference.makeTextureLocation("solar");
-        IDrawableStatic back = helper.drawableBuilder(background, 0, 0, 176, 74)
-                .setTextureSize(256, 256)
-                .build();
-
-        setRecipeBackground(back);
+        panel = new SolarPanel(helper);
+        setRecipeBackground(panel.background());
         setIcon(MultiblockRegistry.SOLAR_TOWER.iconStack());
-
-        tankOverlay = helper.drawableBuilder(background, 177, 31, 20, 51)
-                .setTextureSize(256, 256)
-                .build();
     }
 
     @Override public void setRecipe(@Nonnull IRecipeLayoutBuilder builder, @Nonnull SolarTowerRecipe recipe, @Nonnull IFocusGroup focuses) {
@@ -75,23 +60,6 @@ public class SolarTowerCategory extends BaseRecipeCategory<SolarTowerRecipe> {
     }
 
     @Override public void draw(@Nonnull SolarTowerRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        getRecipeBackground().draw(guiGraphics, 0, 0);
-
-        tankOverlay.draw(guiGraphics, 100, 19);
-        tankOverlay.draw(guiGraphics, 124, 19);
-
-        Font font = Minecraft.getInstance().font;
-
-        Component timeComponent = Component.translatable(TranslationKey.CATEGORY_SOLAR_TOWER_TIME.getLocation(), recipe.getTotalProcessTime(), recipe.inputAmount())
-                .withStyle(style -> style.withColor(TextColor.fromRgb(0xAAAAAA)));
-        int timeWidth = font.width(timeComponent);
-        int timeX = 122 - timeWidth / 2;
-        guiGraphics.drawString(font, timeComponent, timeX, 0, 0xAAAAAA, true);
-
-        Component tempComponent = Component.translatable(TranslationKey.CATEGORY_SOLAR_TOWER_TEMP.getLocation(), recipe.requiredTemp)
-                .withStyle(style -> style.withColor(TextColor.fromRgb(0xAAAAAA)));
-        int tempWidth = font.width(tempComponent);
-        int tempX = 122 - tempWidth / 2;
-        guiGraphics.drawString(font, tempComponent, tempX, 9, 0xAAAAAA, true);
+        panel.draw(guiGraphics, TranslationKey.CATEGORY_SOLAR_TOWER_TIME, recipe.getTotalProcessTime(), recipe.inputAmount(), TranslationKey.CATEGORY_SOLAR_TOWER_TEMP, recipe.requiredTemp);
     }
 }
