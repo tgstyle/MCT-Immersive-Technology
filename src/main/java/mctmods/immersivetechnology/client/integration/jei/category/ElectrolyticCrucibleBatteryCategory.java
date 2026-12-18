@@ -4,9 +4,11 @@ import mctmods.immersivetechnology.client.integration.jei.JEIRecipeTypes;
 import mctmods.immersivetechnology.common.recipes.ElectrolyticCrucibleBatteryRecipe;
 import mctmods.immersivetechnology.core.registration.MultiblockRegistry;
 import mctmods.immersivetechnology.core.util.Reference;
+import mctmods.immersivetechnology.core.util.TranslationKey;
 
 import com.immersiveconvergence.api.integration.jei.BaseRecipeCategory;
 import com.immersiveconvergence.api.integration.jei.JeiFluidSlots;
+import com.immersiveconvergence.api.integration.jei.JeiTimeText;
 import java.util.List;
 import javax.annotation.Nonnull;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -16,6 +18,8 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
@@ -71,6 +75,9 @@ public class ElectrolyticCrucibleBatteryCategory extends BaseRecipeCategory<Elec
 
     @Override public void draw(@Nonnull ElectrolyticCrucibleBatteryRecipe recipe, @Nonnull IRecipeSlotsView recipeSlotsView, @Nonnull GuiGraphics guiGraphics, double mouseX, double mouseY) {
         getRecipeBackground().draw(guiGraphics, 0, 0);
+        Font font = Minecraft.getInstance().font;
+        JeiTimeText.draw(guiGraphics, font, recipe.getTotalProcessTime(), 54, 8);
+        guiGraphics.drawString(font, TranslationKey.GUI_IF_PER_TICK.format(recipe.getTotalProcessEnergy() / recipe.getTotalProcessTime()), 41, 20, 0x8B8B8B, true);
 
         tankOverlay.draw(guiGraphics, 11, 11);
         tankOverlay.draw(guiGraphics, 101, 12);
