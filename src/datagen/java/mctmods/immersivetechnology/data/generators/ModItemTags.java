@@ -32,7 +32,6 @@ public class ModItemTags extends ItemTagsProvider {
         ingredientTag("coil_hv", "coil_hv", "coil_acsr");
         ingredientTag("furnace_heater", "furnace_heater", "heating_element");
         ingredientTag("component_steel", "component_steel", "assembly_steel");
-        tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("immersiveengineering", "tools/hammers"))).add(ModItems.FORMATION_TOOL.get());
         ModBlocks.NEEDS_IE.forEach(entry -> tag(drops(entry)).addOptional(entry.getId()));
     }
 

@@ -131,7 +131,6 @@ import net.minecraftforge.registries.RegistryObject;
     private static void registerManualEntries() {
         ICManual.addEntry("intro", CAT_IT, ICManual.text("intro0"));
         ICManual.addEntry("fluidPipes", CAT_IT, ICManual.text("fluidPipes3"), ICManual.text("fluidPipes4"));
-        ICManual.addEntry("technologistsWrench", CAT_IT, ICManual.crafting("technologistsWrench0", new ItemStack(ModItems.FORMATION_TOOL.get())));
         ICManual.addEntry("advancedCokeOven", CAT_PROCESSING, ICManual.multiblock("advancedCokeOven0", AdvancedCokeOven.INSTANCE), ICManual.text("advancedCokeOven1"), ICManual.crafting("advancedCokeOven2", new ItemStack(ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get())), ICManual.text("advancedCokeOven3"));
         ICManual.addEntry("boilerTank", CAT_POWER, ICManual.multiblock("boilerTank0", BoilerTank.INSTANCE), ICManual.text("boilerTank1"), ICManual.text("boilerTank2"));
         ICManual.addEntry("boilerLiquid", CAT_POWER, ICManual.multiblock("boilerLiquid0", BoilerLiquid.INSTANCE), ICManual.text("boilerLiquid1"), ICManual.text("boilerLiquid2"));

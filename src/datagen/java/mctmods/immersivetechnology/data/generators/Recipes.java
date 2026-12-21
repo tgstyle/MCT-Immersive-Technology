@@ -102,10 +102,6 @@ public class Recipes extends RecipeProvider {
         }
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get(), 1).define('S', forgeTag("sheetmetals/iron")).define('H', ModItemTags.itTag("furnace_heater")).define('R', Items.REDSTONE).pattern("SSS").pattern("HRH").pattern("SSS").unlockedBy("has_furnace_heater", has(ModItemTags.itTag("furnace_heater"))).save(ie, toResourceLocation("advanced_coke_oven_baseheater"));
-
-        ResourceLocation formationToolId = toResourceLocation("formation_tool");
-        Consumer<Consumer<FinishedRecipe>> formationToolRecipe = inner -> ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.FORMATION_TOOL.get(), 1).define('I', forgeTag("ingots/iron")).define('E', forgeTag("ingots/electrum")).pattern(" I ").pattern(" EI").pattern("I  ").unlockedBy("has_iron_ingot", has(forgeTag("ingots/iron"))).save(inner, formationToolId);
-        ConditionalRecipe.builder().addCondition(ifabAbsentOrIe()).addRecipe(formationToolRecipe).generateAdvancement(Reference.rl("recipes/tools/crafting/formation_tool")).build(consumer, formationToolId);
     }
 
     private void recipesAdvancedCokeOven(@Nonnull Consumer<FinishedRecipe> out) {
