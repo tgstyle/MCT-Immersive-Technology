@@ -49,6 +49,8 @@ import net.minecraftforge.common.crafting.ConditionalRecipe;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.conditions.ICondition;
 import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
+import net.minecraftforge.common.crafting.conditions.NotCondition;
+import net.minecraftforge.common.crafting.conditions.OrCondition;
 import net.minecraftforge.fluids.FluidStack;
 
 public class Recipes extends RecipeProvider {
@@ -85,7 +87,7 @@ public class Recipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.Stone.REINFORCED_COKE_BRICK.get().asItem(), 1).define('P', forgeTag("plates/steel")).define('C', ModItemTags.itTag("cokebrick")).pattern("P").pattern("C").unlockedBy("has_steel_plate", has(forgeTag("plates/steel"))).save(ie, toResourceLocation("reinforced_coke_brick"));
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.Stone.REINFORCED_COKE_BRICK.get().asItem(), 1).define('S', ModBlocks.Stone.SLAB_REINFORCED_COKE_BRICK.get()).pattern("S").pattern("S").unlockedBy("has_slab_reinforced_coke_brick", has(ModBlocks.Stone.SLAB_REINFORCED_COKE_BRICK.get())).save(consumer, toResourceLocation("reinforced_coke_brick_slab_back"));
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.Stone.SLAB_REINFORCED_COKE_BRICK.get().asItem(), 6).define('B', ModBlocks.Stone.REINFORCED_COKE_BRICK.get()).pattern("BBB").unlockedBy("has_reinforced_coke_brick", has(ModBlocks.Stone.REINFORCED_COKE_BRICK.get())).save(consumer, toResourceLocation("reinforced_coke_brick_slab"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.Metal.TECHNOLOGY_ENGINEERING.get().asItem(), 4).define('C', forgeTag("sheetmetals/copper")).define('S', ModItemTags.itTag("component_steel")).define('E', forgeTag("ingots/electrum")).pattern("CSC").pattern("SES").pattern("CSC").unlockedBy("has_copper_sheetmetal", has(forgeTag("sheetmetals/copper"))).save(ie, toResourceLocation("technology_engineering"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.Metal.TECHNOLOGY_ENGINEERING.get().asItem(), 4).define('C', forgeTag("sheetmetals/copper")).define('S', ModItemTags.itTag("component_steel")).define('E', forgeTag("ingots/electrum")).pattern("CSC").pattern("SES").pattern("CSC").unlockedBy("has_copper_sheetmetal", has(forgeTag("sheetmetals/copper"))).save(ICIEConditional.wrap(consumer, ifabAbsentOrIe()), toResourceLocation("technology_engineering"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.Metal.TRASH_ITEM.get().asItem(), 1).define('P', forgeTag("plates/iron")).define('C', Tags.Items.CHESTS_WOODEN).define('S', forgeTag("sheetmetals/iron")).pattern("PPP").pattern("PCP").pattern(" S ").unlockedBy("has_iron_plate", has(forgeTag("plates/iron"))).save(consumer, toResourceLocation("trash_item"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.Metal.TRASH_FLUID.get().asItem(), 1).define('P', forgeTag("plates/iron")).define('B', ModItemTags.itTag("fluid_pump")).define('S', forgeTag("sheetmetals/iron")).pattern("PPP").pattern("PBP").pattern(" S ").unlockedBy("has_iron_plate", has(forgeTag("plates/iron"))).save(ie, toResourceLocation("trash_fluid"));
@@ -101,7 +103,9 @@ public class Recipes extends RecipeProvider {
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get(), 1).define('S', forgeTag("sheetmetals/iron")).define('H', ModItemTags.itTag("furnace_heater")).define('R', Items.REDSTONE).pattern("SSS").pattern("HRH").pattern("SSS").unlockedBy("has_furnace_heater", has(ModItemTags.itTag("furnace_heater"))).save(ie, toResourceLocation("advanced_coke_oven_baseheater"));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.FORMATION_TOOL.get(), 1).define('I', forgeTag("ingots/iron")).define('E', forgeTag("ingots/electrum")).pattern(" I ").pattern(" EI").pattern("I  ").unlockedBy("has_iron_ingot", has(forgeTag("ingots/iron"))).save(consumer, toResourceLocation("formation_tool"));
+        ResourceLocation formationToolId = toResourceLocation("formation_tool");
+        Consumer<Consumer<FinishedRecipe>> formationToolRecipe = inner -> ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.FORMATION_TOOL.get(), 1).define('I', forgeTag("ingots/iron")).define('E', forgeTag("ingots/electrum")).pattern(" I ").pattern(" EI").pattern("I  ").unlockedBy("has_iron_ingot", has(forgeTag("ingots/iron"))).save(inner, formationToolId);
+        ConditionalRecipe.builder().addCondition(ifabAbsentOrIe()).addRecipe(formationToolRecipe).generateAdvancement(Reference.rl("recipes/tools/crafting/formation_tool")).build(consumer, formationToolId);
     }
 
     private void recipesAdvancedCokeOven(@Nonnull Consumer<FinishedRecipe> out) {
@@ -208,6 +212,8 @@ public class Recipes extends RecipeProvider {
     @SuppressWarnings("SameParameterValue") private static TagKey<Fluid> forgeFluidTag(String path) { return FluidTags.create(ResourceLocation.fromNamespaceAndPath("forge", path)); }
 
     @SuppressWarnings("SameParameterValue") private static ICondition modLoaded(String modId) { return new ModLoadedCondition(modId); }
+
+    private static ICondition ifabAbsentOrIe() { return new OrCondition(new NotCondition(modLoaded("immersivefabrication")), modLoaded("immersiveengineering")); }
 
     private record ModLoadedRecipe(FinishedRecipe recipe, String modId) implements FinishedRecipe {
         @Override public void serializeRecipeData(@Nonnull JsonObject json) { recipe.serializeRecipeData(json); }

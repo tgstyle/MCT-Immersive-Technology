@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "immersivefabrication"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "immersiveengineering"
+      }
+    }
+  ],
+  "key": {
+    "C": {
+      "tag": "forge:sheetmetals/copper"
+    },
+    "E": {
+      "tag": "forge:ingots/aluminum"
+    },
+    "S": {
+      "tag": "immersivetechnology:component_steel"
+    }
+  },
+  "pattern": [
+    "CSC",
+    "SES",
+    "CSC"
+  ],
+  "result": {
+    "count": 4,
+    "item": "immersivetechnology:technology_engineering"
+  },
+  "show_notification": true
+}

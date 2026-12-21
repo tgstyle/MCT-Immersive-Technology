@@ -4,6 +4,22 @@
   "conditions": [
     {
       "type": "immersiveconvergence:ie_enabled"
+    },
+    {
+      "type": "forge:or",
+      "values": [
+        {
+          "type": "forge:not",
+          "value": {
+            "type": "forge:mod_loaded",
+            "modid": "immersivefabrication"
+          }
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
     }
   ],
   "key": {

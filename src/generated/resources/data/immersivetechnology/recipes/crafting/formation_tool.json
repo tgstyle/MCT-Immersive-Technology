@@ -1,21 +1,46 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "equipment",
-  "key": {
-    "E": {
-      "tag": "forge:ingots/electrum"
-    },
-    "I": {
-      "tag": "forge:ingots/iron"
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:or",
+          "values": [
+            {
+              "type": "forge:not",
+              "value": {
+                "type": "forge:mod_loaded",
+                "modid": "immersivefabrication"
+              }
+            },
+            {
+              "type": "forge:mod_loaded",
+              "modid": "immersiveengineering"
+            }
+          ]
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "category": "equipment",
+        "key": {
+          "E": {
+            "tag": "forge:ingots/electrum"
+          },
+          "I": {
+            "tag": "forge:ingots/iron"
+          }
+        },
+        "pattern": [
+          " I ",
+          " EI",
+          "I  "
+        ],
+        "result": {
+          "item": "immersivetechnology:formation_tool"
+        },
+        "show_notification": true
+      }
     }
-  },
-  "pattern": [
-    " I ",
-    " EI",
-    "I  "
-  ],
-  "result": {
-    "item": "immersivetechnology:formation_tool"
-  },
-  "show_notification": true
+  ]
 }
