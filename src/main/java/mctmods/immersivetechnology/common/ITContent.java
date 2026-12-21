@@ -8,7 +8,6 @@ import mctmods.immersivetechnology.common.blocks.stone.BlockStoneDecoration;
 import mctmods.immersivetechnology.common.blocks.stone.types.BlockType_StoneDecoration;
 import mctmods.immersivetechnology.common.blocks.wooden.BlockWoodenCrate;
 import mctmods.immersivetechnology.common.fluids.FluidColored;
-import mctmods.immersivetechnology.common.items.ItemFormationTool;
 import mctmods.immersivetechnology.common.items.ItemITBase;
 import mctmods.immersivetechnology.common.multiblocks.metal.BlockMetalMultiblock;
 import mctmods.immersivetechnology.common.multiblocks.metal.BlockMetalMultiblock1;
@@ -153,7 +152,6 @@ import net.minecraftforge.oredict.OreDictionary;
 
     /*MATERIALS*/
     public static Item itemMaterial;
-    public static Item itemFormationTool;
 
     /*FLUIDS*/
     public static Fluid fluidDistWater;
@@ -237,7 +235,6 @@ import net.minecraftforge.oredict.OreDictionary;
 
         /*ITEMS*/
         itemMaterial = new ItemITBase("material", 64, "salt");
-        itemFormationTool = new ItemFormationTool();
     }
 
     public static void init() {

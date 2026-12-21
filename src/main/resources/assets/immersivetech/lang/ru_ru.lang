@@ -7,7 +7,6 @@ tile.immersivetech.stone_decoration.cokebrick_reinforced.name=Армирован
 
 #ITEMS
 item.immersivetech.material.salt.name=Соль
-item.immersivetech.formation_tool.name=Ключ технолога
 
 #FLUIDS
 tile.immersivetech.fluidDistWater.name=Дистиллированная вода
@@ -189,9 +188,6 @@ ie.manual.category.it_processing.name=Переработка и хранение
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=Генерация энергии со стилем!
 ie.manual.entry.intro0=Immersive Technology — это аддон по энергетическим технологиям, идеально дополняющий Immersive Engineering.
-ie.manual.entry.technologistsWrench.name=Ключ технолога
-ie.manual.entry.technologistsWrench.subtext=Затянуть и ослабить
-ie.manual.entry.technologistsWrench0=§6Ключ технолога§r формирует и настраивает мультиблоки Immersive Technology. Он умеет всё то же, что и Молот инженера. Формирует структуры, поворачивает блоки и переключает панели управления между обычным и инвертированным сигналом редстоуна.
 
 ie.manual.entry.advancedCokeOven.name=Улучшенная коксовая печь
 ie.manual.entry.advancedCokeOven.subtext=Теперь это быстро
@@ -403,9 +399,6 @@ desc.engineered_schematics.multiblock.IT:SteamTurbine=Паровая турби�
 desc.engineered_schematics.multiblock.IT:SteelSheetmetalTank=Стальной резервуар жидкости
 desc.engineered_schematics.multiblock.IT:electrolyticCrucibleBattery=Электролитическая тигельная батарея
 desc.engineered_schematics.multiblock.IT:meltingCrucible=Тигель плавления
-desc.immersivetech.info.multiblocksAllowed=Разрешённые мультиблоки:
-desc.immersivetech.info.multiblockForbidden=Запрещённые мультиблоки:
-desc.immersivetech.info.holdShift=§6зажмите кнопку КР§r
 desc.immersivetech.info.redstoneChannel.send=Канал отправки: %1$s
 desc.immersivetech.info.blockSide.io.-1=Нет соединения
 desc.immersivetech.info.blockSide.io.0=Вход

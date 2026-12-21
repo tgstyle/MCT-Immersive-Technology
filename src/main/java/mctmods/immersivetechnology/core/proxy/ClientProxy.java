@@ -182,7 +182,6 @@ import net.minecraftforge.fml.relauncher.Side;
         ICManual.addEntry("fluidPipes", CAT_IT,
                 ICManual.text("fluidPipes3"),
                 ICManual.text("fluidPipes4"));
-        ICManual.addEntry("technologistsWrench", CAT_IT, ICManual.crafting("technologistsWrench0", new ItemStack(ITContent.itemFormationTool)));
 
         if (Multiblocks.enable.enable_advancedCokeOven) { ICManual.addEntry("advancedCokeOven", CAT_PROCESSING, ICManual.multiblock("advancedCokeOven0", TileEntityITMultiblockPartAdvancedCokeOven.instance), ICManual.text("advancedCokeOven1"), ICManual.crafting("advancedCokeOven2", new ItemStack(ITContent.blockMetalDevice, 1, BlockType_MetalDevice.ADVANCED_COKE_OVEN_BASEHEATER.getMeta())), ICManual.text("advancedCokeOven3")); }
         if (Multiblocks.enable.enable_boiler) {

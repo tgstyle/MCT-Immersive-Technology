@@ -7,7 +7,6 @@ tile.immersivetech.stone_decoration.cokebrick_reinforced.name=강화 코크스 �
 
 #ITEMS
 item.immersivetech.material.salt.name=소금
-item.immersivetech.formation_tool.name=기술자 렌치
 
 #FLUIDS
 tile.immersivetech.fluidDistWater.name=증류수
@@ -189,9 +188,6 @@ ie.manual.category.it_processing.name=가공 및 저장
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=스타일 있는 전력 생성!
 ie.manual.entry.intro0=Immersive Technology는 Immersive Engineering을 완벽하게 보완하는 전력 기술 애드온입니다.
-ie.manual.entry.technologistsWrench.name=기술자 렌치
-ie.manual.entry.technologistsWrench.subtext=조이고 풀고
-ie.manual.entry.technologistsWrench0=§6기술자 렌치§r는 Immersive Technology 멀티블록을 형성하고 설정합니다. 엔지니어의 망치로 할 수 있는 일은 모두 할 수 있습니다. 구조물을 형성하고, 블록을 회전시키며, 제어판의 레드스톤 신호를 일반과 반전 사이에서 전환합니다.
 
 ie.manual.entry.advancedCokeOven.name=고급 코크스 오븐
 ie.manual.entry.advancedCokeOven.subtext=이제 빠릅니다
@@ -403,9 +399,6 @@ desc.engineered_schematics.multiblock.IT:SteamTurbine=증기 터빈
 desc.engineered_schematics.multiblock.IT:SteelSheetmetalTank=강철 유체 탱크
 desc.engineered_schematics.multiblock.IT:electrolyticCrucibleBattery=전해 도가니 배터리
 desc.engineered_schematics.multiblock.IT:meltingCrucible=용융 도가니
-desc.immersivetech.info.multiblocksAllowed=허용된 멀티블록:
-desc.immersivetech.info.multiblockForbidden=금지된 멀티블록:
-desc.immersivetech.info.holdShift=§6Shift를 누르세요§r
 desc.immersivetech.info.redstoneChannel.send=채널 송신: %1$s
 desc.immersivetech.info.blockSide.io.-1=연결 없음
 desc.immersivetech.info.blockSide.io.0=입력

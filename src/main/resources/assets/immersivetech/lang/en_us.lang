@@ -7,7 +7,6 @@ tile.immersivetech.stone_decoration.cokebrick_reinforced.name=Reinforced Coke Br
 
 #ITEMS
 item.immersivetech.material.salt.name=Salt
-item.immersivetech.formation_tool.name=Technologist's Wrench
 
 #FLUIDS
 tile.immersivetech.fluidDistWater.name=Distilled Water
@@ -189,9 +188,6 @@ ie.manual.category.it_processing.name=Processing and Storage
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=Power Generation with style!
 ie.manual.entry.intro0=Immersive Technology is a Power Technology add on complimenting Immersive Engineering.
-ie.manual.entry.technologistsWrench.name=Technologist's Wrench
-ie.manual.entry.technologistsWrench.subtext=Righty tighty
-ie.manual.entry.technologistsWrench0=The §6Technologist's Wrench§r forms and configures Immersive Technology multiblocks. Anything the Engineer's Hammer does, it does too. It forms structures, rotates blocks, and switches control panels between normal and inverted redstone.
 
 ie.manual.entry.advancedCokeOven.name=Advanced Coke Oven
 ie.manual.entry.advancedCokeOven.subtext=It's fast now
@@ -404,9 +400,6 @@ desc.engineered_schematics.multiblock.IT:SteamTurbine=Steam Turbine
 desc.engineered_schematics.multiblock.IT:SteelSheetmetalTank=Steel Fluid Tank
 desc.engineered_schematics.multiblock.IT:electrolyticCrucibleBattery=Electrolytic Crucible Battery
 desc.engineered_schematics.multiblock.IT:meltingCrucible=Melting Crucible
-desc.immersivetech.info.multiblocksAllowed=Allowed Multiblocks:
-desc.immersivetech.info.multiblockForbidden=Forbidden Multiblocks:
-desc.immersivetech.info.holdShift=§6Hold Shift§r
 desc.immersivetech.info.redstoneChannel.send=Channel Sending: %1$s
 desc.immersivetech.info.blockSide.io.-1=No Connection
 desc.immersivetech.info.blockSide.io.0=Input

@@ -1,7 +1,6 @@
 itemGroup.immersivetech=Immersive Technology
 tile.immersivetech.stone_decoration.cokebrick_reinforced.name=強化コークスレンガ
 item.immersivetech.material.salt.name=塩
-item.immersivetech.formation_tool.name=技術者のレンチ
 tile.immersivetech.fluidDistWater.name=蒸留水
 tile.immersivetech.fluidSteam.name=蒸気
 tile.immersivetech.exhaustSteam.name=排気蒸気
@@ -118,9 +117,6 @@ tile.immersivetech.connectors.connectors_timer.name=レッドストーンタイ�
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=スタイリッシュな電力生成！
 ie.manual.entry.intro0=Immersive TechnologyはImmersive Engineeringを完璧に補完する電力技術アドオンです。
-ie.manual.entry.technologistsWrench.name=技術者のレンチ
-ie.manual.entry.technologistsWrench.subtext=締めて緩めて
-ie.manual.entry.technologistsWrench0=§6技術者のレンチ§rはImmersive Technologyのマルチブロックを形成し、設定します。エンジニア・ハンマーにできることはすべて行えます。構造物を形成し、ブロックを回転させ、制御パネルのレッドストーン信号を通常と反転で切り替えます。
 
 ie.manual.entry.advancedCokeOven.name=改良型コークス炉
 ie.manual.entry.alternator.name=オルタネーター
@@ -342,9 +338,6 @@ ie.manual.entry.fluidPipes.subtext=より多くの流量
 ie.manual.entry.fluidPipes3=液体のブロックを吸い上げるためには、ポンプ上部からの電源供給と、レッドストーン信号が必要です。ポンプはまた、自動出力機能をもたないタンクおよび他の容器から液体を吸い出すこともできます。これにはレッドストーン信号が必要ですが、電力は不要です。
 ie.manual.entry.fluidPipes4=ポンプに新しいモードが追加されました！液体ポンプの動作モードは、ワイヤカッターで右クリックすることで変更できます。期待どおりに動作しない場合はモードを切り替えてください。
 desc.engineered_schematics.multiblock.IT:HighPressureSteamTurbine=高圧蒸気タービン
-desc.immersivetech.info.multiblocksAllowed=許可されているマルチブロック:
-desc.immersivetech.info.multiblockForbidden=禁止されているマルチブロック:
-desc.immersivetech.info.holdShift=§6Shift キーを押す§r
 desc.immersivetech.info.redstoneChannel.send=送信チャンネル: %1$s
 desc.immersivetech.info.blockSide.io.-1=接続面無し
 desc.immersivetech.info.blockSide.io.0=入力

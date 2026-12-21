@@ -1,7 +1,6 @@
 itemGroup.immersivetech=Imersivní technologie
 tile.immersivetech.stone_decoration.cokebrick_reinforced.name=Zpevněná koková cihla
 item.immersivetech.material.salt.name=Sůl
-item.immersivetech.formation_tool.name=Klíč technologa
 tile.immersivetech.fluidDistWater.name=Destilovaná voda
 tile.immersivetech.fluidSteam.name=Pára
 tile.immersivetech.exhaustSteam.name=Výfuková pára
@@ -118,9 +117,6 @@ tile.immersivetech.connectors.connectors_timer.name=Redstone Časovač
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=Generování energie se stylem!
 ie.manual.entry.intro0=Immersive Technology je doplněk zaměřený na energetiku, který skvěle doplňuje Immersive Engineering.
-ie.manual.entry.technologistsWrench.name=Klíč technologa
-ie.manual.entry.technologistsWrench.subtext=Utáhni a povol
-ie.manual.entry.technologistsWrench0=§6Klíč technologa§r formuje a nastavuje multibloky Immersive Technology. Zvládne vše, co Engineer's Hammer. Formuje struktury, otáčí bloky a přepíná ovládací panely mezi normálním a obráceným signálem redstonu.
 
 ie.manual.entry.advancedCokeOven.name=Pokročilá koksárna
 ie.manual.entry.alternator.name=Alternátor
@@ -187,9 +183,6 @@ desc.engineered_schematics.multiblock.IT:SteamTurbine=Parní turbína
 desc.engineered_schematics.multiblock.IT:SteelSheetmetalTank=Ocelová nádrž na tekutiny
 desc.engineered_schematics.multiblock.IT:electrolyticCrucibleBattery=Elektrolytická kelímková baterie
 desc.engineered_schematics.multiblock.IT:meltingCrucible=Tavicí kelímek
-desc.immersivetech.info.multiblocksAllowed=Povolené multibloky:
-desc.immersivetech.info.multiblockForbidden=Zakázané multibloky:
-desc.immersivetech.info.holdShift=§6Podržte Shift§r
 desc.immersivetech.info.redstoneChannel.send=Kanál odesílání: %1$s
 desc.immersivetech.info.blockSide.io.-1=Bez připojení
 desc.immersivetech.info.blockSide.io.0=Vstup

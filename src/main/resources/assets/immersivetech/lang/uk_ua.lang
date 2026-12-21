@@ -1,7 +1,6 @@
 itemGroup.immersivetech=Поглиблена технологія
 tile.immersivetech.stone_decoration.cokebrick_reinforced.name=Посилена коксівна цегла
 item.immersivetech.material.salt.name=Сіль
-item.immersivetech.formation_tool.name=Ключ технолога
 tile.immersivetech.fluidDistWater.name=Дистильована вода
 tile.immersivetech.fluidSteam.name=Пара
 tile.immersivetech.exhaustSteam.name=Відпрацьована пара
@@ -118,9 +117,6 @@ tile.immersivetech.connectors.connectors_timer.name=Редстоун тайме�
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=Генерація енергії зі стилем!
 ie.manual.entry.intro0=Immersive Technology — це аддон з енергетичних технологій, який ідеально доповнює Immersive Engineering.
-ie.manual.entry.technologistsWrench.name=Ключ технолога
-ie.manual.entry.technologistsWrench.subtext=Затягнути й послабити
-ie.manual.entry.technologistsWrench0=§6Ключ технолога§r формує та налаштовує мультиблоки Immersive Technology. Він уміє все те саме, що й Engineer's Hammer. Формує структури, обертає блоки та перемикає панелі керування між звичайним та інвертованим сигналом редстоуну.
 
 ie.manual.entry.advancedCokeOven.name=Покращена коксівна піч
 ie.manual.entry.alternator.name=Альтернатор
@@ -187,9 +183,6 @@ desc.engineered_schematics.multiblock.IT:SteamTurbine=Парова турбін�
 desc.engineered_schematics.multiblock.IT:SteelSheetmetalTank=Сталевий резервуар для рідин
 desc.engineered_schematics.multiblock.IT:electrolyticCrucibleBattery=Електролітична тигельна батарея
 desc.engineered_schematics.multiblock.IT:meltingCrucible=Плавильний тигель
-desc.immersivetech.info.multiblocksAllowed=Дозволені мультиблоки:
-desc.immersivetech.info.multiblockForbidden=Заборонені мультиблоки:
-desc.immersivetech.info.holdShift=§6Утримуйте Shift§r
 desc.immersivetech.info.redstoneChannel.send=Канал надсилання: %1$s
 desc.immersivetech.info.blockSide.io.-1=Немає з'єднання
 desc.immersivetech.info.blockSide.io.0=Вхід

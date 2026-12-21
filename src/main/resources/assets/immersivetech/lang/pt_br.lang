@@ -7,7 +7,6 @@ tile.immersivetech.stone_decoration.cokebrick_reinforced.name=Tijolos de Coque R
 
 #ITEMS
 item.immersivetech.material.salt.name=Sal
-item.immersivetech.formation_tool.name=Chave do Tecnólogo
 
 #FLUIDS
 tile.immersivetech.fluidDistWater.name=Água Destilada
@@ -189,9 +188,6 @@ ie.manual.category.it_processing.name=Processamento e armazenamento
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=Geração de energia com estilo!
 ie.manual.entry.intro0=Immersive Technology é um add-on de tecnologia energética que complementa perfeitamente o Immersive Engineering.
-ie.manual.entry.technologistsWrench.name=Chave do Tecnólogo
-ie.manual.entry.technologistsWrench.subtext=Aperta e afrouxa
-ie.manual.entry.technologistsWrench0=A §6Chave do Tecnólogo§r forma e configura os multiblocos do Immersive Technology. Ela faz tudo o que o Martelo do Engenheiro faz. Forma estruturas, gira blocos e alterna os painéis de controle entre redstone normal e invertida.
 
 ie.manual.entry.advancedCokeOven.name=Forno de Coque Avançado
 ie.manual.entry.advancedCokeOven.subtext=Agora é rápido
@@ -403,9 +399,6 @@ desc.engineered_schematics.multiblock.IT:SteamTurbine=Turbina a Vapor
 desc.engineered_schematics.multiblock.IT:SteelSheetmetalTank=Tanque de Fluido de Aço
 desc.engineered_schematics.multiblock.IT:electrolyticCrucibleBattery=Bateria de Crisol Eletrolítico
 desc.engineered_schematics.multiblock.IT:meltingCrucible=Crisol de Fusão
-desc.immersivetech.info.multiblocksAllowed=Multiblocos permitidos:
-desc.immersivetech.info.multiblockForbidden=Multiblocos proibidos:
-desc.immersivetech.info.holdShift=§6Segure Shift§r
 desc.immersivetech.info.redstoneChannel.send=Canal de envio: %1$s
 desc.immersivetech.info.blockSide.io.-1=Sem conexão
 desc.immersivetech.info.blockSide.io.0=Entrada

@@ -1,7 +1,6 @@
 itemGroup.immersivetech=Immersive Technologie
 tile.immersivetech.stone_decoration.cokebrick_reinforced.name=Verstärkter Kokskohleziegel
 item.immersivetech.material.salt.name=Salz
-item.immersivetech.formation_tool.name=Techniker-Schlüssel
 tile.immersivetech.fluidDistWater.name=Destilliertes Wasser
 tile.immersivetech.fluidSteam.name=Dampf
 tile.immersivetech.exhaustSteam.name=Auspuffdampf
@@ -118,9 +117,6 @@ tile.immersivetech.connectors.connectors_timer.name=Redstone-Zeitgeber
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=Stromerzeugung mit Stil!
 ie.manual.entry.intro0=Immersive Technology ist ein Energie-Add-on, das Immersive Engineering perfekt ergänzt.
-ie.manual.entry.technologistsWrench.name=Techniker-Schlüssel
-ie.manual.entry.technologistsWrench.subtext=Fest ist fest
-ie.manual.entry.technologistsWrench0=Der §6Techniker-Schlüssel§r formt und konfiguriert Multiblöcke von Immersive Technology. Er kann alles, was auch der Ingenieurshammer kann. Er formt Strukturen, dreht Blöcke und schaltet Bedienfelder zwischen normalem und invertiertem Redstone-Signal um.
 
 ie.manual.entry.advancedCokeOven.name=Verbesserter Koksofen
 ie.manual.entry.alternator.name=Alternator
@@ -187,9 +183,6 @@ desc.engineered_schematics.multiblock.IT:SteamTurbine=Dampfturbine
 desc.engineered_schematics.multiblock.IT:SteelSheetmetalTank=Stahl-Flüssigkeitstank
 desc.engineered_schematics.multiblock.IT:electrolyticCrucibleBattery=Elektrolytische Tiegelbatterie
 desc.engineered_schematics.multiblock.IT:meltingCrucible=Schmelztiegel
-desc.immersivetech.info.multiblocksAllowed=Erlaubte Multiblöcke:
-desc.immersivetech.info.multiblockForbidden=Verbotene Multiblöcke:
-desc.immersivetech.info.holdShift=§6Halte Shift§r
 desc.immersivetech.info.redstoneChannel.send=Sendekanal: %1$s
 desc.immersivetech.info.blockSide.io.-1=Keine Verbindung
 desc.immersivetech.info.blockSide.io.0=Einlass

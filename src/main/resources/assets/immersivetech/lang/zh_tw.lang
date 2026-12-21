@@ -7,7 +7,6 @@ tile.immersivetech.stone_decoration.cokebrick_reinforced.name=強化焦爐磚
 
 #ITEMS
 item.immersivetech.material.salt.name=鹽
-item.immersivetech.formation_tool.name=技術扳手
 
 #FLUIDS
 tile.immersivetech.fluidDistWater.name=蒸餾水
@@ -189,9 +188,6 @@ ie.manual.category.it_processing.name=加工與儲存
 ie.manual.entry.intro.name=Immersive Technology
 ie.manual.entry.intro.subtext=充滿風格的發電！
 ie.manual.entry.intro0=Immersive Technology 是一個能源技術擴展模組，完美補充 Immersive Engineering。
-ie.manual.entry.technologistsWrench.name=技術扳手
-ie.manual.entry.technologistsWrench.subtext=擰緊擰鬆
-ie.manual.entry.technologistsWrench0=§6技術扳手§r用於形成和配置Immersive Technology的多方塊結構。工程師槌能做的它都能做：形成結構、旋轉方塊，以及在正常與反轉紅石訊號之間切換控制面板。
 
 ie.manual.entry.advancedCokeOven.name=高級焦爐
 ie.manual.entry.advancedCokeOven.subtext=現在更快了
@@ -403,9 +399,6 @@ desc.engineered_schematics.multiblock.IT:SteamTurbine=蒸汽輪機
 desc.engineered_schematics.multiblock.IT:SteelSheetmetalTank=鋼製流體儲罐
 desc.engineered_schematics.multiblock.IT:electrolyticCrucibleBattery=電解池
 desc.engineered_schematics.multiblock.IT:meltingCrucible=電熔煉爐
-desc.immersivetech.info.multiblocksAllowed=可用多方塊結構：
-desc.immersivetech.info.multiblockForbidden=禁用多方塊結構：
-desc.immersivetech.info.holdShift=§6按住Shift§r
 desc.immersivetech.info.redstoneChannel.send=頻道送出：%1$s
 desc.immersivetech.info.blockSide.io.-1=無連接
 desc.immersivetech.info.blockSide.io.0=輸入
