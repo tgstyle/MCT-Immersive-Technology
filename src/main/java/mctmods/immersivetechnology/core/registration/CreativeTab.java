@@ -15,7 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
     public static Supplier<CreativeModeTab> MAIN = REGISTER.register(
             "main",
             () -> new CreativeModeTab.Builder(CreativeModeTab.Row.TOP, 0)
-                    .icon(() -> ModItems.FORMATION_TOOL.get().getDefaultInstance())
+                    .icon(() -> ModBlocks.Metal.VALVE_FLUID != null ? ModBlocks.Metal.VALVE_FLUID.get().asItem().getDefaultInstance() : ModItems.INGOT_STAINLESS_STEEL.get().getDefaultInstance())
                     .title(Component.translatable(TranslationKey.CREATIVE_TAB.getLocation()))
                     .displayItems(CreativeTab::fillITTab)
                     .build()

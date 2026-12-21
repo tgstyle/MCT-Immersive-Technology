@@ -1,6 +1,5 @@
 package mctmods.immersivetechnology.core.registration;
 
-import mctmods.immersivetechnology.common.items.FormationToolItem;
 import mctmods.immersivetechnology.core.util.Reference;
 
 import com.immersiveconvergence.api.block.BaseItem;
@@ -21,7 +20,6 @@ public class ModItems {
 
     public static HashMap<String, Supplier<? extends Item>> getItemRegistryMap() { return ITEM_REGISTRY_MAP; }
 
-    public static final ItemEntry<FormationToolItem> FORMATION_TOOL = register("formation_tool", FormationToolItem::new);
     public static final ItemEntry<BaseItem> SALT = simple();
     public static final ItemEntry<BaseItem> FUEL_ELEMENT = item("fuel_element");
     public static final ItemEntry<BaseItem> SPENT_ELEMENT = item("spent_element");

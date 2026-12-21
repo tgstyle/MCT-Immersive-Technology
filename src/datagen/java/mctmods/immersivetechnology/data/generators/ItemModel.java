@@ -60,7 +60,6 @@ public class ItemModel extends ItemModelProvider {
     }
 
     private void generateGeneratedItem() {
-        generateFlatItem("formation_tool", "item/formation_tool");
         generateFlatItem("salt", "item/salt");
         generateFlatItem("fuel_element", "item/fuel_element");
         generateFlatItem("spent_element", "item/spent_element");
