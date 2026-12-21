@@ -34,6 +34,7 @@ import com.immersiveconvergence.api.crafting.builders.ICMixerRecipeBuilder;
 import com.immersiveconvergence.api.crafting.conditions.ICIEEnabledCondition;
 import com.immersiveconvergence.api.registration.ItemEntry;
 import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nonnull;
 import net.minecraft.core.HolderLookup;
@@ -59,7 +60,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
+import net.neoforged.neoforge.common.conditions.NotCondition;
+import net.neoforged.neoforge.common.conditions.OrCondition;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public class Recipes extends RecipeProvider {
@@ -106,7 +110,7 @@ public class Recipes extends RecipeProvider {
         Item circuitBoard = ICIEContent.item(ICIEContent.CIRCUIT_BOARD);
         Item connectorRedstone = ICIEContent.item(ICIEContent.CONNECTOR_REDSTONE);
         Item furnaceHeater = ICIEContent.item(ICIEContent.FURNACE_HEATER);
-        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.Metal.TECHNOLOGY_ENGINEERING.get().asItem(), 4).define('C', cTag("sheetmetals/copper")).define('S', ModTags.componentSteel).define('E', cTag("ingots/electrum")).pattern("CSC").pattern("SES").pattern("CSC").unlockedBy("has_copper_sheetmetal", has(cTag("sheetmetals/copper"))).save(ie, toResourceLocation("technology_engineering"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.Metal.TECHNOLOGY_ENGINEERING.get().asItem(), 4).define('C', cTag("sheetmetals/copper")).define('S', ModTags.componentSteel).define('E', cTag("ingots/electrum")).pattern("CSC").pattern("SES").pattern("CSC").unlockedBy("has_copper_sheetmetal", has(cTag("sheetmetals/copper"))).save(ie.withConditions(ifabAbsentOrIe()), toResourceLocation("technology_engineering"));
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, ModBlocks.Metal.SOLAR_PANEL.get().asItem(), 4).define('T', ModBlocks.Metal.TECHNOLOGY_ENGINEERING.get()).define('D', cTag("dusts/coal_coke")).define('G', Tags.Items.GLASS_PANES_COLORLESS).pattern("GTG").pattern("DTD").pattern("GTG").unlockedBy("has_technology_engineering", has(ModBlocks.Metal.TECHNOLOGY_ENGINEERING.get())).save(ie, toResourceLocation("solar_panel"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.Metal.TRASH_ITEM.get().asItem(), 1).define('P', cTag("plates/iron")).define('C', Tags.Items.CHESTS).define('S', cTag("sheetmetals/iron")).pattern("PPP").pattern("PCP").pattern(" S ").unlockedBy("has_iron_plate", has(cTag("plates/iron"))).save(output, toResourceLocation("trash_item"));
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.Metal.TRASH_FLUID.get().asItem(), 1).define('P', cTag("plates/iron")).define('B', ModTags.fluidPump).define('S', cTag("sheetmetals/iron")).pattern("PPP").pattern("PBP").pattern(" S ").unlockedBy("has_iron_plate", has(cTag("plates/iron"))).save(ie, toResourceLocation("trash_fluid"));
@@ -117,7 +121,7 @@ public class Recipes extends RecipeProvider {
             ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.Metal.VALVE_LOAD.get().asItem(), 2).define('L', cTag("plates/iron")).define('R', connectorRedstone).define('P', ICIEContent.item(ICIEContent.CONNECTOR_HV)).define('I', componentIron).define('C', circuitBoard).pattern("LRL").pattern("PIP").pattern("LCL").unlockedBy("has_iron_plate", has(cTag("plates/iron"))).save(ieLoaded, toResourceLocation("valve_load"));
         }
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.Metal.ADVANCED_COKE_OVEN_BASEHEATER.get().asItem(), 1).define('S', cTag("sheetmetals/iron")).define('H', ModTags.furnaceHeater).define('R', Items.REDSTONE).pattern("SSS").pattern("HRH").pattern("SSS").unlockedBy("has_furnace_heater", has(furnaceHeater)).save(ie, toResourceLocation("advanced_coke_oven_baseheater"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.FORMATION_TOOL.get(), 1).define('I', cTag("ingots/iron")).define('E', cTag("ingots/electrum")).pattern(" I ").pattern(" EI").pattern("I  ").unlockedBy("has_iron_ingot", has(cTag("ingots/iron"))).save(output, toResourceLocation("formation_tool"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.FORMATION_TOOL.get(), 1).define('I', cTag("ingots/iron")).define('E', cTag("ingots/electrum")).pattern(" I ").pattern(" EI").pattern("I  ").unlockedBy("has_iron_ingot", has(cTag("ingots/iron"))).save(output.withConditions(ifabAbsentOrIe()), toResourceLocation("formation_tool"));
     }
 
     private void recipesAdvancedCokeOven(RecipeOutput output) {
@@ -284,6 +288,8 @@ public class Recipes extends RecipeProvider {
 
     private static TagKey<Item> cTag(String path) { return ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", path)); }
 
+
+    private static ICondition ifabAbsentOrIe() { return new OrCondition(List.of(new NotCondition(new ModLoadedCondition("immersivefabrication")), new ModLoadedCondition("immersiveengineering"))); }
 
     private static RecipeOutput withIE(RecipeOutput output) { return output.withConditions(ICIEEnabledCondition.INSTANCE); }
 
