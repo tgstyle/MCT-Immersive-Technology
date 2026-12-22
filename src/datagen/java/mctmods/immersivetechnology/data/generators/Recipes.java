@@ -19,6 +19,7 @@ import mctmods.immersivetechnology.core.registration.ModItems;
 import mctmods.immersivetechnology.core.registration.ModTags;
 import mctmods.immersivetechnology.core.util.Reference;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.crafting.ICFluidTagInput;
@@ -26,9 +27,12 @@ import com.immersiveconvergence.api.crafting.builders.ICIEConditional;
 import com.immersiveconvergence.api.crafting.builders.ICIEContent;
 import com.immersiveconvergence.api.crafting.builders.ICMixerRecipeBuilder;
 import java.util.HashMap;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -56,7 +60,14 @@ import net.minecraftforge.fluids.FluidStack;
 public class Recipes extends RecipeProvider {
     private final HashMap<String, Integer> PATH_COUNT = new HashMap<>();
 
+    private final HashMap<ResourceLocation, JsonObject> colloidalMixerRecipes = new HashMap<>();
+
     public Recipes(PackOutput pOutput) { super(pOutput); }
+
+    @Override public @Nonnull CompletableFuture<?> run(@Nonnull CachedOutput output) {
+        CompletableFuture<?> recipes = super.run(output);
+        return CompletableFuture.allOf(recipes, CompletableFuture.allOf(colloidalMixerRecipes.entrySet().stream().map(entry -> DataProvider.saveStable(output, entry.getValue(), recipePathProvider.json(entry.getKey()))).toArray(CompletableFuture[]::new)));
+    }
 
     @Override protected void buildRecipes(@Nonnull Consumer<FinishedRecipe> consumer) {
         multiblockRecipes();
@@ -160,6 +171,32 @@ public class Recipes extends RecipeProvider {
         Consumer<FinishedRecipe> ieLoaded = recipe -> out.accept(new ModLoadedRecipe(recipe, "immersiveengineering"));
         ICMixerRecipeBuilder.builder().output(ModFluids.SALT_SLURRY.getStill(), 1000).fluidInput(FluidTags.WATER, 1000).input(ModTags.saltForge, 4).energy(3200).build(ieLoaded, toResourceLocation("mixer/salt_slurry"));
         ICMixerRecipeBuilder.builder().output(ModFluids.GRAVEL_SLURRY.getStill(), 1000).fluidInput(FluidTags.WATER, 1000).input(Tags.Items.GRAVEL, 4).energy(3200).build(ieLoaded, toResourceLocation("mixer/gravel_slurry"));
+        colloidalMixer("salt_slurry", ModTags.saltForge);
+        colloidalMixer("gravel_slurry", Tags.Items.GRAVEL);
+    }
+
+    private void colloidalMixer(String name, TagKey<Item> dry) {
+        JsonObject key = new JsonObject();
+        key.addProperty("tag", dry.location().toString());
+        JsonObject fluidInput = new JsonObject();
+        fluidInput.addProperty("amount", 1000);
+        fluidInput.addProperty("tag", FluidTags.WATER.location().toString());
+        JsonObject itemInput = new JsonObject();
+        itemInput.add("base_ingredient", key);
+        itemInput.addProperty("count", 4);
+        JsonArray fluids = new JsonArray();
+        fluids.add(fluidInput);
+        JsonArray items = new JsonArray();
+        items.add(itemInput);
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "immersivefabrication:colloidal_mixer");
+        json.add("conditions", CraftingHelper.serialize(new ICondition[] {modLoaded("immersivefabrication")}));
+        json.addProperty("energy", 3200);
+        json.add("fluids", fluids);
+        json.add("items", items);
+        json.add("key", key);
+        json.addProperty("output", Reference.rl(name).toString());
+        colloidalMixerRecipes.put(toResourceLocation("colloidal_mixer/" + name), json);
     }
 
     private void recipesRadiator(@Nonnull Consumer<FinishedRecipe> out) {

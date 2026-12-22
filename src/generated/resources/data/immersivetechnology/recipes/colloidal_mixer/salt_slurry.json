@@ -1,0 +1,28 @@
+{
+  "type": "immersivefabrication:colloidal_mixer",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "immersivefabrication"
+    }
+  ],
+  "energy": 3200,
+  "fluids": [
+    {
+      "amount": 1000,
+      "tag": "minecraft:water"
+    }
+  ],
+  "items": [
+    {
+      "base_ingredient": {
+        "tag": "forge:dusts/salt"
+      },
+      "count": 4
+    }
+  ],
+  "key": {
+    "tag": "forge:dusts/salt"
+  },
+  "output": "immersivetechnology:salt_slurry"
+}
