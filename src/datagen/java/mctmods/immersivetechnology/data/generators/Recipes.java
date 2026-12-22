@@ -20,6 +20,8 @@ import mctmods.immersivetechnology.core.registration.ModItems;
 import mctmods.immersivetechnology.core.registration.ModTags;
 import mctmods.immersivetechnology.core.util.Reference;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.immersiveconvergence.api.ICMods;
 import com.immersiveconvergence.api.crafting.ICIngredientWithSize;
 import com.immersiveconvergence.api.crafting.builders.ICAlloyRecipeBuilder;
@@ -40,6 +42,7 @@ import javax.annotation.Nonnull;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -72,11 +75,17 @@ public class Recipes extends RecipeProvider {
     private final HashMap<String, Integer> PATH_COUNT = new HashMap<>();
     private final ICJsonRecipes ieRecipes = new ICJsonRecipes();
 
+    private final HashMap<ResourceLocation, JsonObject> colloidalMixerRecipes = new HashMap<>();
+
     public Recipes(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) { super(output, registries); }
 
     @Override protected @Nonnull CompletableFuture<?> run(@Nonnull CachedOutput output, @Nonnull HolderLookup.Provider registries) {
         CompletableFuture<?> recipes = super.run(output, registries);
-        return CompletableFuture.allOf(recipes, ieRecipes.save(output, recipePathProvider));
+        CompletableFuture<?> colloidalMixer = CompletableFuture.allOf(colloidalMixerRecipes.entrySet().stream().map(entry -> {
+            ICondition.writeConditions(registries, entry.getValue(), new ModLoadedCondition("immersivefabrication"));
+            return DataProvider.saveStable(output, entry.getValue(), recipePathProvider.json(entry.getKey()));
+        }).toArray(CompletableFuture[]::new));
+        return CompletableFuture.allOf(recipes, ieRecipes.save(output, recipePathProvider), colloidalMixer);
     }
 
     @Override protected void buildRecipes(@Nonnull RecipeOutput output) {
@@ -165,6 +174,34 @@ public class Recipes extends RecipeProvider {
         ICMixerRecipeBuilder.builder().output(ModFluids.GRAVEL_SLURRY.getStill(), 1000).fluidInput(FluidTags.WATER, 1000).input(Tags.Items.GRAVELS, 4).energy(3200).build(ieRecipes, toResourceLocation("mixer/gravel_slurry"));
         ICMixerRecipeBuilder.builder().output(ModFluids.SULFURIC_ACID.getStill(), 1000).fluidInput(FluidTags.WATER, 1000).input(cTag("dusts/sulfur"), 4).energy(3200).build(ieRecipes, toResourceLocation("mixer/sulfuric_acid"));
         ICMixerRecipeBuilder.builder().output(ModFluids.CRUDE_NITRATE.getStill(), 1000).fluidInput(ModTags.fluidSulfuricAcid, 1000).input(cTag("dusts/saltpeter"), 4).energy(3200).build(ieRecipes, toResourceLocation("mixer/crude_nitrate"));
+        colloidalMixer(ModFluids.SALT_SLURRY.getStill(), FluidTags.WATER, ModTags.saltForge);
+        colloidalMixer(ModFluids.GRAVEL_SLURRY.getStill(), FluidTags.WATER, Tags.Items.GRAVELS);
+        colloidalMixer(ModFluids.SULFURIC_ACID.getStill(), FluidTags.WATER, cTag("dusts/sulfur"));
+        colloidalMixer(ModFluids.CRUDE_NITRATE.getStill(), ModTags.fluidSulfuricAcid, cTag("dusts/saltpeter"));
+    }
+
+    private void colloidalMixer(Fluid output, TagKey<Fluid> fluid, TagKey<Item> dry) {
+        ResourceLocation outputId = BuiltInRegistries.FLUID.getKey(output);
+        JsonObject key = new JsonObject();
+        key.addProperty("tag", dry.location().toString());
+        JsonObject fluidInput = new JsonObject();
+        fluidInput.addProperty("amount", 1000);
+        fluidInput.addProperty("tag", fluid.location().toString());
+        JsonObject itemInput = new JsonObject();
+        itemInput.add("basePredicate", key);
+        itemInput.addProperty("count", 4);
+        JsonArray fluids = new JsonArray();
+        fluids.add(fluidInput);
+        JsonArray items = new JsonArray();
+        items.add(itemInput);
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "immersivefabrication:colloidal_mixer");
+        json.addProperty("energy", 3200);
+        json.add("fluids", fluids);
+        json.add("items", items);
+        json.add("key", key);
+        json.addProperty("output", outputId.toString());
+        colloidalMixerRecipes.put(toResourceLocation("colloidal_mixer/" + outputId.getPath()), json);
     }
 
     private void recipesSolarTower(RecipeOutput output) {
