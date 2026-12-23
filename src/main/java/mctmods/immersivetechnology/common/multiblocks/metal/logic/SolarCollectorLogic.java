@@ -30,7 +30,6 @@ import com.immersiveconvergence.api.multiblock.blocks.util.RelativeBlockFace;
 import com.immersiveconvergence.api.multiblock.blocks.util.ShapeType;
 import com.immersiveconvergence.api.multiblock.blocks.util.StoredCapability;
 import com.immersiveconvergence.api.multiblock.util.IDisplaySyncState;
-import com.immersiveconvergence.api.multiblock.util.MultiblockLookup;
 import com.immersiveconvergence.api.multiblock.util.SyncFlag;
 import com.immersiveconvergence.api.util.ConstrainedItemHandler;
 import com.immersiveconvergence.api.util.ICFluidUtils;
@@ -201,7 +200,8 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
         BlockPos collectorPos = mlevel.toAbsolute(reflectorPoi());
         Set<BlockPos> unattached = new HashSet<>();
         for (BlockPos poiPos : SolarRegistry.getReflectorsInRange(level, basePos, SOLAR_MIN_RANGE, SOLAR_MAX_RANGE)) {
-            if (!(MultiblockLookup.stateAt(level, poiPos) instanceof SolarReflectorLogic.State reflector)) { continue; }
+            SolarReflectorLogic.State reflector = SolarRegistry.getReflectorState(level, poiPos);
+            if (reflector == null) { continue; }
             if (!reflector.getTowerCollectorPosition().equals(collectorPos)) { unattached.add(poiPos); }
             else if (reflector.setTowerCollectorPosition(collectorPos)) {
                 totalMirrorStrength += reflector.getSolarCollectorStrength();
@@ -211,7 +211,8 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
         }
         for (BlockPos poiPos : unattached) {
             if (count >= 24) { break; }
-            if (MultiblockLookup.stateAt(level, poiPos) instanceof SolarReflectorLogic.State reflector && !reflector.isMirrorTaken && reflector.setTowerCollectorPosition(collectorPos)) {
+            SolarReflectorLogic.State reflector = SolarRegistry.getReflectorState(level, poiPos);
+            if (reflector != null && !reflector.isMirrorTaken && reflector.setTowerCollectorPosition(collectorPos)) {
                 totalMirrorStrength += reflector.getSolarCollectorStrength();
                 dirCountsTemp[getReflectorDir(poiPos, basePos)]++;
                 count++;
@@ -290,7 +291,8 @@ public abstract class SolarCollectorLogic<R extends ICMultiblockRecipe & ISolarR
         Level level = state.levelSupplier.get();
         if (level == null || level.isClientSide) { return; }
         for (BlockPos poiPos : SolarRegistry.getReflectorsInRange(level, state.basePos, SOLAR_MIN_RANGE, SOLAR_MAX_RANGE)) {
-            if (MultiblockLookup.stateAt(level, poiPos) instanceof SolarReflectorLogic.State reflector) { reflector.detachTower(state.collectorPos); }
+            SolarReflectorLogic.State reflector = SolarRegistry.getReflectorState(level, poiPos);
+            if (reflector != null) { reflector.detachTower(state.collectorPos); }
         }
     }
 

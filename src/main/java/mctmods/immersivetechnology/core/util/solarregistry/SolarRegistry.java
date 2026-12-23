@@ -2,14 +2,21 @@ package mctmods.immersivetechnology.core.util.solarregistry;
 
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.SolarReflectorLogic;
 
+import com.immersiveconvergence.api.multiblock.util.MultiblockLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import java.util.*;
+import javax.annotation.Nullable;
 
 public class SolarRegistry {
     public static final int SOLAR_MAX_RANGE = 22;
     public static final int SOLAR_MIN_RANGE = 12;
+
+    @Nullable public static SolarReflectorLogic.State getReflectorState(Level level, BlockPos pos) {
+        if (!level.isLoaded(pos)) { return null; }
+        return MultiblockLookup.stateAt(level, pos) instanceof SolarReflectorLogic.State reflector ? reflector : null;
+    }
 
     public static class RegisterResult {
         public boolean success = false;
