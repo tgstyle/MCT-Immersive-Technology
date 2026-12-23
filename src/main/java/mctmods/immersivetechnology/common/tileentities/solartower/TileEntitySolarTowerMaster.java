@@ -3,7 +3,6 @@ package mctmods.immersivetechnology.common.tileentities.solartower;
 import mctmods.immersivetechnology.ImmersiveTechnology;
 import mctmods.immersivetechnology.common.recipes.SolarTowerRecipe;
 import mctmods.immersivetechnology.common.tileentities.solarreflector.TileEntitySolarReflectorMaster;
-import mctmods.immersivetechnology.common.tileentities.solarreflector.TileEntitySolarReflectorSlave;
 import mctmods.immersivetechnology.core.config.Config.ITConfig.Multiblocks;
 import mctmods.immersivetechnology.core.integration.ITCompatModule;
 import mctmods.immersivetechnology.core.integration.advancedrocketry.AdvancedRocketryHelper;
@@ -30,7 +29,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
@@ -219,11 +217,8 @@ public class TileEntitySolarTowerMaster extends TileEntitySolarTowerSlave implem
     private void detachMirrors() {
         Set<BlockPos> reflectors = SolarRegistry.getReflectorsInRange(world, poiWorldPos("link0"), solarMinRange(), solarMaxRange());
         for (BlockPos pos : reflectors) {
-            TileEntity tile = world.getTileEntity(pos);
-            if (tile instanceof TileEntitySolarReflectorSlave) {
-                TileEntitySolarReflectorMaster ref = ((TileEntitySolarReflectorSlave)tile).master();
-                if (ref != null) { ref.detachTower(); }
-            }
+            TileEntitySolarReflectorMaster ref = SolarRegistry.getReflectorMaster(world, pos);
+            if (ref != null) { ref.detachTower(); }
         }
     }
 
@@ -231,19 +226,13 @@ public class TileEntitySolarTowerMaster extends TileEntitySolarTowerSlave implem
         BlockPos collectorPos = poiWorldPos("collector0");
         Set<BlockPos> reflectors = SolarRegistry.getReflectorsInRange(world, poiWorldPos("link0"), solarMinRange(), solarMaxRange());
         for (BlockPos pos : reflectors) {
-            TileEntity tile = world.getTileEntity(pos);
-            if (tile instanceof TileEntitySolarReflectorSlave) {
-                TileEntitySolarReflectorMaster ref = ((TileEntitySolarReflectorSlave)tile).master();
-                if (ref != null && ref.isMirrorTaken && !ref.getCollectorPosition().equals(collectorPos)) { ref.detachTower(); }
-            }
+            TileEntitySolarReflectorMaster ref = SolarRegistry.getReflectorMaster(world, pos);
+            if (ref != null && ref.isMirrorTaken && !ref.getCollectorPosition().equals(collectorPos)) { ref.detachTower(); }
         }
         double totalMirrorStrength = 0;
         for (BlockPos pos : reflectors) {
-            TileEntity tile = world.getTileEntity(pos);
-            if (tile instanceof TileEntitySolarReflectorSlave) {
-                TileEntitySolarReflectorMaster ref = ((TileEntitySolarReflectorSlave)tile).master();
-                if (ref != null && ref.setTowerCollectorPosition(collectorPos)) { totalMirrorStrength += ref.getSolarCollectorStrength(); }
-            }
+            TileEntitySolarReflectorMaster ref = SolarRegistry.getReflectorMaster(world, pos);
+            if (ref != null && ref.setTowerCollectorPosition(collectorPos)) { totalMirrorStrength += ref.getSolarCollectorStrength(); }
         }
         totalMirrorStrength *= world.isRaining() ? 0.4 : 1;
         if (ITCompatModule.isAdvancedRocketryLoaded) { totalMirrorStrength *= AdvancedRocketryHelper.getInsolation(world, getPos()); }

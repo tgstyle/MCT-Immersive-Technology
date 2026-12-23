@@ -1,16 +1,28 @@
 package mctmods.immersivetechnology.core.util.solarregistry;
 
+import mctmods.immersivetechnology.common.tileentities.solarreflector.TileEntitySolarReflectorMaster;
+import mctmods.immersivetechnology.common.tileentities.solarreflector.TileEntitySolarReflectorSlave;
 import mctmods.immersivetechnology.core.config.Config;
 
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.MapStorage;
 import net.minecraft.world.storage.WorldSavedData;
 import java.util.HashSet;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 public class SolarRegistry {
     public static int solarMaxRange() { return Config.ITConfig.Multiblocks.solarReflector.solarReflector_maxRange; }
+
+    @Nullable public static TileEntitySolarReflectorMaster getReflectorMaster(World world, BlockPos pos) {
+        if (!world.isBlockLoaded(pos)) { return null; }
+        TileEntity tile = world.getTileEntity(pos);
+        if (!(tile instanceof TileEntitySolarReflectorSlave)) { return null; }
+        TileEntitySolarReflectorSlave slave = (TileEntitySolarReflectorSlave)tile;
+        return world.isBlockLoaded(pos.add(-slave.offset[0], -slave.offset[1], -slave.offset[2])) ? slave.master() : null;
+    }
 
     public static class RegisterResult {
         public boolean success = false;

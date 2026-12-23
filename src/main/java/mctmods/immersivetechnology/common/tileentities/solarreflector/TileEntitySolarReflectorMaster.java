@@ -286,7 +286,7 @@ public class TileEntitySolarReflectorMaster extends TileEntitySolarReflectorSlav
             skyProbes = probes;
         }
         int numClear = 0;
-        for (BlockPos probe : skyProbes) { if (world.canBlockSeeSky(probe)) { numClear++; } }
+        for (BlockPos probe : skyProbes) { if (world.isBlockLoaded(probe) && world.canBlockSeeSky(probe)) { numClear++; } }
         return numClear / 9.0;
     }
 
