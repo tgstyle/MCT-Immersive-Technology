@@ -2,9 +2,11 @@ package mctmods.immersivetechnology.core.util.solarregistry;
 
 import mctmods.immersivetechnology.common.multiblocks.metal.logic.SolarReflectorLogic;
 
+import com.immersiveconvergence.api.multiblock.util.MultiblockLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import javax.annotation.Nullable;
 import java.util.*;
 
 public class SolarRegistry {
@@ -290,6 +292,11 @@ public class SolarRegistry {
         SolarRegistryData data = getData(level);
         if (data == null) { return null; }
         return data.groupData.get(root);
+    }
+
+    @Nullable public static SolarReflectorLogic.State getReflectorState(Level level, BlockPos pos) {
+        if (!level.isLoaded(pos)) { return null; }
+        return MultiblockLookup.stateAt(level, pos) instanceof SolarReflectorLogic.State reflector ? reflector : null;
     }
 
     public static synchronized Set<BlockPos> getReflectorsInRange(Level level, BlockPos base, double minDist, double maxDist) {

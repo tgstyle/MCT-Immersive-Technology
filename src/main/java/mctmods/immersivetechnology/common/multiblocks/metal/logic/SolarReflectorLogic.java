@@ -327,7 +327,7 @@ public class SolarReflectorLogic implements IMultiblockLogic<SolarReflectorLogic
             for (int l = -1; l < 2; l++) {
                 for (int w = -1; w < 2; w++) {
                     checkPos.set(baseX + back.getStepX() * l + right.getStepX() * w, baseY, baseZ + back.getStepZ() * l + right.getStepZ() * w);
-                    if (level.canSeeSky(checkPos)) { numClear++; }
+                    if (level.isLoaded(checkPos) && level.canSeeSky(checkPos)) { numClear++; }
                 }
             }
             return numClear / 9.0;
