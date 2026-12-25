@@ -12,6 +12,7 @@ import com.immersiveconvergence.api.multiblock.TileEntityTemplateMultiblock;
 import javax.annotation.Nonnull;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -36,8 +37,8 @@ public class TileEntityRadiatorSlave extends TileEntityTemplateMultiblock<TileEn
 
     @Override public void disassemble() {
         if (formed && !world.isRemote) {
-            TileEntityRadiatorMaster m = master();
-            if (m != null) { m.disassemble(getPos()); }
+            TileEntity te = world.getTileEntity(getPos().add(-offset[0], -offset[1], -offset[2]));
+            if (te instanceof TileEntityRadiatorMaster) { ((TileEntityRadiatorMaster)te).disassemble(getPos()); }
         }
     }
 
